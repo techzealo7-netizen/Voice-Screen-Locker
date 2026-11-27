@@ -21,8 +21,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.voicelocker.ads.AdLoadingDialog
+import com.voicelocker.ads.BackPressAdManager
 import com.voicelocker.ads.CounterAdManager
 import com.voicelocker.app.R
+import com.voicelocker.app.util.SingleClickHelper
 import com.voicelocker.app.ui.components.ExitDialog
 import com.voicelocker.app.ui.screens.notes.NotesTab
 import com.voicelocker.app.ui.theme.InterFontFamily
@@ -36,15 +38,19 @@ fun MainScreen(nav: NavHostController) {
     var showExitDialog by rememberSaveable { mutableStateOf(false) }
     var loadingAd by remember { mutableStateOf(false) }
 
-    BackHandler {
+    var isHandlingBack by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = !showExitDialog) {
         if (tab != 0) {
-            CounterAdManager.onAction(
-                activity = activity,
-                screenKey = "home_screen",
-                adKey = "interstitial",
-                onLoading = { loadingAd = it }
-            ) {
-                tab = 0
+            if (!isHandlingBack) {
+                isHandlingBack = true
+                BackPressAdManager.onBackAction(
+                    activity = activity,
+                    onLoading = { loadingAd = it }
+                ) {
+                    isHandlingBack = false
+                    tab = 0
+                }
             }
         } else {
             showExitDialog = true
@@ -67,13 +73,15 @@ fun MainScreen(nav: NavHostController) {
                         selected = isSelected,
                         onClick = {
                             if (tab != i) {
-                                CounterAdManager.onAction(
-                                    activity = activity,
-                                    screenKey = "home_screen",
-                                    adKey = "interstitial",
-                                    onLoading = { loadingAd = it }
-                                ) {
-                                    tab = i
+                                SingleClickHelper.runOnce {
+                                    CounterAdManager.onAction(
+                                        activity = activity,
+                                        screenKey = "home_screen",
+                                        adKey = "interstitial",
+                                        onLoading = { loadingAd = it }
+                                    ) {
+                                        tab = i
+                                    }
                                 }
                             }
                         },

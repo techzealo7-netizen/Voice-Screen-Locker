@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.voicelocker.app-mergeDebugResources-73:/values-en-rXC/values-en-rXC.xml",
+            "outputFile": "com.voicelocker.app-mergeDebugResources-80:/values-en-rXC/values-en-rXC.xml",
             "map": [
                 {
                     "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/e0408425d401762b9e9f2902e0669f93/transformed/browser-1.8.0/res/values-en-rXC/values-en-rXC.xml",

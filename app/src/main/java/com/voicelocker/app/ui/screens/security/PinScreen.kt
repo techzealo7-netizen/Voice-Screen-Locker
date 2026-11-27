@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,12 +23,17 @@ import com.voicelocker.ads.AppNativeAdView
 import com.voicelocker.app.R
 import com.voicelocker.app.data.local.Store
 import com.voicelocker.app.ui.components.*
+import com.voicelocker.app.ui.navigation.NavRoutes
 import com.voicelocker.app.ui.navigation.go
+import com.voicelocker.app.ui.navigation.navigateSafely
 import com.voicelocker.app.ui.theme.InterFontFamily
+import com.voicelocker.app.util.toast
 import kotlinx.coroutines.delay
 
 @Composable
 fun PinScreen(nav: NavHostController, flow: String) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val isReset = Store.hasPin
     var stage by remember { mutableIntStateOf(1) } // 1 enter pin, 2 confirm pin
     var first by remember { mutableStateOf("") }
     var cur by remember { mutableStateOf("") }
@@ -49,7 +56,12 @@ fun PinScreen(nav: NavHostController, flow: String) {
                 stage = 2
             } else if (cur == first) {
                 Store.setPin(cur)
-                nav.go(flow, from)
+                com.voicelocker.app.service.LockService.sync(ctx)
+                if (!android.provider.Settings.canDrawOverlays(ctx)) {
+                    nav.navigateSafely(NavRoutes.perms("pin"))
+                } else {
+                    nav.go(flow, from)
+                }
             } else {
                 err = true
             }
@@ -64,7 +76,7 @@ fun PinScreen(nav: NavHostController, flow: String) {
     }
 
     Page(
-        title = "Set Pin Lock",
+        title = if (isReset) "Reset PIN Lock" else "Set Pin Lock",
         onBack = {
             if (stage == 2 && !err) {
                 stage = 1
@@ -136,14 +148,25 @@ fun PinScreen(nav: NavHostController, flow: String) {
 
                 Text(
                     text = if (err) "Incorrect PIN. Please try again."
-                           else if (stage == 1) "Enter your pin"
-                           else "Confirm your pin",
+                           else if (stage == 1) (if (isReset) "Enter new 4-digit PIN" else "Enter your pin")
+                           else (if (isReset) "Confirm new PIN" else "Confirm your pin"),
                     color = if (err) c.error else c.onBackground,
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = if (isVerySmall) 13.sp else if (isSmall) 14.sp else 16.sp,
                     textAlign = TextAlign.Center
                 )
+
+                if (isReset && stage == 1 && !err) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "Current PIN is set. Enter a new PIN to reset.",
+                        color = Color(0xFF8B93A7),
+                        fontFamily = InterFontFamily,
+                        fontSize = 11.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
 
                 Spacer(Modifier.height(if (isVerySmall) 2.dp else if (isSmall) 4.dp else 6.dp))
 
@@ -195,6 +218,47 @@ fun PinScreen(nav: NavHostController, flow: String) {
                             fontSize = if (isSmall) 13.sp else 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = InterFontFamily
+                        )
+                    }
+                } else if (stage == 2 || cur.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    TextButton(
+                        onClick = {
+                            cur = ""
+                            first = ""
+                            stage = 1
+                            err = false
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Refresh,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                            tint = c.primary
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = "Reset Entry",
+                            fontFamily = InterFontFamily,
+                            fontSize = 12.sp,
+                            color = c.primary
+                        )
+                    }
+                } else if (isReset && (Store.hasVoice || Store.hasPattern || Store.fingerprintEnabled)) {
+                    Spacer(Modifier.height(4.dp))
+                    TextButton(
+                        onClick = {
+                            Store.removePin()
+                            com.voicelocker.app.service.LockService.sync(ctx)
+                            ctx.toast("PIN lock removed")
+                            nav.popBackStack()
+                        }
+                    ) {
+                        Text(
+                            text = "Remove PIN Lock",
+                            color = c.error,
+                            fontFamily = InterFontFamily,
+                            fontSize = 12.sp
                         )
                     }
                 }

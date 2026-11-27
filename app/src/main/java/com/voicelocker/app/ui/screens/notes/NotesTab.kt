@@ -11,6 +11,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Image
@@ -37,6 +38,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavHostController
+import com.voicelocker.app.ui.navigation.navigateSafely
+import com.voicelocker.app.util.SingleClickHelper
+import com.voicelocker.app.util.singleClickable
 import com.voicelocker.ads.AppAdaptiveBannerTop
 import com.voicelocker.ads.AppNativeAdView
 import com.voicelocker.ads.AppOpenAdManager
@@ -60,12 +64,13 @@ private fun NoteTile(
     onDelete: () -> Unit,
     onAi: () -> Unit
 ) {
+    val c = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
     Surface(
-        onClick = onOpen,
+        onClick = { SingleClickHelper.runOnce { onOpen() } },
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        color = Color.White
+        color = c.surface
     ) {
         Box(Modifier.padding(10.dp)) {
             Box(Modifier.align(Alignment.TopEnd)) {
@@ -74,13 +79,13 @@ private fun NoteTile(
                         imageVector = Icons.Filled.MoreVert,
                         contentDescription = "Menu",
                         modifier = Modifier.size(18.dp),
-                        tint = Color(0xFF8B93A7)
+                        tint = c.onSurfaceVariant
                     )
                 }
                 DropdownMenu(
                     expanded = menu,
                     onDismissRequest = { menu = false },
-                    modifier = Modifier.background(Color.White)
+                    modifier = Modifier.background(c.surface)
                 ) {
                     DropdownMenuItem(
                         text = {
@@ -88,7 +93,7 @@ private fun NoteTile(
                                 text = "Edit",
                                 fontFamily = InterFontFamily,
                                 fontSize = 14.sp,
-                                color = Color(0xFF1E2022)
+                                color = c.onSurface
                             )
                         },
                         onClick = { menu = false; onEdit() },
@@ -96,7 +101,7 @@ private fun NoteTile(
                             Icon(
                                 imageVector = Icons.Filled.Edit,
                                 contentDescription = null,
-                                tint = Color(0xFF1E2022),
+                                tint = c.onSurface,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -126,7 +131,7 @@ private fun NoteTile(
                                 text = "AI Summary",
                                 fontFamily = InterFontFamily,
                                 fontSize = 14.sp,
-                                color = Color(0xFF1E2022)
+                                color = c.onSurface
                             )
                         },
                         onClick = { menu = false; onAi() },
@@ -134,7 +139,7 @@ private fun NoteTile(
                             Icon(
                                 imageVector = Icons.Filled.AutoAwesome,
                                 contentDescription = null,
-                                tint = Color(0xFF1E2022),
+                                tint = c.onSurface,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -159,7 +164,7 @@ private fun NoteTile(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = InterFontFamily,
-                    color = Color(0xFF1E2022),
+                    color = c.onSurface,
                     maxLines = 1,
                     textAlign = TextAlign.Center
                 )
@@ -168,7 +173,7 @@ private fun NoteTile(
                     text = SimpleDateFormat("EEEE d MMMM yyyy,\nhh:mma", Locale.getDefault()).format(Date(n.created)),
                     fontSize = 9.sp,
                     fontFamily = InterFontFamily,
-                    color = Color(0xFF8B93A7),
+                    color = c.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     lineHeight = 12.sp
                 )
@@ -187,7 +192,7 @@ fun NotesTab(nav: NavHostController) {
     val micL = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         AppOpenAdManager.suppressAppOpenFor(5000L)
         if (granted) {
-            nav.navigate("noteEdit")
+            nav.navigateSafely("noteEdit")
         } else {
             askMic = true
         }
@@ -201,7 +206,7 @@ fun NotesTab(nav: NavHostController) {
         ) {
             val hasMic = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
             if (hasMic) {
-                nav.navigate("noteEdit")
+                nav.navigateSafely("noteEdit")
             } else {
                 AppOpenAdManager.suppressAppOpenFor(60_000L)
                 micL.launch(Manifest.permission.RECORD_AUDIO)
@@ -270,12 +275,12 @@ fun NotesTab(nav: NavHostController) {
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp,
                     fontFamily = InterFontFamily,
-                    color = Color(0xFF1E2022)
+                    color = c.onBackground
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = "Start recording to create your first voice note.",
-                    color = Color(0xFF8B93A7),
+                    color = c.onSurfaceVariant,
                     fontSize = 12.sp,
                     fontFamily = InterFontFamily,
                     textAlign = TextAlign.Center
@@ -287,7 +292,7 @@ fun NotesTab(nav: NavHostController) {
             Spacer(Modifier.height(14.dp))
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = Color.White,
+                color = c.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -302,14 +307,14 @@ fun NotesTab(nav: NavHostController) {
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = InterFontFamily,
                             fontSize = 16.sp,
-                            color = Color(0xFF1E2022)
+                            color = c.onSurface
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = "Private Voice Diary, only yours",
                             fontSize = 11.sp,
                             fontFamily = InterFontFamily,
-                            color = Color(0xFF8B93A7)
+                            color = c.onSurfaceVariant
                         )
                     }
                     Button(
@@ -346,7 +351,7 @@ fun NotesTab(nav: NavHostController) {
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = InterFontFamily,
                     fontSize = 16.sp,
-                    color = Color(0xFF1E2022)
+                    color = c.onBackground
                 )
             }
             notes.chunked(cols).forEach { row ->
@@ -368,7 +373,7 @@ fun NotesTab(nav: NavHostController) {
                                     screenKey = "voice_note_screen",
                                     adKey = "interstitial"
                                 ) {
-                                    nav.navigate("note/${n.id}")
+                                    nav.navigateSafely("note/${n.id}")
                                 }
                             },
                             onEdit = {
@@ -377,7 +382,7 @@ fun NotesTab(nav: NavHostController) {
                                     screenKey = "voice_note_screen",
                                     adKey = "interstitial"
                                 ) {
-                                    nav.navigate("noteEdit?id=${n.id}")
+                                    nav.navigateSafely("noteEdit?id=${n.id}")
                                 }
                             },
                             onDelete = { del = n },
@@ -387,7 +392,7 @@ fun NotesTab(nav: NavHostController) {
                                     screenKey = "voice_note_screen",
                                     adKey = "interstitial"
                                 ) {
-                                    nav.navigate("note/${n.id}?tab=1")
+                                    nav.navigateSafely("note/${n.id}?tab=1")
                                 }
                             }
                         )
@@ -414,122 +419,28 @@ fun NotesTab(nav: NavHostController) {
 }
 
     if (askMic) {
-        Dialog(
-            onDismissRequest = { askMic = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = Color.White,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 28.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 28.dp, bottom = 20.dp, start = 20.dp, end = 20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(68.dp)
-                            .clip(CircleShape)
-                            .background(c.primary),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Mic,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(34.dp)
+        PermissionGuidanceDialog(
+            title = "Allow Microphone Access",
+            message = "Allow microphone access to record and manage your voice notes.",
+            icon = Icons.Default.Mic,
+            primaryButtonText = "Settings",
+            onPrimaryClick = {
+                askMic = false
+                AppOpenAdManager.suppressAppOpenFor(60_000L)
+                runCatching {
+                    ctx.startActivity(
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:${ctx.packageName}")
                         )
-                    }
-
-                    Spacer(Modifier.height(18.dp))
-
-                    Text(
-                        text = "Allow Microphone Access",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        fontFamily = InterFontFamily,
-                        color = Color(0xFF1E2022),
-                        textAlign = TextAlign.Center
                     )
-
-                    Spacer(Modifier.height(8.dp))
-
-                    Text(
-                        text = "Allow microphone access to record and\nmanage your voice notes.",
-                        fontSize = 12.sp,
-                        fontFamily = InterFontFamily,
-                        color = Color(0xFF8B93A7),
-                        textAlign = TextAlign.Center,
-                        lineHeight = 17.sp
-                    )
-
-                    Spacer(Modifier.height(24.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Button(
-                            onClick = { askMic = false },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFCBE3FB),
-                                contentColor = Color(0xFF1789F4)
-                            ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                        ) {
-                            Text(
-                                text = "Cancel",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                fontFamily = InterFontFamily,
-                                color = Color(0xFF1789F4)
-                            )
-                        }
-
-                        Button(
-                            onClick = {
-                                askMic = false
-                                AppOpenAdManager.suppressAppOpenFor(60_000L)
-                                runCatching {
-                                    ctx.startActivity(
-                                        Intent(
-                                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                            Uri.parse("package:${ctx.packageName}")
-                                        )
-                                    )
-                                }.onFailure {
-                                    micL.launch(Manifest.permission.RECORD_AUDIO)
-                                }
-                            },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = c.primary,
-                                contentColor = Color.White
-                            ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                        ) {
-                            Text(
-                                text = "Settings",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                fontFamily = InterFontFamily,
-                                color = Color.White
-                            )
-                        }
-                    }
+                }.onFailure {
+                    micL.launch(Manifest.permission.RECORD_AUDIO)
                 }
-            }
-        }
+            },
+            secondaryButtonText = "Cancel",
+            onDismiss = { askMic = false }
+        )
     }
 
     del?.let { n ->
@@ -539,7 +450,8 @@ fun NotesTab(nav: NavHostController) {
         ) {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = Color.White,
+                color = c.surface,
+                border = BorderStroke(1.dp, c.outline),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 28.dp)
@@ -564,7 +476,7 @@ fun NotesTab(nav: NavHostController) {
                         fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = InterFontFamily,
-                        color = Color(0xFF1E2022),
+                        color = c.onSurface,
                         textAlign = TextAlign.Center
                     )
 
@@ -578,8 +490,8 @@ fun NotesTab(nav: NavHostController) {
                             onClick = { del = null },
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFCBE3FB),
-                                contentColor = Color(0xFF1789F4)
+                                containerColor = c.primaryContainer,
+                                contentColor = c.onPrimaryContainer
                             ),
                             modifier = Modifier
                                 .weight(1f)
@@ -590,7 +502,7 @@ fun NotesTab(nav: NavHostController) {
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 fontFamily = InterFontFamily,
-                                color = Color(0xFF1789F4)
+                                color = c.onPrimaryContainer
                             )
                         }
 

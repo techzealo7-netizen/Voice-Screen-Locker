@@ -721,6 +721,7 @@ color common_google_signin_btn_text_light_disabled
 color common_google_signin_btn_text_light_focused
 color common_google_signin_btn_text_light_pressed
 color common_google_signin_btn_tint
+color dark_background
 color dim_foreground_disabled_material_dark
 color dim_foreground_disabled_material_light
 color dim_foreground_material_dark
@@ -1120,6 +1121,20 @@ drawable theme7
 drawable theme8
 drawable tooltip_frame_dark
 drawable tooltip_frame_light
+drawable wallpaper_1
+drawable wallpaper_10
+drawable wallpaper_11
+drawable wallpaper_12
+drawable wallpaper_13
+drawable wallpaper_14
+drawable wallpaper_2
+drawable wallpaper_3
+drawable wallpaper_4
+drawable wallpaper_5
+drawable wallpaper_6
+drawable wallpaper_7
+drawable wallpaper_8
+drawable wallpaper_9
 font inter_bold
 font inter_light
 font inter_medium
@@ -1570,6 +1585,8 @@ layout select_dialog_item_material
 layout select_dialog_multichoice_material
 layout select_dialog_singlechoice_material
 layout support_simple_spinner_dropdown_item
+raw com_android_billingclient_heterodyne_info
+raw com_android_billingclient_registration_info
 raw firebase_common_keep
 raw firebase_crashlytics_keep
 raw keep_cronet_api
@@ -1642,6 +1659,7 @@ string dropdown_menu
 string fallback_menu_item_copy_link
 string fallback_menu_item_open_in_browser
 string fallback_menu_item_share_link
+string fcm_fallback_notification_channel_label
 string fingerprint_dialog_touch_sensor
 string fingerprint_error_hw_not_available
 string fingerprint_error_hw_not_present
@@ -1748,6 +1766,7 @@ style AlertDialog_AppCompat_Light
 style Animation_AppCompat_Dialog
 style Animation_AppCompat_DropDownUp
 style Animation_AppCompat_Tooltip
+style Animation_VoiceLocker_NoAnimation
 style Base_AlertDialog_AppCompat
 style Base_AlertDialog_AppCompat_Light
 style Base_Animation_AppCompat_Dialog
@@ -2020,6 +2039,7 @@ style Theme_AppCompat_Light_NoActionBar
 style Theme_AppCompat_NoActionBar
 style Theme_GoogleMobileAds
 style Theme_VoiceLocker
+style Theme_VoiceLocker_LockScreen
 style ThemeOverlay_AppCompat
 style ThemeOverlay_AppCompat_ActionBar
 style ThemeOverlay_AppCompat_Dark
@@ -2198,4 +2218,5 @@ styleable ViewBackgroundHelper android_background backgroundTint backgroundTintM
 styleable ViewStubCompat android_id android_layout android_inflatedId
 styleable ViewTransition android_id SharedValue SharedValueId clearsTag duration ifTagNotSet ifTagSet motionInterpolator motionTarget onStateTransition pathMotionArc setsTag transitionDisable upDuration viewTransitionMode
 styleable include constraintSet
+xml com_android_billingclient_phenotype
 xml image_share_filepaths

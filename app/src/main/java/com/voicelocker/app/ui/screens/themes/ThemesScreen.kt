@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.voicelocker.app.ui.navigation.navigateSafely
 import com.voicelocker.ads.AppAdaptiveBannerTop
 import com.voicelocker.ads.AppNativeAdView
 import com.voicelocker.ads.BillingManager
@@ -42,14 +43,14 @@ fun ThemesScreen(nav: NavHostController) {
         nativeAdOnTop = true,
         fallbackInlineBanner = false
     ) {
-        ThemeGrid(lockThemes.indices.toList()) { it ->
+        ThemeGrid(com.voicelocker.app.ota.OtaManager.getAllThemes().indices.toList()) { it ->
             CounterAdManager.onAction(
                 activity = ctx as? Activity,
                 screenKey = "theme_screen",
                 adKey = "interstitial"
             ) {
                 if (Store.isThemeUnlocked(it, isPremium)) {
-                    nav.navigate("themePreview/$it")
+                    nav.navigateSafely("themePreview/$it")
                 } else {
                     unlockDialogThemeIndex = it
                 }
@@ -62,11 +63,12 @@ fun ThemesScreen(nav: NavHostController) {
                 themeIndex = themeIdx,
                 onDismiss = { unlockDialogThemeIndex = null },
                 onUnlocked = {
-                    nav.navigate("themePreview/$themeIdx")
+                    Store.themeIndex = themeIdx
+                    nav.navigateSafely("themePreview/$themeIdx")
                 },
                 onBuyPremium = {
                     if (RemoteConfigManager.isInAppScreenEnabled()) {
-                        nav.navigate("premium")
+                        nav.navigateSafely("premium")
                     }
                 }
             )

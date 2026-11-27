@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:ns1="http://schemas.android.com/tools">
     <color name="black">#FF000000</color>
+    <color name="dark_background">#0E1320</color>
     <color name="primary">#1789F4</color>
     <color name="white">#FFFFFFFF</color>
     <dimen name="_12sdp">12dp</dimen>
@@ -62,7 +63,27 @@
     <string name="google_storage_bucket" translatable="false">voice-lock-65f62.firebasestorage.app</string>
     <string name="install">Install</string>
     <string name="project_id" translatable="false">voice-lock-65f62</string>
+    <style name="Animation.VoiceLocker.NoAnimation" parent="@android:style/Animation">
+        <item name="android:activityOpenEnterAnimation">@null</item>
+        <item name="android:activityOpenExitAnimation">@null</item>
+        <item name="android:activityCloseEnterAnimation">@null</item>
+        <item name="android:activityCloseExitAnimation">@null</item>
+        <item name="android:taskOpenEnterAnimation">@null</item>
+        <item name="android:taskOpenExitAnimation">@null</item>
+        <item name="android:taskCloseEnterAnimation">@null</item>
+        <item name="android:taskCloseExitAnimation">@null</item>
+        <item name="android:taskToFrontEnterAnimation">@null</item>
+        <item name="android:taskToFrontExitAnimation">@null</item>
+        <item name="android:taskToBackEnterAnimation">@null</item>
+        <item name="android:taskToBackExitAnimation">@null</item>
+    </style>
     <style name="Theme.VoiceLocker" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowBackground">@color/dark_background</item>
+        <item name="android:colorBackground">@color/dark_background</item>
+    </style>
+    <style name="Theme.VoiceLocker.LockScreen" parent="Theme.VoiceLocker">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@style/Animation.VoiceLocker.NoAnimation</item>
     </style>
 </resources>

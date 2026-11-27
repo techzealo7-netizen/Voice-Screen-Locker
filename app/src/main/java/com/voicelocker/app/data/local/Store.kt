@@ -41,6 +41,10 @@ object Store {
         rev++
     }
 
+    var isPremiumUser: Boolean
+        get() = r { p.getBoolean("is_premium_user", false) }
+        set(v) = put("is_premium_user", v)
+
     var lastResumeAdTime: Long
         get() = r { p.getLong("last_resume_ad", 0L) }
         set(v) = put("last_resume_ad", v)
@@ -61,9 +65,35 @@ object Store {
         get() = r { p.getLong("last_counter_ad_time", 0L) }
         set(v) = put("last_counter_ad_time", v)
 
+    var backpressClicks: Int
+        get() = r { p.getInt("backpress_clicks", 0) }
+        set(v) = put("backpress_clicks", v)
+
+    var lastBackpressAdTime: Long
+        get() = r { p.getLong("last_backpress_ad_time", 0L) }
+        set(v) = put("last_backpress_ad_time", v)
+
+    var notificationPermissionAsked: Boolean
+        get() = r { p.getBoolean("notif_perm_asked", false) }
+        set(v) = put("notif_perm_asked", v)
+
+    var micPermissionRequestCount: Int
+        get() = r { p.getInt("mic_perm_req_count", 0) }
+        set(v) = put("mic_perm_req_count", v)
+
+    var phonePermissionRequestCount: Int
+        get() = r { p.getInt("phone_perm_req_count", 0) }
+        set(v) = put("phone_perm_req_count", v)
+
     var onboarded: Boolean
         get() = r { p.getBoolean("ob", false) }
         set(v) = put("ob", v)
+
+    var screenLocked: Boolean
+        get() = if (::p.isInitialized) r { p.getBoolean("screen_locked", false) } else false
+        set(v) {
+            if (::p.isInitialized) put("screen_locked", v)
+        }
 
     var voiceEnabled: Boolean
         get() = r { p.getBoolean("ve", false) }
@@ -108,17 +138,44 @@ object Store {
         get() = r { p.getInt("mode", 0) }
         set(v) = put("mode", v)
 
+    var preferredLock: String
+        get() = r { p.getString("pref_lock", "voice") ?: "voice" }
+        set(v) = put("pref_lock", v)
+
     val hasVoice get() = r { p.contains("vh") }
-    fun setVoicePhrase(t: String) = put("vh", hashSecret(normalize(t)))
+    fun setVoicePhrase(t: String) {
+        put("vh", hashSecret(normalize(t)))
+        preferredLock = "voice"
+    }
     fun checkVoice(t: String) = normalize(t).isNotEmpty() && p.getString("vh", null) == hashSecret(normalize(t))
+    fun removeVoice() {
+        put("vh", null)
+        voiceEnabled = false
+    }
 
     val hasPin get() = r { p.contains("ph") }
-    fun setPin(s: String) = put("ph", hashSecret("pin:$s"))
+    fun setPin(s: String) {
+        put("ph", hashSecret("pin:$s"))
+        preferredLock = "pin"
+    }
     fun checkPin(s: String) = p.getString("ph", null) == hashSecret("pin:$s")
+    fun removePin() {
+        put("ph", null)
+    }
 
     val hasPattern get() = r { p.contains("pt") }
-    fun setPattern(l: List<Int>) = put("pt", hashSecret("pat:${l.joinToString("-")}"))
+    fun setPattern(l: List<Int>) {
+        put("pt", hashSecret("pat:${l.joinToString("-")}"))
+        preferredLock = "pattern"
+    }
     fun checkPattern(l: List<Int>) = p.getString("pt", null) == hashSecret("pat:${l.joinToString("-")}")
+    fun removePattern() {
+        put("pt", null)
+    }
+
+    fun removeFingerprint() {
+        fingerprintEnabled = false
+    }
 
     val hasSecurity get() = r { p.contains("sq") }
     val securityQuestion get() = r { p.getString("sq", null) }

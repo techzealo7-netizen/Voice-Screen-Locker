@@ -1,9 +1,16 @@
 package com.voicelocker.app.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -21,12 +28,14 @@ import com.voicelocker.app.service.LockService
 import com.voicelocker.app.ui.components.SuccessDialog
 import com.voicelocker.app.ui.screens.home.MainScreen
 import com.voicelocker.app.ui.screens.language.LanguageScreen
+import com.voicelocker.app.ui.screens.lock.LockActivity
 import com.voicelocker.app.ui.screens.lock.LockScreen
 import com.voicelocker.app.ui.screens.notes.NoteDetailScreen
 import com.voicelocker.app.ui.screens.notes.NoteEditorScreen
 import com.voicelocker.app.ui.screens.onboarding.OnboardingScreen
 import com.voicelocker.app.ui.screens.onboarding.SplashScreen
 import com.voicelocker.app.ui.screens.premium.PremiumScreen
+import com.voicelocker.app.ui.screens.premium.StartPaywallScreen
 import com.voicelocker.app.ui.screens.security.FingerprintScreen
 import com.voicelocker.app.ui.screens.security.PatternScreen
 import com.voicelocker.app.ui.screens.security.PinScreen
@@ -36,6 +45,9 @@ import com.voicelocker.app.ui.screens.themes.ThemesScreen
 import com.voicelocker.app.ui.screens.voice.PermissionsScreen
 import com.voicelocker.app.ui.screens.voice.RecordScreen
 import com.voicelocker.app.ui.screens.voice.VoiceIntroScreen
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import com.voicelocker.app.util.toast
 
 @Composable
@@ -46,7 +58,23 @@ fun AppRoot() {
         LockService.sync(ctx)
     }
 
-    NavHost(nav, startDestination = NavRoutes.SPLASH) {
+    val isServiceLocked by LockService.isLockedFlow.collectAsStateWithLifecycle()
+    val isAppLocked = Store.lockEnabled && isServiceLocked
+
+    Surface(
+        modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        if (isAppLocked) {
+            LockScreen(
+                themeIndex = Store.themeIndex,
+                onUnlock = {
+                    LockService.onLockUnlocked(ctx)
+                    LockActivity.unlockCurrentInstance()
+                }
+            )
+        } else {
+        NavHost(nav, startDestination = NavRoutes.SPLASH) {
         composable(NavRoutes.SPLASH) {
             SplashScreen {
                 val isPremium = BillingManager.getInstance(ctx).isPremiumUser()
@@ -54,7 +82,7 @@ fun AppRoot() {
                     val nextRoute = when {
                         RemoteConfigManager.isLanguageScreenEnabled() -> NavRoutes.LANGUAGE
                         RemoteConfigManager.isOnboardingScreenEnabled() -> NavRoutes.ONBOARDING
-                        RemoteConfigManager.isInAppScreenEnabled() && !isPremium -> NavRoutes.premium("splash")
+                        !isPremium && RemoteConfigManager.isStartFlowPaywallEnabled() -> NavRoutes.START_PAYWALL
                         else -> {
                             Store.onboarded = true
                             NavRoutes.MAIN
@@ -64,15 +92,13 @@ fun AppRoot() {
                         popUpTo(NavRoutes.SPLASH) { inclusive = true }
                     }
                 } else {
-                    val inAppEnabled = RemoteConfigManager.isInAppScreenEnabled()
-                    if (!isPremium && inAppEnabled) {
-                        nav.navigate(NavRoutes.premium("splash")) {
-                            popUpTo(NavRoutes.SPLASH) { inclusive = true }
-                        }
+                    val nextRoute = if (!isPremium && RemoteConfigManager.isStartFlowPaywallEnabled()) {
+                        NavRoutes.START_PAYWALL
                     } else {
-                        nav.navigate(NavRoutes.MAIN) {
-                            popUpTo(NavRoutes.SPLASH) { inclusive = true }
-                        }
+                        NavRoutes.MAIN
+                    }
+                    nav.navigate(nextRoute) {
+                        popUpTo(NavRoutes.SPLASH) { inclusive = true }
                     }
                 }
             }
@@ -84,7 +110,7 @@ fun AppRoot() {
                     val isPremium = BillingManager.getInstance(ctx).isPremiumUser()
                     val nextRoute = when {
                         RemoteConfigManager.isOnboardingScreenEnabled() -> NavRoutes.ONBOARDING
-                        RemoteConfigManager.isInAppScreenEnabled() && !isPremium -> NavRoutes.premium("onboarding")
+                        !isPremium && RemoteConfigManager.isStartFlowPaywallEnabled() -> NavRoutes.START_PAYWALL
                         else -> {
                             Store.onboarded = true
                             NavRoutes.MAIN
@@ -99,14 +125,23 @@ fun AppRoot() {
         composable(NavRoutes.ONBOARDING) {
             OnboardingScreen {
                 val isPremium = BillingManager.getInstance(ctx).isPremiumUser()
-                val nextRoute = if (RemoteConfigManager.isInAppScreenEnabled() && !isPremium) {
-                    NavRoutes.premium("onboarding")
-                } else {
-                    Store.onboarded = true
-                    NavRoutes.MAIN
+                val nextRoute = when {
+                    !isPremium && RemoteConfigManager.isStartFlowPaywallEnabled() -> NavRoutes.START_PAYWALL
+                    else -> {
+                        Store.onboarded = true
+                        NavRoutes.MAIN
+                    }
                 }
                 nav.navigate(nextRoute) {
                     popUpTo(NavRoutes.ONBOARDING) { inclusive = true }
+                }
+            }
+        }
+        composable(NavRoutes.START_PAYWALL) {
+            StartPaywallScreen(nav) {
+                Store.onboarded = true
+                nav.navigate(NavRoutes.MAIN) {
+                    popUpTo(0) { inclusive = true }
                 }
             }
         }
@@ -116,8 +151,15 @@ fun AppRoot() {
         composable(NavRoutes.VOICE_INTRO) {
             VoiceIntroScreen(nav)
         }
+        composable(
+            route = NavRoutes.PERMS_FLOW,
+            arguments = listOf(androidx.navigation.navArgument("flow") { defaultValue = "voice" })
+        ) { backStackEntry ->
+            val flow = backStackEntry.arguments?.getString("flow") ?: "voice"
+            PermissionsScreen(nav, flow)
+        }
         composable(NavRoutes.PERMS) {
-            PermissionsScreen(nav)
+            PermissionsScreen(nav, "voice")
         }
         composable(NavRoutes.RECORD) {
             RecordScreen(nav)
@@ -154,7 +196,9 @@ fun AppRoot() {
                 onBack = { nav.popBackStack() },
                 onApply = {
                     Store.themeIndex = i
-                    UiBus.success = "${lockThemes[i].name} applied successfully."
+                    val allThemes = com.voicelocker.app.ota.OtaManager.getAllThemes()
+                    val themeName = allThemes.getOrNull(i)?.name ?: "Wallpaper ${i + 1}"
+                    UiBus.success = "$themeName applied successfully."
                     val popped = nav.popBackStack(NavRoutes.MAIN, false)
                     if (!popped) {
                         nav.navigate(NavRoutes.MAIN) {
@@ -210,6 +254,8 @@ fun AppRoot() {
             val from = entry.arguments?.getString("from") ?: "inapp"
             PremiumScreen(nav = nav, from = from)
         }
+    }
+    }
     }
     UiBus.success?.let {
         SuccessDialog(it) {

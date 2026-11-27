@@ -8,6 +8,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -27,6 +29,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -39,6 +42,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.voicelocker.app.ota.OtaManager
+import com.voicelocker.app.ota.ui.DynamicLocalImage
+import com.voicelocker.app.util.singleClickable
 import com.voicelocker.ads.AdLoadingDialog
 import com.voicelocker.ads.AppAdaptiveBannerTop
 import com.voicelocker.ads.AppNativeAdView
@@ -51,6 +57,7 @@ import com.voicelocker.app.data.model.lockThemes
 import com.voicelocker.app.ui.theme.Blue
 import com.voicelocker.app.ui.theme.InterFontFamily
 import com.voicelocker.app.ui.theme.Success
+import com.voicelocker.app.util.SingleClickHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.*
@@ -75,9 +82,11 @@ fun Page(
     val context = LocalContext.current
     val activity = context as? Activity
     var loadingAd by remember { mutableStateOf(false) }
+    var isBackHandled by remember { mutableStateOf(false) }
 
     val handleBack: () -> Unit = {
-        if (onBack != null) {
+        if (onBack != null && !isBackHandled) {
+            isBackHandled = true
             CounterAdManager.onAction(
                 activity = activity,
                 screenKey = adScreenKey ?: "home_screen",
@@ -90,7 +99,7 @@ fun Page(
     }
 
     if (onBack != null) {
-        BackHandler {
+        BackHandler(enabled = !isBackHandled) {
             handleBack()
         }
     }
@@ -113,7 +122,9 @@ fun Page(
                     actions = actions,
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                         containerColor = c.background,
-                        titleContentColor = c.onBackground
+                        titleContentColor = c.onBackground,
+                        navigationIconContentColor = c.onBackground,
+                        actionIconContentColor = c.onBackground
                     ),
                 )
                 if (adScreenKey != null) {
@@ -248,7 +259,7 @@ fun AppButton(
         Btn.Outline -> c.surface to c.primary
     }
     Button(
-        onClick = onClick,
+        onClick = { SingleClickHelper.runOnce { onClick() } },
         modifier = modifier.fillMaxWidth().height(height),
         enabled = enabled,
         shape = shape,
@@ -481,37 +492,188 @@ fun NumPad(
     }
 }
 
+/**
+ * Resolves intermediate collinear node between two 3x3 pattern nodes (0..8).
+ * E.g., moving across 0 to 2 auto-selects 1 if unselected.
+ */
+private fun getIntermediatePatternNode(a: Int, b: Int): Int? {
+    val min = minOf(a, b)
+    val max = maxOf(a, b)
+    return when {
+        min == 0 && max == 2 -> 1
+        min == 3 && max == 5 -> 4
+        min == 6 && max == 8 -> 7
+        min == 0 && max == 6 -> 3
+        min == 1 && max == 7 -> 4
+        min == 2 && max == 8 -> 5
+        min == 0 && max == 8 -> 4
+        min == 2 && max == 6 -> 4
+        else -> null
+    }
+}
+
 /** 3x3 pattern pad. Calls onComplete with node order when the finger lifts. Scales to available width. */
 @Composable
-fun PatternPad(onComplete: (List<Int>) -> Unit, error: Boolean = false, glass: Boolean = false) {
+fun PatternPad(
+    onComplete: (List<Int>) -> Unit,
+    error: Boolean = false,
+    glass: Boolean = false,
+    resetKey: Any? = Unit,
+    onStart: () -> Unit = {}
+) {
     val c = MaterialTheme.colorScheme
     val sel = remember { mutableStateListOf<Int>() }
     var cur by remember { mutableStateOf<Offset?>(null) }
-    val scope = rememberCoroutineScope()
     val cb by rememberUpdatedState(onComplete)
+    val startCb by rememberUpdatedState(onStart)
+    var hadError by remember { mutableStateOf(false) }
+
+    LaunchedEffect(resetKey) {
+        sel.clear()
+        cur = null
+    }
+
+    LaunchedEffect(error) {
+        if (error) {
+            hadError = true
+        } else if (hadError) {
+            hadError = false
+            sel.clear()
+            cur = null
+        }
+    }
+
     BoxWithConstraints(Modifier.fillMaxWidth(), Alignment.Center) {
         val s = minOf(maxWidth, 300.dp)
-        val active = if (error) c.error else if (glass) Color.White else c.primary
-        val idle = if (glass) Color.White.copy(.25f) else c.primaryContainer
-        Canvas(Modifier.size(s).pointerInput(Unit) {
-            fun pos(i: Int) = Offset((i % 3 + .5f) * size.width / 3, (i / 3 + .5f) * size.height / 3)
-            fun hit(p: Offset) {
-                cur = p
-                for (i in 0..8) if ((pos(i) - p).getDistance() < size.width / 9f && i !in sel) sel.add(i)
-            }
-            detectDragGestures(
-                onDragStart = { sel.clear(); hit(it) },
-                onDrag = { ch, _ -> hit(ch.position) },
-                onDragEnd = { cur = null; cb(sel.toList()); scope.launch { delay(700); sel.clear() } },
-                onDragCancel = { cur = null; sel.clear() },
+        val active = if (error) Color(0xFFFF5252) else if (glass) Color.White else c.primary
+        val idle = if (glass) Color.White.copy(0.35f) else c.primary.copy(0.25f)
+        val haloColor = active.copy(alpha = if (glass) 0.30f else 0.22f)
+
+        Canvas(
+            Modifier
+                .size(s)
+                .pointerInput(Unit) {
+                    val padWidth = size.width.toFloat()
+                    val cellSize = padWidth / 3f
+                    val hitRadius = cellSize * 0.40f
+
+                    fun pos(i: Int) = Offset(
+                        (i % 3 + 0.5f) * cellSize,
+                        (i / 3 + 0.5f) * cellSize
+                    )
+
+                    fun hit(p: Offset) {
+                        cur = p
+                        for (i in 0..8) {
+                            val center = pos(i)
+                            if ((center - p).getDistance() <= hitRadius) {
+                                if (i !in sel) {
+                                    if (sel.isNotEmpty()) {
+                                        val inter = getIntermediatePatternNode(sel.last(), i)
+                                        if (inter != null && inter !in sel) {
+                                            sel.add(inter)
+                                        }
+                                    }
+                                    sel.add(i)
+                                }
+                                break
+                            }
+                        }
+                    }
+
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        down.consume()
+                        startCb()
+                        sel.clear()
+                        hit(down.position)
+
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull() ?: break
+                            if (!change.pressed) {
+                                change.consume()
+                                cur = null
+                                val pattern = sel.toList()
+                                if (pattern.isNotEmpty()) {
+                                    cb(pattern)
+                                }
+                                break
+                            }
+                            change.consume()
+                            hit(change.position)
+                        }
+                    }
+                }
+        ) {
+            val cellSize = size.width / 3f
+            fun pos(i: Int) = Offset(
+                (i % 3 + 0.5f) * cellSize,
+                (i / 3 + 0.5f) * cellSize
             )
-        }) {
-            fun pos(i: Int) = Offset((i % 3 + .5f) * size.width / 3, (i / 3 + .5f) * size.height / 3)
-            val w = 8.dp.toPx()
-            for (k in 0 until sel.size - 1) drawLine(active, pos(sel[k]), pos(sel[k + 1]), w, StrokeCap.Round)
+
+            val lineWidth = 7.dp.toPx()
+
+            // 1. Draw connecting lines between established nodes
+            for (k in 0 until sel.size - 1) {
+                drawLine(
+                    color = active,
+                    start = pos(sel[k]),
+                    end = pos(sel[k + 1]),
+                    strokeWidth = lineWidth,
+                    cap = StrokeCap.Round
+                )
+            }
+
+            // 2. Draw live line from the last node to the current finger position
             val cp = cur
-            if (cp != null && sel.isNotEmpty()) drawLine(active, pos(sel.last()), cp, w, StrokeCap.Round)
-            for (i in 0..8) drawCircle(if (i in sel) active else idle, size.width / 13.5f, pos(i))
+            if (cp != null && sel.isNotEmpty()) {
+                drawLine(
+                    color = active,
+                    start = pos(sel.last()),
+                    end = cp,
+                    strokeWidth = lineWidth,
+                    cap = StrokeCap.Round
+                )
+            }
+
+            // 3. Draw all 9 nodes with outer halo rings and central dots
+            val dotRadius = cellSize * 0.11f
+            val haloRadius = cellSize * 0.32f
+
+            for (i in 0..8) {
+                val center = pos(i)
+                val isSelected = i in sel
+
+                if (isSelected) {
+                    // Outer translucent halo
+                    drawCircle(
+                        color = haloColor,
+                        radius = haloRadius,
+                        center = center
+                    )
+                    // Outer stroked active ring
+                    drawCircle(
+                        color = active,
+                        radius = haloRadius,
+                        center = center,
+                        style = Stroke(width = 2.dp.toPx())
+                    )
+                    // Center prominent node
+                    drawCircle(
+                        color = active,
+                        radius = dotRadius * 1.3f,
+                        center = center
+                    )
+                } else {
+                    // Idle dot
+                    drawCircle(
+                        color = idle,
+                        radius = dotRadius,
+                        center = center
+                    )
+                }
+            }
         }
     }
 }
@@ -529,14 +691,37 @@ fun Waveform(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorSc
     }
 }
 
-/** Wallpaper (res/drawable/theme{n}) with gradient fallback. */
+/** Wallpaper (res/drawable/wallpaper_{n}, dynamic OTA asset, or legacy theme{n}) with gradient fallback. */
 @Composable
 fun ThemeBg(i: Int, modifier: Modifier = Modifier, shape: Shape = RectangleShape, content: @Composable BoxScope.() -> Unit = {}) {
-    val t = lockThemes[i % lockThemes.size]
+    val allThemes = OtaManager.getAllThemes()
+    val safeIndex = if (allThemes.isNotEmpty()) ((i % allThemes.size) + allThemes.size) % allThemes.size else 0
+    val t = allThemes.getOrNull(safeIndex) ?: lockThemes[0]
     val ctx = LocalContext.current
-    val res = remember(i) { ctx.resources.getIdentifier("theme${i % lockThemes.size + 1}", "drawable", ctx.packageName) }
+
+    val resId = remember(safeIndex, t.drawableResId, t.drawableName) {
+        if (t.drawableResId != 0) {
+            t.drawableResId
+        } else if (!t.drawableName.isNullOrBlank()) {
+            val byName = ctx.resources.getIdentifier(t.drawableName, "drawable", ctx.packageName)
+            if (byName != 0) byName else ctx.resources.getIdentifier("wallpaper_${safeIndex + 1}", "drawable", ctx.packageName)
+        } else {
+            val wpRes = ctx.resources.getIdentifier("wallpaper_${safeIndex + 1}", "drawable", ctx.packageName)
+            if (wpRes != 0) wpRes else ctx.resources.getIdentifier("theme${safeIndex + 1}", "drawable", ctx.packageName)
+        }
+    }
+
     Box(modifier.clip(shape).background(Brush.verticalGradient(listOf(Color(t.c1), Color(t.c2))))) {
-        if (res != 0) Image(painterResource(res), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        if (!t.localAssetPath.isNullOrBlank()) {
+            DynamicLocalImage(t.localAssetPath, Modifier.fillMaxSize())
+        } else if (resId != 0) {
+            Image(
+                painter = painterResource(resId),
+                contentDescription = t.name,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        }
         content()
     }
 }
@@ -550,7 +735,7 @@ fun ThemeGrid(items: List<Int>, onClick: (Int) -> Unit) {
         Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             row.forEach { i ->
                 val isUnlocked = Store.isThemeUnlocked(i, isPremium)
-                ThemeBg(i, Modifier.weight(1f).aspectRatio(.75f).clickable { onClick(i) }, RoundedCornerShape(16.dp)) {
+                ThemeBg(i, Modifier.weight(1f).aspectRatio(.75f).singleClickable { onClick(i) }, RoundedCornerShape(16.dp)) {
                     if (!isUnlocked) {
                         Box(
                             Modifier
@@ -580,7 +765,7 @@ fun ThemeGrid(items: List<Int>, onClick: (Int) -> Unit) {
 
 @Composable
 fun ThemeHorizontalRow(
-    items: List<Int> = lockThemes.indices.toList(),
+    items: List<Int> = OtaManager.getAllThemes().indices.toList(),
     onClick: (Int) -> Unit
 ) {
     val ctx = LocalContext.current
@@ -597,7 +782,7 @@ fun ThemeHorizontalRow(
                 modifier = Modifier
                     .width(115.dp)
                     .aspectRatio(0.72f)
-                    .clickable { onClick(i) },
+                    .singleClickable { onClick(i) },
                 shape = RoundedCornerShape(16.dp)
             ) {
                 if (!isUnlocked) {
@@ -958,6 +1143,361 @@ fun ExitDialog(
                         Text(
                             text = "Exit",
                             fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontFamily = InterFontFamily,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun NotificationPermissionDialog(
+    onAllow: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    val isDark = c.background == Color(0xFF0E1320)
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = c.surface,
+            border = BorderStroke(1.dp, c.outline),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 28.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 24.dp, horizontal = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Notification Bell Icon Badge
+                Box(
+                    modifier = Modifier
+                        .size(60.dp)
+                        .clip(CircleShape)
+                        .background(if (isDark) Color(0xFF1E293B) else Color(0xFFEBF3FE)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Notifications,
+                        contentDescription = "Notifications",
+                        tint = Color(0xFF2F80ED),
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                Text(
+                    text = "Allow Notifications?",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = InterFontFamily,
+                    textAlign = TextAlign.Center,
+                    color = c.onSurface
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    text = "Stay updated with important voice lock alerts, security notifications, and app updates.",
+                    fontSize = 13.sp,
+                    fontFamily = InterFontFamily,
+                    color = c.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 18.sp
+                )
+
+                Spacer(Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Don't Allow Button
+                    Button(
+                        onClick = onDismiss,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isDark) Color(0xFF232C44) else Color(0xFFF1F5F9),
+                            contentColor = if (isDark) Color(0xFFEEF2F8) else Color(0xFF334155)
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(46.dp)
+                    ) {
+                        Text(
+                            text = "Don't Allow",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            fontFamily = InterFontFamily
+                        )
+                    }
+
+                    // Allow Button
+                    Button(
+                        onClick = onAllow,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF2F80ED),
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(46.dp)
+                    ) {
+                        Text(
+                            text = "Allow",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontFamily = InterFontFamily,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Dialog prompting the user to grant "Display over other apps" (SYSTEM_ALERT_WINDOW)
+ * to ensure the Home button cannot bypass or remove the screen lock.
+ */
+@Composable
+fun OverlayPermissionDialog(
+    onEnable: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    val isDark = c.background == Color(0xFF0E1320)
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = c.surface,
+            border = BorderStroke(1.dp, c.outline),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 28.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 24.dp, horizontal = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Security / Protection Badge
+                Box(
+                    modifier = Modifier
+                        .size(60.dp)
+                        .clip(CircleShape)
+                        .background(if (isDark) Color(0xFF1E293B) else Color(0xFFEBF3FE)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Security,
+                        contentDescription = "Lock Protection",
+                        tint = Color(0xFF2F80ED),
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                Text(
+                    text = "Home Button Protection",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = InterFontFamily,
+                    textAlign = TextAlign.Center,
+                    color = c.onSurface
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    text = "To prevent anyone from bypassing your lock screen by pressing the Home button, please allow 'Display over other apps'.",
+                    fontSize = 13.sp,
+                    fontFamily = InterFontFamily,
+                    color = c.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 18.sp
+                )
+
+                Spacer(Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Button(
+                        onClick = onDismiss,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isDark) Color(0xFF232C44) else Color(0xFFF1F5F9),
+                            contentColor = if (isDark) Color(0xFFEEF2F8) else Color(0xFF334155)
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(46.dp)
+                    ) {
+                        Text(
+                            text = "Cancel",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            fontFamily = InterFontFamily
+                        )
+                    }
+
+                    Button(
+                        onClick = onEnable,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF2F80ED),
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(46.dp)
+                    ) {
+                        Text(
+                            text = "Enable",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontFamily = InterFontFamily,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Universal dialog guiding user when a critical runtime permission was denied or permanently denied.
+ */
+@Composable
+fun PermissionGuidanceDialog(
+    title: String,
+    message: String,
+    icon: ImageVector,
+    primaryButtonText: String,
+    onPrimaryClick: () -> Unit,
+    secondaryButtonText: String = "Cancel",
+    onDismiss: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    val isDark = c.background == Color(0xFF0E1320)
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = c.surface,
+            border = BorderStroke(1.dp, c.outline),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 28.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 24.dp, horizontal = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(60.dp)
+                        .clip(CircleShape)
+                        .background(if (isDark) Color(0xFF1E293B) else Color(0xFFEBF3FE)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = title,
+                        tint = Color(0xFF2F80ED),
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                Text(
+                    text = title,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = InterFontFamily,
+                    textAlign = TextAlign.Center,
+                    color = c.onSurface
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    text = message,
+                    fontSize = 13.sp,
+                    fontFamily = InterFontFamily,
+                    color = c.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 18.sp
+                )
+
+                Spacer(Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Button(
+                        onClick = onDismiss,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isDark) Color(0xFF232C44) else Color(0xFFF1F5F9),
+                            contentColor = if (isDark) Color(0xFFEEF2F8) else Color(0xFF334155)
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(46.dp)
+                    ) {
+                        Text(
+                            text = secondaryButtonText,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            fontFamily = InterFontFamily
+                        )
+                    }
+
+                    Button(
+                        onClick = onPrimaryClick,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF2F80ED),
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(46.dp)
+                    ) {
+                        Text(
+                            text = primaryButtonText,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = InterFontFamily,
                             color = Color.White

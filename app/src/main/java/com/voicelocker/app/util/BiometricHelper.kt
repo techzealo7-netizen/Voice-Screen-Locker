@@ -13,6 +13,8 @@ private const val TAG = "BiometricHelper"
 @Volatile
 private var isAuthenticating = false
 
+val isBiometricActive: Boolean get() = isAuthenticating
+
 /**
  * Initiates biometric authentication prompt on the given FragmentActivity.
  */
@@ -101,6 +103,7 @@ fun biometricAuth(act: FragmentActivity?, title: String, onResult: (Boolean) -> 
             val promptInfo = BiometricPrompt.PromptInfo.Builder()
                 .setTitle(title)
                 .setNegativeButtonText("Cancel")
+                .setConfirmationRequired(true)
                 .setAllowedAuthenticators(authenticators)
                 .build()
 
@@ -123,6 +126,7 @@ fun biometricAuth(act: FragmentActivity?, title: String, onResult: (Boolean) -> 
                     val promptInfo = BiometricPrompt.PromptInfo.Builder()
                         .setTitle(title)
                         .setNegativeButtonText("Cancel")
+                        .setConfirmationRequired(true)
                         .setAllowedAuthenticators(authenticators)
                         .build()
                     val prompt = BiometricPrompt(

@@ -50,6 +50,9 @@ object AppOpenLifecycleTracker {
         startedActivityCount = (startedActivityCount - 1).coerceAtLeast(0)
     }
 
+    val isAppForeground: Boolean get() = startedActivityCount > 0
+    fun isAppInForeground(): Boolean = startedActivityCount > 0
+
     fun onActivityResumed(activity: Activity) {
         val activityName = activity.javaClass.name
         // 1. Ignore if resumed activity is full screen AdActivity (AdMob fullscreen)
@@ -119,21 +122,23 @@ object AppOpenLifecycleTracker {
             return
         }
 
-        val adUnitId = AdManager.getAppOpenResumeAdId()
-        if (adUnitId == null) {
+        val resumeIds = AdManager.getAppOpenResumeAdIds().ifEmpty {
+            listOfNotNull(AdManager.getAppOpenResumeAdId())
+        }
+        if (resumeIds.isEmpty()) {
             Log.d(TAG, "⚠️ [app_open_resume] No valid resume ad ID — skipping")
             return
         }
 
-        Log.d(TAG, "🔄 [app_open_resume] Returning from background -> showing 'Ad is loading...' loader")
+        Log.d(TAG, "🔄 [app_open_resume] Returning from background -> showing 'Ad is loading...' loader (${resumeIds.size} IDs)")
         isHandlingResume = true
         _isAdLoading.value = true
 
         var responded = false
 
-        AppOpenAdManager.loadAd(
+        AppOpenAdManager.loadAdWaterfall(
             context = activity,
-            adUnitId = adUnitId,
+            adUnitIds = resumeIds,
             onLoaded = {
                 responded = true
                 Log.d(TAG, "✅ [app_open_resume] Ad loaded successfully -> presenting ad")

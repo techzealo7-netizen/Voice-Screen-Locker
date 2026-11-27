@@ -1,6 +1,8 @@
 package com.voicelocker.app.ui.navigation
 
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavHostController
+import androidx.navigation.NavOptionsBuilder
 import com.voicelocker.app.data.local.Store
 
 object NavRoutes {
@@ -10,6 +12,7 @@ object NavRoutes {
     const val MAIN = "main"
     const val VOICE_INTRO = "voiceIntro"
     const val PERMS = "perms"
+    const val PERMS_FLOW = "perms?flow={flow}"
     const val RECORD = "record"
     const val SECURITY = "security/{flow}"
     const val PIN = "pin/{flow}"
@@ -22,7 +25,9 @@ object NavRoutes {
     const val NOTE_EDIT = "noteEdit?id={id}"
     const val NOTE_DETAIL = "note/{id}?tab={tab}"
     const val PREMIUM = "premium?from={from}"
+    const val START_PAYWALL = "startPaywall"
 
+    fun perms(flow: String = "voice") = "perms?flow=$flow"
     fun premium(from: String = "inapp") = "premium?from=$from"
 }
 
@@ -45,13 +50,13 @@ fun nextRoute(flow: String, from: String): String? {
 fun NavHostController.go(flow: String, from: String) {
     val n = nextRoute(flow, from)
     if (n != null) {
-        navigate(n)
+        navigateSafely(n)
         return
     }
     if (flow == "voice") Store.voiceEnabled = true
     val popped = popBackStack(NavRoutes.MAIN, false)
     if (!popped) {
-        navigate(NavRoutes.MAIN) {
+        navigateSafely(NavRoutes.MAIN) {
             popUpTo(0) { inclusive = true }
         }
     }
@@ -63,7 +68,33 @@ fun NavHostController.go(flow: String, from: String) {
         else -> "Your security question has been saved."
     }
     UiBus.onDismissSuccess = {
-        navigate(NavRoutes.THEMES)
+        navigateSafely(NavRoutes.THEMES)
     }
 }
+
+private var lastNavigationTimestamp = 0L
+
+/**
+ * Safely navigates to [route], preventing duplicate screen pushes when multiple
+ * buttons or elements are pressed concurrently.
+ */
+fun NavHostController.navigateSafely(route: String, builder: (NavOptionsBuilder.() -> Unit)? = null) {
+    val now = android.os.SystemClock.uptimeMillis()
+    if (now - lastNavigationTimestamp < 600L) {
+        android.util.Log.d("Navigation", "Ignored concurrent navigation to $route (debounced)")
+        return
+    }
+    val currentEntry = currentBackStackEntry
+    if (currentEntry != null && currentEntry.lifecycle.currentState != Lifecycle.State.RESUMED) {
+        android.util.Log.d("Navigation", "Ignored navigation to $route because current screen is not RESUMED")
+        return
+    }
+    lastNavigationTimestamp = now
+    if (builder != null) {
+        navigate(route, builder)
+    } else {
+        navigate(route)
+    }
+}
+
 

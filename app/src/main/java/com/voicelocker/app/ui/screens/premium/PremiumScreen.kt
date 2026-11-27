@@ -44,9 +44,12 @@ import com.voicelocker.app.ui.theme.InterFontFamily
 import com.voicelocker.app.util.toast
 import kotlinx.coroutines.delay
 
+import com.voicelocker.ads.BillingManager
+
 private data class PremiumPlan(
+    val productId: String,
     val title: String,
-    val price: String
+    val defaultPrice: String
 )
 
 @Composable
@@ -81,10 +84,14 @@ fun PremiumScreen(
         isTimerComplete = true
     }
 
+    val billingManager = remember { BillingManager.getInstance(ctx) }
+    val productDetailsMap by billingManager.productDetailsMap.collectAsState()
+    val isPremiumUser by billingManager.isPremium.collectAsState()
+
     val plans = listOf(
-        PremiumPlan("Weekly", "Rs 500/wk"),
-        PremiumPlan("Monthly", "Rs 1000/mo"),
-        PremiumPlan("Yearly", "Rs 1500/yr")
+        PremiumPlan(BillingManager.PRODUCT_WEEKLY, "Weekly", "Rs 500/wk"),
+        PremiumPlan(BillingManager.PRODUCT_MONTHLY, "Monthly", "Rs 1000/mo"),
+        PremiumPlan(BillingManager.PRODUCT_YEARLY, "Yearly", "Rs 1500/yr")
     )
 
     val features = listOf(
@@ -94,6 +101,8 @@ fun PremiumScreen(
         "Remove Ads"
     )
 
+    var isDismissing by remember { mutableStateOf(false) }
+
     val proceedToDestination: () -> Unit = {
         if (from == "onboarding" || from == "splash") {
             Store.onboarded = true
@@ -101,26 +110,40 @@ fun PremiumScreen(
                 popUpTo(0) { inclusive = true }
             }
         } else {
-            nav.popBackStack()
+            val currentEntry = nav.currentBackStackEntry
+            val isResumed = currentEntry?.lifecycle?.currentState == androidx.lifecycle.Lifecycle.State.RESUMED
+            if (isResumed) {
+                val popped = nav.popBackStack()
+                if (!popped) {
+                    nav.navigate(NavRoutes.MAIN) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(isPremiumUser) {
+        if (isPremiumUser && !isDismissing) {
+            isDismissing = true
+            proceedToDestination()
         }
     }
 
     LaunchedEffect(Unit) {
-        if (!RemoteConfigManager.isInAppScreenEnabled()) {
-            proceedToDestination()
-            return@LaunchedEffect
-        }
+        billingManager.querySubscriptions()
     }
 
     val handleDismiss: () -> Unit = {
-        Log.d("ADSMANAGER", "[in_app_screen] Paywall dismissed via cross/back -> proceeding directly without interstitial")
-        proceedToDestination()
+        if (!isDismissing) {
+            isDismissing = true
+            Log.d("ADSMANAGER", "[in_app_screen] Paywall dismissed via cross/back -> proceeding safely")
+            proceedToDestination()
+        }
     }
 
-    BackHandler {
-        if (isTimerComplete) {
-            handleDismiss()
-        }
+    BackHandler(enabled = isTimerComplete && !isDismissing) {
+        handleDismiss()
     }
 
     Box(
@@ -147,7 +170,7 @@ fun PremiumScreen(
                             .size(34.dp)
                             .clip(CircleShape)
                             .background(if (isDark) Color(0xFF1E293B) else Color(0xFFE2E8F0))
-                            .clickable { handleDismiss() },
+                            .clickable(enabled = !isDismissing) { handleDismiss() },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -303,8 +326,12 @@ fun PremiumScreen(
                                     modifier = Modifier.weight(1f)
                                 )
 
+                                val productDetails = productDetailsMap[plan.productId]
+                                val formattedPrice = productDetails?.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
+                                    ?: plan.defaultPrice
+
                                 Text(
-                                    text = plan.price,
+                                    text = formattedPrice,
                                     fontSize = 16.sp,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                     fontFamily = InterFontFamily,
@@ -317,11 +344,21 @@ fun PremiumScreen(
 
                 Spacer(Modifier.height(24.dp))
 
-                // Action Button: Start 3 days free trial
+                // Action Button: Start 3 days free trial / Subscribe
                 Button(
                     onClick = {
-                        ctx.toast("Connect Google Play Billing to enable purchases")
-                        proceedToDestination()
+                        val selectedPlan = plans.getOrNull(selectedPlanIndex) ?: plans[1]
+                        if (activity != null) {
+                            billingManager.launchPurchaseFlow(
+                                activity = activity,
+                                productId = selectedPlan.productId,
+                                onFailure = { errorMsg ->
+                                    ctx.toast(errorMsg)
+                                }
+                            )
+                        } else {
+                            ctx.toast("Unable to launch purchase. Please restart app.")
+                        }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Blue),
                     shape = RoundedCornerShape(14.dp),
@@ -372,7 +409,7 @@ fun PremiumScreen(
                         color = Color(0xFF94A3B8),
                         fontFamily = InterFontFamily,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.clickable { handleDismiss() }
+                        modifier = Modifier.clickable(enabled = !isDismissing) { handleDismiss() }
                     )
                 }
             }

@@ -192,6 +192,41 @@ object AppOpenAdManager {
         }
     }
 
+    fun loadAdWaterfall(
+        context: Context,
+        adUnitIds: List<String>,
+        onLoaded: (() -> Unit)? = null,
+        onFailed: (() -> Unit)? = null
+    ) {
+        if (adUnitIds.isEmpty()) {
+            onFailed?.invoke()
+            return
+        }
+        loadAdWaterfallInternal(context, adUnitIds, 0, onLoaded, onFailed)
+    }
+
+    private fun loadAdWaterfallInternal(
+        context: Context,
+        adUnitIds: List<String>,
+        index: Int,
+        onLoaded: (() -> Unit)?,
+        onFailed: (() -> Unit)?
+    ) {
+        if (index >= adUnitIds.size) {
+            Log.w(TAG, "❌ [AppOpen] All waterfall IDs exhausted")
+            onFailed?.invoke()
+            return
+        }
+        loadAd(
+            context = context,
+            adUnitId = adUnitIds[index],
+            onLoaded = onLoaded,
+            onFailed = {
+                loadAdWaterfallInternal(context, adUnitIds, index + 1, onLoaded, onFailed)
+            }
+        )
+    }
+
     fun showAdIfAvailable(
         activity: Activity,
         onShow: (() -> Unit)? = null,

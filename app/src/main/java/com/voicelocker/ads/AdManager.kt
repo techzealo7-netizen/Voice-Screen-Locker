@@ -133,6 +133,10 @@ object AdManager {
                 Log.d(TAG, "✅ Interstitial[$screenKey][$adKey] → $directIds")
                 return directIds
             }
+            if (screenKey == "backpress") {
+                val bpIds = RemoteConfigManager.getBackpressInterstitialIds().filter { isValidId(it) }
+                if (bpIds.isNotEmpty()) return bpIds
+            }
             if (screenKey == "home_screen") {
                 val candidateKeys = listOf("inter_pin_lock", "inter_voice_lock", "inter_fingerprint_lock", "inter_pattern_lock", "inter_see_more", "interstitial_nth_click", "interstitial")
                 for (k in candidateKeys) {
@@ -195,6 +199,12 @@ object AdManager {
             return eligible
         }
 
+        if (screenKey == "backpress") {
+            val enabled = isBackpressInterEnabled()
+            Log.d(TAG, "isInterstitialEnabled(backpress, $adKey) = $enabled")
+            return enabled
+        }
+
         val config = RemoteConfigManager.getAdConfig(screenKey, adKey)
         if (config != null && !config.isEnabled) {
             Log.d(TAG, "❌ Interstitial[$screenKey][$adKey] explicitly disabled in Remote Config")
@@ -211,10 +221,34 @@ object AdManager {
         Log.d(TAG, "isInterstitialEnabled($screenKey, $adKey) = $enabled")
         return enabled
     }
+    fun isBackpressInterEnabled(): Boolean {
+        return RemoteConfigManager.isBackpressInterEnabled()
+    }
+
+    fun getBackpressInterstitialIds(): List<String> {
+        if (!isBackpressInterEnabled()) return emptyList()
+        return if (BuildConfig.DEBUG) {
+            listOf(TestIds.INTERSTITIAL)
+        } else {
+            val ids = RemoteConfigManager.getBackpressInterstitialIds().filter { isValidId(it) }
+            ids.ifEmpty { getInterstitialIds("home_screen", "interstitial") }
+        }
+    }
+
     // =====================================================
     // APP OPEN ADS
     // ✅ Reads ID from Remote Config
     // =====================================================
+
+    fun getAppOpenAdIds(): List<String> {
+        if (!isAppOpenEnabled()) return emptyList()
+        return if (BuildConfig.DEBUG) {
+            listOf(TestIds.APP_OPEN)
+        } else {
+            val ids = RemoteConfigManager.getAppOpenAdIds().filter { isValidId(it) }
+            ids.ifEmpty { listOfNotNull(getAppOpenAdId()).ifEmpty { listOf(TestIds.APP_OPEN) } }
+        }
+    }
 
     fun getAppOpenAdId(): String? {
         // ✅ First check if enabled in Remote Config
@@ -259,6 +293,16 @@ object AdManager {
     // APP OPEN ADS — RESUME (separate from splash's app_open)
     // ✅ Reads ID from Remote Config
     // =====================================================
+
+    fun getAppOpenResumeAdIds(): List<String> {
+        if (!isAppOpenResumeEnabled()) return emptyList()
+        return if (BuildConfig.DEBUG) {
+            listOf(TestIds.APP_OPEN)
+        } else {
+            val ids = RemoteConfigManager.getAppOpenResumeAdIds().filter { isValidId(it) }
+            ids.ifEmpty { listOfNotNull(getAppOpenResumeAdId()).ifEmpty { listOf(TestIds.APP_OPEN) } }
+        }
+    }
 
     fun getAppOpenResumeAdId(): String? {
         if (!isAppOpenResumeEnabled()) {

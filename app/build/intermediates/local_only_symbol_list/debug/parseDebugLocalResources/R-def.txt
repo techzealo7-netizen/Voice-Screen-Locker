@@ -1,6 +1,7 @@
 R_DEF: Internal format may change without notice
 local
 color black
+color dark_background
 color primary
 color white
 dimen _12sdp
@@ -88,6 +89,20 @@ drawable theme5
 drawable theme6
 drawable theme7
 drawable theme8
+drawable wallpaper_1
+drawable wallpaper_10
+drawable wallpaper_11
+drawable wallpaper_12
+drawable wallpaper_13
+drawable wallpaper_14
+drawable wallpaper_2
+drawable wallpaper_3
+drawable wallpaper_4
+drawable wallpaper_5
+drawable wallpaper_6
+drawable wallpaper_7
+drawable wallpaper_8
+drawable wallpaper_9
 font inter_bold
 font inter_light
 font inter_medium
@@ -148,4 +163,6 @@ string google_crash_reporting_api_key
 string google_storage_bucket
 string install
 string project_id
+style Animation.VoiceLocker.NoAnimation
 style Theme.VoiceLocker
+style Theme.VoiceLocker.LockScreen

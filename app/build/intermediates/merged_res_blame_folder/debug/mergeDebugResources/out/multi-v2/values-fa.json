@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.voicelocker.app-mergeDebugResources-73:/values-fa/values-fa.xml",
+            "outputFile": "com.voicelocker.app-mergeDebugResources-80:/values-fa/values-fa.xml",
             "map": [
                 {
                     "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/9c279bc0bb2667a794e9bcaad1aec2b2/transformed/biometric-1.1.0/res/values-fa/values-fa.xml",

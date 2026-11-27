@@ -175,8 +175,10 @@ fun ThemePreviewScreen(nav: NavHostController, i: Int) {
     }
 
     if (showSuccessDialog) {
+        val allThemes = com.voicelocker.app.ota.OtaManager.getAllThemes()
+        val themeName = allThemes.getOrNull(i)?.name ?: "Wallpaper ${i + 1}"
         SuccessDialog(
-            msg = "${lockThemes[i].name} applied successfully.",
+            msg = "$themeName applied successfully.",
             onDone = {
                 showSuccessDialog = false
                 navigateToHome()

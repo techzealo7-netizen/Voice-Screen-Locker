@@ -36,11 +36,12 @@ import com.voicelocker.app.util.toast
 fun SecurityScreen(nav: NavHostController, flow: String) {
     val ctx = LocalContext.current
     val c = MaterialTheme.colorScheme
+    val isReset = Store.hasSecurity
     var q by remember { mutableStateOf<String?>(null) }
     var answering by remember { mutableStateOf(false) }
     var a by remember { mutableStateOf("") }
 
-    val isMandatory = flow != "edit"
+    val isMandatory = flow != "edit" && !isReset
 
     BackHandler(enabled = true) {
         if (answering) {
@@ -53,7 +54,7 @@ fun SecurityScreen(nav: NavHostController, flow: String) {
     }
 
     Page(
-        title = "Security question",
+        title = if (isReset) "Reset Security Question" else "Security question",
         onBack = {
             if (answering) {
                 answering = false
@@ -73,6 +74,7 @@ fun SecurityScreen(nav: NavHostController, flow: String) {
                         answering = true
                     } else {
                         Store.setSecurity(q!!, a.trim())
+                        com.voicelocker.app.service.LockService.sync(ctx)
                         nav.go(flow, "security")
                     }
                 },
@@ -86,7 +88,7 @@ fun SecurityScreen(nav: NavHostController, flow: String) {
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = "Create your security question",
+            text = if (isReset) "Reset your security question" else "Create your security question",
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
             fontFamily = InterFontFamily,
@@ -95,13 +97,31 @@ fun SecurityScreen(nav: NavHostController, flow: String) {
             color = c.onBackground
         )
         Muted(
-            text = "Create a security question to help recover your voice password if needed.",
+            text = if (isReset) "Select a new security question and answer to update your recovery information." else "Create a security question to help recover your voice password if needed.",
             size = 11,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 4.dp, bottom = 14.dp),
             align = TextAlign.Center
         )
+
+        if (isReset && Store.securityQuestion != null && !answering) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = c.surfaceVariant.copy(alpha = 0.5f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+            ) {
+                Text(
+                    text = "Current question: ${Store.securityQuestion}",
+                    fontFamily = InterFontFamily,
+                    fontSize = 12.sp,
+                    color = c.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                )
+            }
+        }
 
         if (!answering) {
             Column(

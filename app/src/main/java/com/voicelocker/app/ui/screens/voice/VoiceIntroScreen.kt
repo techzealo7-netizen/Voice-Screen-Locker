@@ -9,10 +9,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +28,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.voicelocker.app.ui.navigation.NavRoutes
+import com.voicelocker.app.ui.navigation.navigateSafely
 import com.voicelocker.ads.AppAdaptiveBannerTop
 import com.voicelocker.ads.AppNativeAdView
 import com.voicelocker.ads.CounterAdManager
@@ -34,6 +38,7 @@ import com.voicelocker.app.data.local.Store
 import com.voicelocker.app.data.model.langByName
 import com.voicelocker.app.ui.components.*
 import com.voicelocker.app.ui.theme.InterFontFamily
+import com.voicelocker.app.util.toast
 
 @Composable
 fun VoiceIntroScreen(nav: NavHostController) {
@@ -57,11 +62,12 @@ fun VoiceIntroScreen(nav: NavHostController) {
 
     val toggleVoice = {
         val next = !isVoiceActive
-        if (next && !Store.hasVoice) {
-            nav.navigate("perms")
+        if (next && (!Store.hasVoice || !android.provider.Settings.canDrawOverlays(ctx))) {
+            nav.navigateSafely(NavRoutes.perms("voice"))
         } else {
             Store.voiceEnabled = next
             isVoiceActive = next
+            com.voicelocker.app.service.LockService.sync(ctx)
         }
     }
 
@@ -88,14 +94,24 @@ fun VoiceIntroScreen(nav: NavHostController) {
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Active voice lock",
-                    modifier = Modifier.weight(1f),
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 15.sp,
-                    color = c.onSurface
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Active voice lock",
+                        fontFamily = InterFontFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 15.sp,
+                        color = c.onSurface
+                    )
+                    if (Store.hasVoice) {
+                        Text(
+                            text = if (isVoiceActive) "Voice lock is active" else "Voice lock is paused",
+                            fontFamily = InterFontFamily,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = 11.sp,
+                            color = Color(0xFF8B93A7)
+                        )
+                    }
+                }
                 SleekSwitch(
                     checked = isVoiceActive,
                     onCheckedChange = { toggleVoice() }
@@ -187,7 +203,58 @@ fun VoiceIntroScreen(nav: NavHostController) {
 
         Spacer(Modifier.height(12.dp))
 
-        // Continue button (matching card style with themed text)
+        // Reset Voice Password button when voice password exists
+        if (Store.hasVoice) {
+            Surface(
+                onClick = {
+                    CounterAdManager.onAction(
+                        activity = activity,
+                        screenKey = "voice_lock_screen",
+                        adKey = "interstitial"
+                    ) {
+                        val hasMic = androidx.core.content.ContextCompat.checkSelfPermission(
+                            ctx, android.Manifest.permission.RECORD_AUDIO
+                        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        val hasOverlay = android.provider.Settings.canDrawOverlays(ctx)
+                        if (hasMic && hasOverlay) {
+                            nav.navigateSafely(NavRoutes.RECORD)
+                        } else {
+                            nav.navigateSafely(NavRoutes.perms("voice"))
+                        }
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = c.primary
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Refresh,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "Reset Voice Password",
+                        fontFamily = InterFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp,
+                        color = Color.White
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+        }
+
+        // Continue / Done button (matching card style with themed text)
         Surface(
             onClick = {
                 CounterAdManager.onAction(
@@ -195,7 +262,19 @@ fun VoiceIntroScreen(nav: NavHostController) {
                     screenKey = "voice_lock_screen",
                     adKey = "interstitial"
                 ) {
-                    if (Store.hasVoice) nav.popBackStack() else nav.navigate("perms")
+                    if (Store.hasVoice) {
+                        nav.popBackStack()
+                    } else {
+                        val hasMic = androidx.core.content.ContextCompat.checkSelfPermission(
+                            ctx, android.Manifest.permission.RECORD_AUDIO
+                        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        val hasOverlay = android.provider.Settings.canDrawOverlays(ctx)
+                        if (hasMic && hasOverlay) {
+                            nav.navigateSafely(NavRoutes.RECORD)
+                        } else {
+                            nav.navigateSafely(NavRoutes.perms("voice"))
+                        }
+                    }
                 }
             },
             modifier = Modifier
@@ -210,7 +289,7 @@ fun VoiceIntroScreen(nav: NavHostController) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Continue",
+                    text = if (Store.hasVoice) "Done" else "Continue",
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp,
@@ -218,6 +297,31 @@ fun VoiceIntroScreen(nav: NavHostController) {
                 )
             }
         }
+
+        if (Store.hasVoice && (Store.hasPin || Store.hasPattern || Store.fingerprintEnabled)) {
+            Spacer(Modifier.height(6.dp))
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                TextButton(
+                    onClick = {
+                        Store.removeVoice()
+                        isVoiceActive = false
+                        com.voicelocker.app.service.LockService.sync(ctx)
+                        ctx.toast("Voice lock removed")
+                    }
+                ) {
+                    Text(
+                        text = "Remove Voice Lock",
+                        color = c.error,
+                        fontFamily = InterFontFamily,
+                        fontSize = 13.sp
+                    )
+                }
+            }
+        }
+
         Spacer(Modifier.height(16.dp))
     }
 

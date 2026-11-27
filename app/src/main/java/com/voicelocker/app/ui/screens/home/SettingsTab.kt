@@ -33,6 +33,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavHostController
+import com.voicelocker.app.ui.navigation.NavRoutes
+import com.voicelocker.app.ui.navigation.navigateSafely
+import com.voicelocker.app.util.SingleClickHelper
+import com.voicelocker.app.util.singleClickable
 import com.voicelocker.ads.AppAdaptiveBannerTop
 import com.voicelocker.ads.AppNativeAdView
 import com.voicelocker.ads.AppOpenAdManager
@@ -57,7 +61,7 @@ private fun SettingItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.singleClickable(onClick = onClick) else Modifier)
             .padding(vertical = 12.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -185,11 +189,11 @@ fun SettingsTab(nav: NavHostController, onBack: (() -> Unit)? = null) {
                         )
                         SettingItem(
                             icon = Icons.Filled.Shield,
-                            title = "Change Security Question",
+                            title = if (Store.hasSecurity) "Reset Security Question" else "Set Security Question",
                             sub = "Incase you forget your password",
                             onClick = {
                                 AppOpenAdManager.suppressAppOpenFor(10000L)
-                                nav.navigate("security/edit")
+                                nav.navigateSafely("security/edit")
                             }
                         )
                         SettingItem(
@@ -204,6 +208,43 @@ fun SettingsTab(nav: NavHostController, onBack: (() -> Unit)? = null) {
                                         if (it) {
                                             AppOpenAdManager.suppressAppOpenFor(60000L)
                                             sys = true
+                                        }
+                                    }
+                                )
+                            }
+                        )
+                        val hasOverlay = Settings.canDrawOverlays(ctx)
+                        SettingItem(
+                            icon = Icons.Filled.Security,
+                            title = "Home Button Protection",
+                            sub = if (hasOverlay) "Active (Display over other apps enabled)" else "Recommended: Tap to prevent Home button bypass",
+                            onClick = {
+                                AppOpenAdManager.suppressAppOpenFor(60000L)
+                                try {
+                                    ctx.startActivity(
+                                        Intent(
+                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                            Uri.parse("package:$pkg")
+                                        )
+                                    )
+                                } catch (_: Exception) {
+                                    ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+                                }
+                            },
+                            trailing = {
+                                SleekSwitch(
+                                    checked = hasOverlay,
+                                    onCheckedChange = {
+                                        AppOpenAdManager.suppressAppOpenFor(60000L)
+                                        try {
+                                            ctx.startActivity(
+                                                Intent(
+                                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                                    Uri.parse("package:$pkg")
+                                                )
+                                            )
+                                        } catch (_: Exception) {
+                                            ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
                                         }
                                     }
                                 )
@@ -224,13 +265,72 @@ fun SettingsTab(nav: NavHostController, onBack: (() -> Unit)? = null) {
                             sub = "Try unlocking with your saved credentials",
                             onClick = {
                                 AppOpenAdManager.suppressAppOpenFor(10000L)
-                                nav.navigate("testLock")
+                                nav.navigateSafely("testLock")
                             }
                         )
                     }
                 }
 
-                // Section 2: Other
+                // Section 2: Lock settings / Reset locks
+                Text(
+                    text = "Lock settings & Reset",
+                    fontSize = 13.sp,
+                    fontFamily = InterFontFamily,
+                    color = c.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, top = 22.dp, bottom = 10.dp)
+                )
+
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = c.surface,
+                    border = BorderStroke(1.dp, c.outline),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp, horizontal = 12.dp)
+                    ) {
+                        SettingItem(
+                            icon = Icons.Filled.Mic,
+                            title = if (Store.hasVoice) "Reset Voice Lock" else "Set Voice Lock",
+                            sub = if (Store.hasVoice) "Voice lock is active. Tap to reset password" else "Tap to set up voice lock",
+                            onClick = {
+                                AppOpenAdManager.suppressAppOpenFor(10000L)
+                                nav.navigateSafely(NavRoutes.VOICE_INTRO)
+                            }
+                        )
+                        SettingItem(
+                            icon = Icons.Filled.Lock,
+                            title = if (Store.hasPin) "Reset PIN Lock" else "Set PIN Lock",
+                            sub = if (Store.hasPin) "PIN lock is active. Tap to change or reset PIN" else "Tap to set up 4-digit PIN lock",
+                            onClick = {
+                                AppOpenAdManager.suppressAppOpenFor(10000L)
+                                nav.navigateSafely("pin/pin")
+                            }
+                        )
+                        SettingItem(
+                            icon = Icons.Filled.GridOn,
+                            title = if (Store.hasPattern) "Reset Pattern Lock" else "Set Pattern Lock",
+                            sub = if (Store.hasPattern) "Pattern lock is active. Tap to change or reset pattern" else "Tap to set up pattern lock",
+                            onClick = {
+                                AppOpenAdManager.suppressAppOpenFor(10000L)
+                                nav.navigateSafely("pattern")
+                            }
+                        )
+                        SettingItem(
+                            icon = Icons.Filled.Fingerprint,
+                            title = if (Store.fingerprintEnabled) "Reset Fingerprint Lock" else "Set Fingerprint Lock",
+                            sub = if (Store.fingerprintEnabled) "Fingerprint is active. Tap to re-scan or disable" else "Tap to enable fingerprint",
+                            onClick = {
+                                AppOpenAdManager.suppressAppOpenFor(10000L)
+                                nav.navigateSafely("fingerprint")
+                            }
+                        )
+                    }
+                }
+
+                // Section 3: Other
                 Text(
                     text = "Other",
                     fontSize = 13.sp,

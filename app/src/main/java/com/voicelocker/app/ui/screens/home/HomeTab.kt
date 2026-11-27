@@ -1,7 +1,12 @@
 package com.voicelocker.app.ui.screens.home
 
+import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
+import android.os.Build
 import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -34,17 +39,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavHostController
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import com.voicelocker.app.ota.model.LayoutSection
+import com.voicelocker.app.ota.ui.DynamicNoticeBanner
+import com.voicelocker.app.ota.ui.rememberOtaBundle
 import com.voicelocker.ads.*
 import com.voicelocker.app.R
 import com.voicelocker.app.data.local.Store
 import com.voicelocker.app.ui.components.ColCard
 import com.voicelocker.app.ui.components.MaxContentWidth
 import com.voicelocker.app.ui.components.Muted
+import com.voicelocker.app.ui.components.NotificationPermissionDialog
 import com.voicelocker.app.ui.components.ThemeHorizontalRow
 import com.voicelocker.app.ui.components.ThemeUnlockDialog
+import com.voicelocker.app.ui.navigation.NavRoutes
+import com.voicelocker.app.ui.navigation.navigateSafely
+import com.voicelocker.app.util.SingleClickHelper
+import com.voicelocker.app.util.singleClickable
 import com.voicelocker.app.ui.theme.Blue
 import com.voicelocker.app.ui.theme.InterFontFamily
 import kotlin.math.cos
@@ -58,7 +75,7 @@ fun LockTileBtn(
 ) = Column(
     Modifier
         .clip(RoundedCornerShape(12.dp))
-        .clickable(onClick = onClick)
+        .singleClickable(onClick = onClick)
         .padding(10.dp),
     horizontalAlignment = Alignment.CenterHorizontally
 ) {
@@ -180,13 +197,14 @@ fun VoiceLockMicButton(
                     scaleY = micScale
                 }
                 .clip(CircleShape)
-                .clickable(onClick = onClick)
+                .singleClickable(onClick = onClick)
         )
     }
 }
 
 @Composable
 fun HomeTab(nav: NavHostController) {
+    val otaBundle by rememberOtaBundle()
     val c = MaterialTheme.colorScheme
     val context = LocalContext.current
     val activity = context as? Activity
@@ -195,11 +213,29 @@ fun HomeTab(nav: NavHostController) {
     var clickCount by remember { mutableIntStateOf(0) }
     val isPremium = BillingManager.getInstance(context).isPremiumUser()
     var unlockDialogThemeIndex by remember { mutableStateOf<Int?>(null) }
+    var showNotifPermissionDialog by remember { mutableStateOf(false) }
+
+    val notifPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        Store.notificationPermissionAsked = true
+        Log.d("HomeTab", "POST_NOTIFICATIONS permission result: isGranted=$isGranted")
+    }
 
     LaunchedEffect(Unit) {
         AppOpenLifecycleTracker.markJourneyReady()
         // Preload fresh interstitial ad at Home screen launch if enabled
         InterstitialAdManager.preload("home_screen")
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val isGranted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!isGranted && !Store.notificationPermissionAsked) {
+                showNotifPermissionDialog = true
+            }
+        }
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -248,15 +284,17 @@ fun HomeTab(nav: NavHostController) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Voice Lock Screen",
+                        otaBundle.content.strings["home_title"] ?: "Voice Lock Screen",
                         fontFamily = InterFontFamily,
                         modifier = Modifier.weight(1f),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     IconButton({
-                        if (RemoteConfigManager.isInAppScreenEnabled()) {
-                            nav.navigate("premium")
+                        SingleClickHelper.runOnce {
+                            if (RemoteConfigManager.isInAppScreenEnabled()) {
+                                nav.navigateSafely("premium")
+                            }
                         }
                     }) {
                         Image(
@@ -275,7 +313,7 @@ fun HomeTab(nav: NavHostController) {
                 }
             }
 
-            // SCROLLABLE BODY
+            // SCROLLABLE BODY (Server-Driven UI)
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -284,67 +322,154 @@ fun HomeTab(nav: NavHostController) {
                     .padding(horizontal = 16.dp)
                     .padding(top = 4.dp, bottom = 16.dp)
             ) {
-                ColCard(center = true, pad = 14.dp) {
-                    VoiceLockMicButton(
-                        isActive = active,
-                        onClick = { showInterOrNavigate("inter_voice_lock") { nav.navigate("voiceIntro") } }
+                val sections = otaBundle.uiLayouts["home"]?.sections
+                    ?.filter { it.visible }
+                    ?.sortedBy { it.order }
+                    ?: listOf(
+                        LayoutSection("notice_banner", 0),
+                        LayoutSection("voice_mic_card", 1),
+                        LayoutSection("native_center", 2),
+                        LayoutSection("lock_tiles", 3),
+                        LayoutSection("themes_row", 4),
+                        LayoutSection("native_bottom", 5)
                     )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        if (active) "Voice lock Active" else "Voice lock Inactive",
-                        fontFamily = InterFontFamily,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Muted(
-                        if (active) "Listening for your unique voice lock key" else "Tap the mic to set up your voice lock",
-                        10
-                    )
-                }
 
-                // Native Centre Ad
-                AppNativeAdView(
-                    screenKey = "home_screen",
-                    template = 3,
-                    isCenter = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                sections.forEach { section ->
+                    when (section.id) {
+                        "notice_banner" -> {
+                            DynamicNoticeBanner(
+                                banner = otaBundle.content.noticeBanner,
+                                modifier = Modifier.padding(bottom = 12.dp)
+                            ) { action ->
+                                if (action.startsWith("http://") || action.startsWith("https://")) {
+                                    runCatching {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(action)))
+                                    }
+                                } else {
+                                    nav.navigate(action)
+                                }
+                            }
+                        }
 
-                ColCard(pad = 8.dp) {
-                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
-                        LockTileBtn(R.drawable.ic_lock, "Pin Lock") {
-                            showInterOrNavigate("inter_pin_lock") { nav.navigate("pin/pin") }
+                        "voice_mic_card" -> {
+                            if (otaBundle.features.enableVoice) {
+                                ColCard(center = true, pad = 14.dp) {
+                                    VoiceLockMicButton(
+                                        isActive = active,
+                                        onClick = {
+                                            showInterOrNavigate("inter_voice_lock") {
+                                                if (!Store.hasVoice || !Settings.canDrawOverlays(context)) {
+                                                    nav.navigateSafely(NavRoutes.perms("voice"))
+                                                } else {
+                                                    nav.navigateSafely("voiceIntro")
+                                                }
+                                            }
+                                        }
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(
+                                        section.title?.takeIf { it.isNotBlank() } ?: if (active) "Voice lock Active" else "Voice lock Inactive",
+                                        fontFamily = InterFontFamily,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    Muted(
+                                        section.subtitle?.takeIf { it.isNotBlank() } ?: if (active) "Listening for your unique voice lock key" else "Tap the mic to set up your voice lock",
+                                        10
+                                    )
+                                }
+                                Spacer(Modifier.height(10.dp))
+                            }
                         }
-                        LockTileBtn(R.drawable.ic_fingerprint, "Fingerprint Lock") {
-                            showInterOrNavigate("inter_fingerprint_lock") { nav.navigate("fingerprint") }
+
+                        "native_center" -> {
+                            AppNativeAdView(
+                                screenKey = "home_screen",
+                                template = 3,
+                                isCenter = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
-                        LockTileBtn(R.drawable.ic_pattern, "Pattern Lock") {
-                            showInterOrNavigate("inter_pattern_lock") { nav.navigate("pattern") }
+
+                        "lock_tiles" -> {
+                            ColCard(pad = 8.dp) {
+                                Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+                                    if (otaBundle.features.enablePin) {
+                                        LockTileBtn(R.drawable.ic_lock, "Pin Lock") {
+                                            showInterOrNavigate("inter_pin_lock") {
+                                                if (!Settings.canDrawOverlays(context)) {
+                                                    nav.navigateSafely(NavRoutes.perms("pin"))
+                                                } else {
+                                                    nav.navigateSafely("pin/pin")
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (otaBundle.features.enableBiometrics) {
+                                        LockTileBtn(R.drawable.ic_fingerprint, "Fingerprint Lock") {
+                                            showInterOrNavigate("inter_fingerprint_lock") {
+                                                if (!Settings.canDrawOverlays(context)) {
+                                                    nav.navigateSafely(NavRoutes.perms("fp"))
+                                                } else {
+                                                    nav.navigateSafely("fingerprint")
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (otaBundle.features.enablePattern) {
+                                        LockTileBtn(R.drawable.ic_pattern, "Pattern Lock") {
+                                            showInterOrNavigate("inter_pattern_lock") {
+                                                if (!Settings.canDrawOverlays(context)) {
+                                                    nav.navigateSafely(NavRoutes.perms("pattern"))
+                                                } else {
+                                                    nav.navigateSafely("pattern")
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
                         }
-                    }
-                }
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                    Text(
-                        "Themes",
-                        fontFamily = InterFontFamily,
-                        modifier = Modifier.weight(1f),
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        "See more",
-                        fontFamily = InterFontFamily,
-                        color = c.primary,
-                        fontSize = 13.sp,
-                        modifier = Modifier.clickable {
-                            showInterOrNavigate("inter_see_more") { nav.navigate("themes") }
+
+                        "themes_row" -> {
+                            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                                Text(
+                                    section.title ?: "Themes",
+                                    fontFamily = InterFontFamily,
+                                    modifier = Modifier.weight(1f),
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    section.subtitle ?: "See more",
+                                    fontFamily = InterFontFamily,
+                                    color = c.primary,
+                                    fontSize = 13.sp,
+                                    modifier = Modifier.singleClickable {
+                                        showInterOrNavigate("inter_see_more") { nav.navigateSafely("themes") }
+                                    }
+                                )
+                            }
+                            ThemeHorizontalRow { it ->
+                                showInterOrNavigate("inter_see_more") {
+                                    if (Store.isThemeUnlocked(it, isPremium)) {
+                                        nav.navigateSafely("themePreview/$it")
+                                    } else {
+                                        unlockDialogThemeIndex = it
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
                         }
-                    )
-                }
-                ThemeHorizontalRow { it ->
-                    showInterOrNavigate("inter_see_more") {
-                        if (Store.isThemeUnlocked(it, isPremium)) {
-                            nav.navigate("themePreview/$it")
-                        } else {
-                            unlockDialogThemeIndex = it
+
+                        "native_bottom" -> {
+                            if (AdManager.isNativeBottomEnabled("home_screen")) {
+                                AppNativeAdView(
+                                    screenKey = "home_screen",
+                                    template = 3,
+                                    isBottom = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
                 }
@@ -354,26 +479,35 @@ fun HomeTab(nav: NavHostController) {
                         themeIndex = themeIdx,
                         onDismiss = { unlockDialogThemeIndex = null },
                         onUnlocked = {
-                            nav.navigate("themePreview/$themeIdx")
+                            Store.themeIndex = themeIdx
+                            nav.navigateSafely("themePreview/$themeIdx")
                         },
                         onBuyPremium = {
                             if (RemoteConfigManager.isInAppScreenEnabled()) {
-                                nav.navigate("premium")
+                                nav.navigateSafely("premium")
                             }
                         }
                     )
                 }
-
-                if (AdManager.isNativeBottomEnabled("home_screen")) {
-                    AppNativeAdView(
-                        screenKey = "home_screen",
-                        template = 3,
-                        isBottom = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
             }
         }
+    }
+
+    if (showNotifPermissionDialog) {
+        NotificationPermissionDialog(
+            onAllow = {
+                showNotifPermissionDialog = false
+                Store.notificationPermissionAsked = true
+                AppOpenAdManager.suppressAppOpenFor(10000L)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            },
+            onDismiss = {
+                showNotifPermissionDialog = false
+                Store.notificationPermissionAsked = true
+            }
+        )
     }
 
     AdLoadingDialog(isVisible = loadingAd)

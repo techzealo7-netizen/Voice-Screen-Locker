@@ -2,17 +2,21 @@ package com.voicelocker.app.ui.screens.lock
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Help
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -58,20 +63,15 @@ fun LockScreen(
     preview: Boolean = false,
     onUnlock: () -> Unit = {},
     onApply: (() -> Unit)? = null,
-    onBack: (() -> Unit)? = null
+    onBack: (() -> Unit)? = null,
+    onRequestBiometric: (() -> Unit)? = null
 ) {
     val ctx = LocalContext.current
     val act = ctx.findActivity()
     val speech = rememberSpeech()
     val hasVoice = preview || (Store.voiceEnabled && Store.hasVoice)
-    var mode by remember {
-        mutableStateOf(
-            if (hasVoice) LockMode.Voice
-            else if (Store.hasPin) LockMode.Pin
-            else if (Store.hasPattern) LockMode.Pattern
-            else LockMode.Voice
-        )
-    }
+    var mode by remember { mutableStateOf(LockMode.Voice) }
+
     val now by produceState(Date()) {
         while (true) {
             value = Date()
@@ -84,8 +84,22 @@ fun LockScreen(
     var forgot by remember { mutableStateOf(false) }
     val compact = LocalConfiguration.current.screenHeightDp < 680
 
+    BackHandler(enabled = forgot || mode != LockMode.Voice) {
+        if (forgot) {
+            forgot = false
+        } else {
+            mode = LockMode.Voice
+            pin = ""
+            err = false
+        }
+    }
+
     fun listen() {
         if (preview) return
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            ctx.toast("Microphone permission is required for voice unlock")
+            return
+        }
         msg = "Listening… say your voice password"
         speech.start(
             langByName(Store.language).tag,
@@ -101,14 +115,6 @@ fun LockScreen(
             },
             onError = { msg = "Could not hear you. Tap the mic to try again." }
         )
-    }
-
-    LaunchedEffect(mode) {
-        if (!preview && mode == LockMode.Voice && hasVoice &&
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        ) {
-            listen()
-        }
     }
 
     LaunchedEffect(pin) {
@@ -136,14 +142,34 @@ fun LockScreen(
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Top Bar: Back & Help
+            // Top Bar: Back
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (onBack != null) {
+                if (mode != LockMode.Voice) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.25f))
+                            .clickable {
+                                mode = LockMode.Voice
+                                pin = ""
+                                err = false
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back to lock options",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                } else if (onBack != null) {
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier.size(38.dp)
@@ -159,20 +185,6 @@ fun LockScreen(
                     Spacer(Modifier.size(38.dp))
                 }
                 Spacer(Modifier.weight(1f))
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.25f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.Help,
-                        contentDescription = "Help",
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
             }
 
             // Clock Area (Tall bold condensed numbers + date)
@@ -215,18 +227,21 @@ fun LockScreen(
                 ) {
                     when (mode) {
                         LockMode.Voice -> {
-                            // Circular Frosted Mic
+                            // Circular Frosted Mic or Lock Icon
                             Box(
                                 modifier = Modifier
                                     .size(if (compact) 82.dp else 96.dp)
                                     .clip(CircleShape)
                                     .background(Color.White.copy(alpha = 0.28f))
-                                    .clickable { listen() },
+                                    .clickable {
+                                        if (hasVoice) listen()
+                                        else ctx.toast("Voice lock is not set")
+                                    },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.Mic,
-                                    contentDescription = "Microphone",
+                                    imageVector = if (hasVoice) Icons.Filled.Mic else Icons.Filled.Lock,
+                                    contentDescription = if (hasVoice) "Microphone" else "Lock",
                                     tint = Color.White,
                                     modifier = Modifier.size(if (compact) 40.dp else 48.dp)
                                 )
@@ -234,7 +249,8 @@ fun LockScreen(
 
                             Spacer(Modifier.height(14.dp))
                             Text(
-                                text = if (speech.listening) msg else "Private Voice Diary, Only yours",
+                                text = if (hasVoice) msg
+                                else "Choose an unlock option below",
                                 color = Color.White,
                                 fontSize = 13.sp,
                                 fontFamily = InterFontFamily,
@@ -255,7 +271,13 @@ fun LockScreen(
                             ) {
                                 // Pin Lock Icon (White)
                                 IconButton(
-                                    onClick = { mode = LockMode.Pin },
+                                    onClick = {
+                                        if (preview || Store.hasPin) {
+                                            mode = LockMode.Pin
+                                        } else {
+                                            ctx.toast("PIN lock is not set")
+                                        }
+                                    },
                                     modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
@@ -269,7 +291,13 @@ fun LockScreen(
                                 // Fingerprint Lock Icon (White)
                                 IconButton(
                                     onClick = {
-                                        if (!preview) biometricAuth(act, "Unlock") { if (it) onUnlock() }
+                                        if (!preview) {
+                                            if (act != null) {
+                                                biometricAuth(act, "Unlock") { if (it) onUnlock() }
+                                            } else {
+                                                onRequestBiometric?.invoke()
+                                            }
+                                        }
                                     },
                                     modifier = Modifier.size(48.dp)
                                 ) {
@@ -283,7 +311,13 @@ fun LockScreen(
 
                                 // Pattern Lock Icon (White)
                                 IconButton(
-                                    onClick = { mode = LockMode.Pattern },
+                                    onClick = {
+                                        if (preview || Store.hasPattern) {
+                                            mode = LockMode.Pattern
+                                        } else {
+                                            ctx.toast("Pattern lock is not set")
+                                        }
+                                    },
                                     modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
@@ -315,14 +349,23 @@ fun LockScreen(
                                 fontFamily = InterFontFamily
                             )
                             Spacer(Modifier.height(14.dp))
-                            PatternPad(glass = true, error = err, onComplete = { p ->
-                                if (!preview && p.size >= 4) {
-                                    if (Store.checkPattern(p)) onUnlock() else err = true
+                            PatternPad(
+                                glass = true,
+                                error = err,
+                                onStart = { err = false },
+                                onComplete = { p ->
+                                    if (!preview) {
+                                        if (p.size >= 4 && Store.checkPattern(p)) {
+                                            onUnlock()
+                                        } else {
+                                            err = true
+                                        }
+                                    }
                                 }
-                            })
+                            )
                             LaunchedEffect(err) {
                                 if (err) {
-                                    delay(800)
+                                    delay(900)
                                     err = false
                                 }
                             }
@@ -331,12 +374,35 @@ fun LockScreen(
                 }
             }
 
-            // Return to voice mode if currently in Pin / Pattern
-            if (mode != LockMode.Voice && hasVoice) {
-                TextButton(onClick = { mode = LockMode.Voice; pin = "" }) {
-                    Icon(Icons.Filled.Mic, null, tint = Color.White, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Use voice lock", color = Color.White, fontFamily = InterFontFamily)
+            // Return to all lock options if currently in Pin or Pattern
+            if (mode != LockMode.Voice) {
+                TextButton(
+                    onClick = {
+                        mode = LockMode.Voice
+                        pin = ""
+                        err = false
+                    },
+                    shape = RoundedCornerShape(20.dp),
+                    colors = ButtonDefaults.textButtonColors(
+                        containerColor = Color.White.copy(alpha = 0.15f),
+                        contentColor = Color.White
+                    ),
+                    modifier = Modifier.padding(vertical = 4.dp)
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "Other unlock options",
+                        color = Color.White,
+                        fontFamily = InterFontFamily,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
             }
 
@@ -373,39 +439,169 @@ fun LockScreen(
         }
     }
 
-    // Security question recovery dialog
+    // Security question recovery modal (works inside both Activity and WindowManager overlay)
     if (forgot) {
         var ans by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { forgot = false },
-            title = { Text("Security question", fontSize = 16.sp, fontFamily = InterFontFamily) },
-            text = {
-                Column {
-                    Text(Store.securityQuestion ?: "", fontFamily = InterFontFamily)
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        ans, { ans = it }, singleLine = true,
-                        placeholder = { Text("Your answer", fontFamily = InterFontFamily) }
+        var ansError by remember { mutableStateOf<String?>(null) }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.58f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = { forgot = false }
+                )
+                .padding(horizontal = 24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {}
+                    ),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 6.dp
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        text = "Security Question Recovery",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = InterFontFamily,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                }
-            },
-            confirmButton = {
-                TextButton({
-                    if (Store.checkAnswer(ans)) {
-                        forgot = false
-                        onUnlock()
-                    } else {
-                        ctx.toast("Incorrect answer")
+                    Spacer(Modifier.height(14.dp))
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(
+                                text = "Question",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                fontFamily = InterFontFamily,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = Store.securityQuestion ?: "No security question set",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                fontFamily = InterFontFamily,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
-                }) {
-                    Text("Unlock", fontFamily = InterFontFamily)
-                }
-            },
-            dismissButton = {
-                TextButton({ forgot = false }) {
-                    Text("Cancel", fontFamily = InterFontFamily)
+
+                    Spacer(Modifier.height(14.dp))
+
+                    Text(
+                        text = "Enter your answer",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = InterFontFamily,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(6.dp))
+
+                    OutlinedTextField(
+                        value = ans,
+                        onValueChange = {
+                            ans = it
+                            ansError = null
+                        },
+                        singleLine = true,
+                        isError = ansError != null,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        placeholder = {
+                            Text(
+                                text = "Type your recovery answer...",
+                                fontFamily = InterFontFamily,
+                                fontSize = 14.sp
+                            )
+                        },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.8f),
+                            errorBorderColor = MaterialTheme.colorScheme.error,
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                            errorContainerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.08f),
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            cursorColor = MaterialTheme.colorScheme.primary,
+                            focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                            unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        ),
+                        textStyle = TextStyle(
+                            fontFamily = InterFontFamily,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
+
+                    if (ansError != null) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = ansError!!,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            fontFamily = InterFontFamily,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+
+                    Spacer(Modifier.height(18.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(
+                            onClick = { forgot = false },
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text(
+                                text = "Cancel",
+                                fontFamily = InterFontFamily,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                when {
+                                    ans.isBlank() -> ansError = "Please enter your answer."
+                                    Store.checkAnswer(ans) -> {
+                                        forgot = false
+                                        onUnlock()
+                                    }
+                                    else -> ansError = "Incorrect answer. Please try again."
+                                }
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = Color.White
+                            ),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                        ) {
+                            Text("Unlock", fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                 }
             }
-        )
+        }
     }
 }

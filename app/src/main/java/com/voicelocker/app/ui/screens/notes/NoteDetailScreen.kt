@@ -1,5 +1,6 @@
 package com.voicelocker.app.ui.screens.notes
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -71,12 +72,12 @@ fun NoteDetailScreen(nav: NavHostController, id: String, initialTab: Int) {
         actions = {
             Box {
                 IconButton({ menu = true }) {
-                    Icon(Icons.Filled.MoreVert, "Menu", tint = Color(0xFF1E2022))
+                    Icon(Icons.Filled.MoreVert, "Menu", tint = c.onBackground)
                 }
                 DropdownMenu(
                     expanded = menu,
                     onDismissRequest = { menu = false },
-                    modifier = Modifier.background(Color.White)
+                    modifier = Modifier.background(c.surface)
                 ) {
                     DropdownMenuItem(
                         text = {
@@ -115,7 +116,7 @@ fun NoteDetailScreen(nav: NavHostController, id: String, initialTab: Int) {
                         .weight(1f)
                         .height(38.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (selected) c.primary else Color.White)
+                        .background(if (selected) c.primary else c.surface)
                         .clickable { tab = i },
                     contentAlignment = Alignment.Center
                 ) {
@@ -124,7 +125,7 @@ fun NoteDetailScreen(nav: NavHostController, id: String, initialTab: Int) {
                         fontSize = 13.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                         fontFamily = InterFontFamily,
-                        color = if (selected) Color.White else Color(0xFF8B93A7)
+                        color = if (selected) Color.White else c.onSurfaceVariant
                     )
                 }
             }
@@ -134,14 +135,15 @@ fun NoteDetailScreen(nav: NavHostController, id: String, initialTab: Int) {
             0 -> {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = c.surface,
+                    border = BorderStroke(1.dp, c.outline),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = note.text,
                         fontSize = 14.sp,
                         fontFamily = InterFontFamily,
-                        color = Color(0xFF1E2022),
+                        color = c.onSurface,
                         lineHeight = 20.sp,
                         modifier = Modifier.padding(16.dp)
                     )
@@ -151,14 +153,15 @@ fun NoteDetailScreen(nav: NavHostController, id: String, initialTab: Int) {
                 if (note.summary != null) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = Color.White,
+                        color = c.surface,
+                        border = BorderStroke(1.dp, c.outline),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = note.summary!!,
                             fontSize = 14.sp,
                             fontFamily = InterFontFamily,
-                            color = Color(0xFF1E2022),
+                            color = c.onSurface,
                             lineHeight = 20.sp,
                             modifier = Modifier.padding(16.dp)
                         )
@@ -166,7 +169,8 @@ fun NoteDetailScreen(nav: NavHostController, id: String, initialTab: Int) {
                 } else {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = Color.White,
+                        color = c.surface,
+                        border = BorderStroke(1.dp, c.outline),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -187,7 +191,7 @@ fun NoteDetailScreen(nav: NavHostController, id: String, initialTab: Int) {
                                 fontWeight = FontWeight.SemiBold,
                                 fontFamily = InterFontFamily,
                                 fontSize = 16.sp,
-                                color = Color(0xFF1E2022)
+                                color = c.onSurface
                             )
                             Spacer(Modifier.height(20.dp))
                             AppButton(
@@ -216,7 +220,8 @@ fun NoteDetailScreen(nav: NavHostController, id: String, initialTab: Int) {
         ) {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = Color.White,
+                color = c.surface,
+                border = BorderStroke(1.dp, c.outline),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 28.dp)
@@ -241,7 +246,7 @@ fun NoteDetailScreen(nav: NavHostController, id: String, initialTab: Int) {
                         fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = InterFontFamily,
-                        color = Color(0xFF1E2022),
+                        color = c.onSurface,
                         textAlign = TextAlign.Center
                     )
 
@@ -255,8 +260,8 @@ fun NoteDetailScreen(nav: NavHostController, id: String, initialTab: Int) {
                             onClick = { confirmDelete = false },
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFCBE3FB),
-                                contentColor = Color(0xFF1789F4)
+                                containerColor = c.primaryContainer,
+                                contentColor = c.onPrimaryContainer
                             ),
                             modifier = Modifier
                                 .weight(1f)
@@ -267,7 +272,7 @@ fun NoteDetailScreen(nav: NavHostController, id: String, initialTab: Int) {
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 fontFamily = InterFontFamily,
-                                color = Color(0xFF1789F4)
+                                color = c.onPrimaryContainer
                             )
                         }
 

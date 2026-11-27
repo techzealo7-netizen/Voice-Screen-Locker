@@ -171,7 +171,7 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                         },
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
+                            containerColor = c.surface,
                             contentColor = c.primary
                         ),
                         border = BorderStroke(1.dp, c.primary),
@@ -221,7 +221,8 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                 Spacer(Modifier.height(40.dp))
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = c.surface,
+                    border = BorderStroke(1.dp, c.outline),
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 180.dp)
@@ -240,14 +241,14 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = InterFontFamily,
-                            color = Color(0xFF1E2022)
+                            color = c.onSurface
                         )
                         Spacer(Modifier.height(10.dp))
                         Text(
                             text = fmtTime(secs),
                             fontSize = 12.sp,
                             fontFamily = InterFontFamily,
-                            color = Color(0xFF8B93A7)
+                            color = c.onSurfaceVariant
                         )
                     }
                 }
@@ -256,7 +257,8 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                 // Screen 1 (idle) & Screen 3 (stopped text preview)
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = c.surface,
+                    border = BorderStroke(1.dp, c.outline),
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 160.dp)
@@ -270,7 +272,7 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                             textStyle = TextStyle(
                                 fontSize = 14.sp,
                                 fontFamily = InterFontFamily,
-                                color = Color(0xFF1E2022),
+                                color = c.onSurface,
                                 lineHeight = 20.sp
                             ),
                             decorationBox = { innerTextField ->
@@ -279,7 +281,7 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                                         text = "Type text here...",
                                         fontSize = 14.sp,
                                         fontFamily = InterFontFamily,
-                                        color = Color(0xFF8B93A7)
+                                        color = c.onSurfaceVariant
                                     )
                                 }
                                 innerTextField()
@@ -294,7 +296,7 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                         text = "Choose your language for better voice\nrecognition.",
                         fontSize = 11.sp,
                         fontFamily = InterFontFamily,
-                        color = Color(0xFF8B93A7),
+                        color = c.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         lineHeight = 16.sp,
                         modifier = Modifier.fillMaxWidth()
@@ -304,7 +306,8 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                     Surface(
                         onClick = { pickLang = true },
                         shape = RoundedCornerShape(14.dp),
-                        color = Color.White,
+                        color = c.surface,
+                        border = BorderStroke(1.dp, c.outline),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp)
@@ -323,13 +326,13 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium,
                                 fontFamily = InterFontFamily,
-                                color = Color(0xFF1E2022)
+                                color = c.onSurface
                             )
                             Spacer(Modifier.width(6.dp))
                             Icon(
                                 imageVector = Icons.Filled.KeyboardArrowDown,
                                 contentDescription = null,
-                                tint = Color(0xFF1E2022)
+                                tint = c.onSurface
                             )
                         }
                     }
@@ -360,7 +363,7 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                             text = "00:00",
                             fontSize = 12.sp,
                             fontFamily = InterFontFamily,
-                            color = Color(0xFF8B93A7)
+                            color = c.onSurfaceVariant
                         )
                     }
                 } else {
@@ -373,7 +376,7 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                         textAlign = TextAlign.Center,
                         fontSize = 12.sp,
                         fontFamily = InterFontFamily,
-                        color = Color(0xFF8B93A7)
+                        color = c.onSurfaceVariant
                     )
                 }
             }
@@ -394,7 +397,8 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
         ) {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = Color.White,
+                color = c.surface,
+                border = BorderStroke(1.dp, c.outline),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 28.dp)
@@ -410,7 +414,7 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = InterFontFamily,
-                        color = Color(0xFF1E2022),
+                        color = c.onSurface,
                         textAlign = TextAlign.Center
                     )
 
@@ -425,21 +429,21 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
                                 text = "Type note name...",
                                 fontSize = 14.sp,
                                 fontFamily = InterFontFamily,
-                                color = Color(0xFF8B93A7)
+                                color = c.onSurfaceVariant
                             )
                         },
                         shape = RoundedCornerShape(12.dp),
                         colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color(0xFFF0F6FE),
-                            unfocusedContainerColor = Color(0xFFF0F6FE),
-                            disabledContainerColor = Color(0xFFF0F6FE),
+                            focusedContainerColor = c.surfaceVariant,
+                            unfocusedContainerColor = c.surfaceVariant,
+                            disabledContainerColor = c.surfaceVariant,
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent
                         ),
                         textStyle = TextStyle(
                             fontSize = 14.sp,
                             fontFamily = InterFontFamily,
-                            color = Color(0xFF1E2022)
+                            color = c.onSurface
                         ),
                         modifier = Modifier
                             .fillMaxWidth()

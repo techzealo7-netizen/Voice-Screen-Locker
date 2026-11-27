@@ -7,6 +7,11 @@ import android.content.Intent
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         if (i.action == Intent.ACTION_BOOT_COMPLETED) {
+            com.voicelocker.app.data.local.Store.init(c)
+            if (com.voicelocker.app.data.local.Store.lockEnabled) {
+                LockService.isLocked = true
+                com.voicelocker.app.data.local.Store.screenLocked = true
+            }
             LockService.sync(c)
         }
     }

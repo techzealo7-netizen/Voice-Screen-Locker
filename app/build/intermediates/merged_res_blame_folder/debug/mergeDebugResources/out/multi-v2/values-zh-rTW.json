@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.voicelocker.app-mergeDebugResources-73:/values-zh-rTW/values-zh-rTW.xml",
+            "outputFile": "com.voicelocker.app-mergeDebugResources-80:/values-zh-rTW/values-zh-rTW.xml",
             "map": [
                 {
                     "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/538c45c22d2e92f9d03a9a7e3c94dc2e/transformed/play-services-base-18.5.0/res/values-zh-rTW/values.xml",

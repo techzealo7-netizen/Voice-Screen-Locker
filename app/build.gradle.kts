@@ -57,4 +57,9 @@ dependencies {
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.google.firebase:firebase-config")
+    implementation("com.google.firebase:firebase-messaging")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // Google Play Billing
+    implementation("com.android.billingclient:billing-ktx:7.1.1")
+
 }
