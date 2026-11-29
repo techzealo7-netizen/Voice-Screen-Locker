@@ -13,8 +13,8 @@ android {
         applicationId = "com.voicescreenlock.security.key.lock.voice.pin.pattern.voicelock"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.2"
+        versionCode = 3
+        versionName = "1.3"
     }
     buildTypes {
         release {
