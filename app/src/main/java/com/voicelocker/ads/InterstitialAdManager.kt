@@ -71,7 +71,7 @@ object InterstitialAdManager {
             return
         }
 
-        val adUnitIds = AdManager.getInterstitialIds(screenKey, adKey)
+        val adUnitIds = AdManager.resolveInterstitialIds(AdManager.getInterstitialIds(screenKey, adKey))
         if (adUnitIds.isEmpty()) {
             Log.w(TAG, "[$screenKey][$adKey] No valid interstitial IDs found — skipping preload")
             return
@@ -105,7 +105,7 @@ object InterstitialAdManager {
             return
         }
 
-        val adUnitId = adUnitIds[index]
+        val adUnitId = if (AdManager.isTestMode()) AdManager.TestIds.INTERSTITIAL else adUnitIds[index]
         Log.d(TAG, "[$screenKey][$adKey] Interstitial ad request sent: adUnitId=$adUnitId, index=$index")
 
         val request = AdRequest.Builder(adUnitId).build()
@@ -198,7 +198,7 @@ object InterstitialAdManager {
         }
 
         // Case 3: No preloaded ad and not preloading — load on demand with loading dialog
-        val adUnitIds = AdManager.getInterstitialIds(screenKey, adKey)
+        val adUnitIds = AdManager.resolveInterstitialIds(AdManager.getInterstitialIds(screenKey, adKey))
         if (adUnitIds.isEmpty()) {
             Log.w(TAG, "[$screenKey][$adKey] No valid interstitial IDs found — skipping show")
             onComplete()
@@ -225,7 +225,8 @@ object InterstitialAdManager {
         onLoading: (Boolean) -> Unit = {},
         onComplete: () -> Unit
     ) {
-        if (adUnitIds.isEmpty()) {
+        val effectiveIds = AdManager.resolveInterstitialIds(adUnitIds, activity)
+        if (effectiveIds.isEmpty()) {
             Log.w(TAG, "[$screenKey][$adKey] No interstitial IDs provided — skipping show")
             onComplete()
             return
@@ -253,7 +254,7 @@ object InterstitialAdManager {
             AdsInitializer.awaitReady()
             loadFromWaterfall(
                 activity   = activity,
-                adUnitIds  = adUnitIds,
+                adUnitIds  = effectiveIds,
                 index      = 0,
                 screenKey  = screenKey,
                 adKey      = adKey,
@@ -281,7 +282,7 @@ object InterstitialAdManager {
             return
         }
 
-        val adUnitId = adUnitIds[index]
+        val adUnitId = if (AdManager.isTestMode(activity)) AdManager.TestIds.INTERSTITIAL else adUnitIds[index]
         Log.d(TAG, "[$screenKey][$adKey] Interstitial ad request sent: adUnitId=$adUnitId, index=$index")
 
         val request = AdRequest.Builder(adUnitId).build()

@@ -166,14 +166,15 @@ object AppOpenAdManager {
         CoroutineScope(Dispatchers.Main).launch {
             AdsInitializer.awaitReady()
 
-            Log.d(TAG, "📡 [AppOpen] Request sent: adUnitId=$adUnitId")
-            val request = AdRequest.Builder(adUnitId).build()
+            val effectiveAdUnitId = if (AdManager.isTestMode(context)) AdManager.TestIds.APP_OPEN else adUnitId
+            Log.d(TAG, "📡 [AppOpen] Request sent: adUnitId=$effectiveAdUnitId")
+            val request = AdRequest.Builder(effectiveAdUnitId).build()
 
             AppOpenAd.load(
                 request,
                 object : AdLoadCallback<AppOpenAd> {
                     override fun onAdLoaded(ad: AppOpenAd) {
-                        Log.d(TAG, "✅ [AppOpen] Ad loaded successfully: adUnitId=$adUnitId")
+                        Log.d(TAG, "✅ [AppOpen] Ad loaded successfully: adUnitId=$effectiveAdUnitId")
                         appOpenAd = ad
                         loadTime = System.currentTimeMillis()
                         isLoading = false
@@ -181,7 +182,7 @@ object AppOpenAdManager {
                     }
 
                     override fun onAdFailedToLoad(error: LoadAdError) {
-                        Log.e(TAG, "❌ [AppOpen] Failed to load: adUnitId=$adUnitId, code=${error.code}, message='${error.message}'")
+                        Log.e(TAG, "❌ [AppOpen] Failed to load: adUnitId=$effectiveAdUnitId, code=${error.code}, message='${error.message}'")
                         appOpenAd = null
                         isLoading = false
                         markInactive()   // ✅ never going to show — release immediately
@@ -198,11 +199,12 @@ object AppOpenAdManager {
         onLoaded: (() -> Unit)? = null,
         onFailed: (() -> Unit)? = null
     ) {
-        if (adUnitIds.isEmpty()) {
+        val effectiveIds = AdManager.resolveAppOpenIds(adUnitIds, context)
+        if (effectiveIds.isEmpty()) {
             onFailed?.invoke()
             return
         }
-        loadAdWaterfallInternal(context, adUnitIds, 0, onLoaded, onFailed)
+        loadAdWaterfallInternal(context, effectiveIds, 0, onLoaded, onFailed)
     }
 
     private fun loadAdWaterfallInternal(

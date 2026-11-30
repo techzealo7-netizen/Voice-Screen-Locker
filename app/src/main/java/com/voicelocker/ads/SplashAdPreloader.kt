@@ -171,14 +171,15 @@ object SplashAdPreloader {
         index: Int,
         onFinished: (Boolean) -> Unit
     ) {
-        if (index >= ids.size) {
+        val effectiveIds = AdManager.resolveInterstitialIds(ids)
+        if (index >= effectiveIds.size) {
             Log.e(AD_TAG, "[splash][interstitial] All waterfall IDs exhausted, failed to load ad")
             Log.d(TAG, "❌ All splash interstitial waterfall IDs exhausted")
             mainHandler.post { onFinished(false) }
             return
         }
 
-        val adUnitId = ids[index]
+        val adUnitId = effectiveIds[index]
         Log.d(AD_TAG, "[splash][interstitial] Interstitial ad request sent: adUnitId=$adUnitId, index=$index")
         Log.d(TAG, "📡 [Splash:Interstitial] Request sent: adUnitId=$adUnitId, priority=$index")
 
@@ -207,13 +208,14 @@ object SplashAdPreloader {
         index: Int,
         onFinished: (Boolean) -> Unit
     ) {
-        if (index >= ids.size) {
+        val effectiveIds = AdManager.resolveAppOpenIds(ids)
+        if (index >= effectiveIds.size) {
             Log.w(TAG, "❌ All splash App Open waterfall IDs exhausted")
             mainHandler.post { onFinished(false) }
             return
         }
 
-        val adUnitId = ids[index]
+        val adUnitId = effectiveIds[index]
         Log.d(TAG, "📡 [Splash:AppOpen] Request sent: adUnitId=$adUnitId, priority=$index")
         val request = AdRequest.Builder(adUnitId).build()
         AppOpenAd.load(
@@ -438,9 +440,12 @@ object SplashAdPreloader {
             return
         }
 
-        val interIds = AdManager.getRawInterstitialIds("splash", "interstitial")
+        val interIds = AdManager.resolveInterstitialIds(
+            AdManager.getRawInterstitialIds("splash", "interstitial"),
+            activity
+        )
         if (interIds.isNotEmpty() && !activity.isFinishing && !activity.isDestroyed) {
-            val adUnitId = interIds.first()
+            val adUnitId = if (AdManager.isTestMode(activity)) AdManager.TestIds.INTERSTITIAL else interIds.first()
             Log.d(AD_TAG, "[splash][interstitial] Interstitial ad request sent (fallback): adUnitId=$adUnitId")
             val request = AdRequest.Builder(adUnitId).build()
             InterstitialAd.load(
@@ -471,7 +476,12 @@ object SplashAdPreloader {
             return
         }
 
-        val appOpenId = AdManager.getRawAppOpenAdId("splash")
+        val rawAppOpenId = AdManager.getRawAppOpenAdId("splash")
+        val appOpenId = if (AdManager.isTestMode(activity) && !rawAppOpenId.isNullOrBlank()) {
+            AdManager.TestIds.APP_OPEN
+        } else {
+            rawAppOpenId
+        }
         if (!appOpenId.isNullOrBlank() && !activity.isFinishing && !activity.isDestroyed) {
             val request = AdRequest.Builder(appOpenId).build()
             AppOpenAd.load(

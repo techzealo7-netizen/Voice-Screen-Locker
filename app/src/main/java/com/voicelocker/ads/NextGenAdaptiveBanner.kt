@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.voicelocker.app.BuildConfig
 import com.voicelocker.app.R
 import com.voicelocker.ads.native_manager.NativeAdsManager
 import com.facebook.shimmer.ShimmerFrameLayout
@@ -251,8 +250,8 @@ fun NextGenAdaptiveBanner(
             // Ensure SDK is ready; auto-initialize if not yet started
             AdsInitializer.awaitReady(context)
 
-            // In DEBUG mode, use ADAPTIVE_BANNER test ID (supports both inline and anchored adaptive)
-            val effectiveAdUnitId = if (BuildConfig.DEBUG) {
+            // In DEBUG / debuggable mode, use ADAPTIVE_BANNER test ID (supports both inline and anchored adaptive)
+            val effectiveAdUnitId = if (AdManager.isTestMode(context)) {
                 AdManager.TestIds.ADAPTIVE_BANNER
             } else {
                 adUnitId.ifBlank { AdManager.TestIds.ADAPTIVE_BANNER }
@@ -302,7 +301,7 @@ fun NextGenAdaptiveBanner(
                     AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthForAd)
                 }
 
-                val fallbackAdUnitId = if (BuildConfig.DEBUG) {
+                val fallbackAdUnitId = if (AdManager.isTestMode(context)) {
                     if (isInline && fallbackSize == AdSize.MEDIUM_RECTANGLE) AdManager.TestIds.MEDIUM_RECT else AdManager.TestIds.ADAPTIVE_BANNER
                 } else {
                     effectiveAdUnitId
@@ -330,7 +329,7 @@ fun NextGenAdaptiveBanner(
                     // Top banner NEVER falls back to 320x50 fixed banner; remains anchored adaptive banner
                     AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthForAd)
                 }
-                val retryAdUnitId = if (BuildConfig.DEBUG) {
+                val retryAdUnitId = if (AdManager.isTestMode(context)) {
                     if (isInline) AdManager.TestIds.STANDARD_BANNER else AdManager.TestIds.ADAPTIVE_BANNER
                 } else {
                     effectiveAdUnitId

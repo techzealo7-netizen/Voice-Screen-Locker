@@ -41,7 +41,7 @@ object RewardedAdManager {
             return
         }
 
-        val adUnitId = AdManager.getRewardedAdId()
+        val adUnitId = if (AdManager.isTestMode()) AdManager.TestIds.REWARDED else AdManager.getRewardedAdId()
         isPreloading = true
         Log.d(TAG, "🚀 [Rewarded:Preload] Starting preload: adUnitId=$adUnitId")
 
@@ -96,7 +96,7 @@ object RewardedAdManager {
 
         // If not preloaded, load and show
         mainHandler.post { onLoading(true) }
-        val adUnitId = AdManager.getRewardedAdId()
+        val adUnitId = if (AdManager.isTestMode()) AdManager.TestIds.REWARDED else AdManager.getRewardedAdId()
         Log.d(TAG, "📡 [Rewarded:Runtime] Loading and showing: adUnitId=$adUnitId")
 
         CoroutineScope(Dispatchers.Main).launch {

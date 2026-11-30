@@ -26,6 +26,7 @@ import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallba
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import com.voicelocker.app.R
+import com.voicelocker.ads.AdManager
 import com.voicelocker.ads.AdsInitializer
 import com.voicelocker.ads.ThemeManager
 import kotlinx.coroutines.CoroutineScope
@@ -130,7 +131,8 @@ object NativeAdsManager {
         onSuccess: (NativeAd) -> Unit,
         onError: (LoadAdError?) -> Unit
     ) {
-        if (adUnitId.isBlank() || !isInternetAvailable(context)) {
+        val effectiveAdUnitId = if (AdManager.isTestMode(context)) AdManager.TestIds.NATIVE else adUnitId
+        if (effectiveAdUnitId.isBlank() || !isInternetAvailable(context)) {
             Log.w(TAG, "[Native] CANCELLED loadNativeAdObject: adUnitId is blank or no internet")
             onError(null)
             return
@@ -145,9 +147,9 @@ object NativeAdsManager {
                     return@launch
                 }
 
-                Log.d(TAG, "📡 [Native] Request sent (Object): adUnitId=$adUnitId")
+                Log.d(TAG, "📡 [Native] Request sent (Object): adUnitId=$effectiveAdUnitId")
                 val request = NativeAdRequest.Builder(
-                    adUnitId,
+                    effectiveAdUnitId,
                     listOf(NativeAd.NativeAdType.NATIVE)
                 ).build()
 
@@ -155,14 +157,14 @@ object NativeAdsManager {
                     request,
                     object : NativeAdLoaderCallback {
                         override fun onNativeAdLoaded(nativeAd: NativeAd) {
-                            Log.d(TAG, "✅ [Native] Ad loaded successfully (Object): adUnitId=$adUnitId, headline='${nativeAd.headline}'")
+                            Log.d(TAG, "✅ [Native] Ad loaded successfully (Object): adUnitId=$effectiveAdUnitId, headline='${nativeAd.headline}'")
                             Handler(Looper.getMainLooper()).post {
                                 onSuccess(nativeAd)
                             }
                         }
 
                         override fun onAdFailedToLoad(error: LoadAdError) {
-                            Log.e(TAG, "❌ [Native] Failed to load (Object): adUnitId=$adUnitId, code=${error.code}, message='${error.message}'")
+                            Log.e(TAG, "❌ [Native] Failed to load (Object): adUnitId=$effectiveAdUnitId, code=${error.code}, message='${error.message}'")
                             Handler(Looper.getMainLooper()).post {
                                 onError(error)
                             }
@@ -187,7 +189,8 @@ object NativeAdsManager {
         listener: NativeShowListener? = null,
         forceDark: Boolean? = null
     ) {
-        if (adUnitId.isBlank() || !isInternetAvailable(context)) {
+        val effectiveAdUnitId = if (AdManager.isTestMode(context)) AdManager.TestIds.NATIVE else adUnitId
+        if (effectiveAdUnitId.isBlank() || !isInternetAvailable(context)) {
             Log.w(TAG, "⚠️ [Native] CANCELLED: adUnitId is blank or no internet")
             container.visibility = View.GONE
             hideDynamicShimmer(shimmerContainer, shimmerView)
@@ -196,7 +199,7 @@ object NativeAdsManager {
         }
 
         val layoutResId = getTemplateLayout(template)
-        Log.d(TAG, "📡 [Native] Request sent: adUnitId=$adUnitId, template=$template, layoutResId=$layoutResId")
+        Log.d(TAG, "📡 [Native] Request sent: adUnitId=$effectiveAdUnitId, template=$template, layoutResId=$layoutResId")
         showDynamicShimmer(context, template, shimmerContainer, shimmerView, forceDark = forceDark)
 
         CoroutineScope(Dispatchers.Main).launch {
@@ -213,7 +216,7 @@ object NativeAdsManager {
                 }
 
                 val request = NativeAdRequest.Builder(
-                    adUnitId,
+                    effectiveAdUnitId,
                     listOf(NativeAd.NativeAdType.NATIVE)
                 ).build()
 
@@ -221,7 +224,7 @@ object NativeAdsManager {
                     request,
                     object : NativeAdLoaderCallback {
                         override fun onNativeAdLoaded(nativeAd: NativeAd) {
-                            Log.d(TAG, "✅ [Native] Ad loaded successfully: adUnitId=$adUnitId, headline='${nativeAd.headline}'")
+                            Log.d(TAG, "✅ [Native] Ad loaded successfully: adUnitId=$effectiveAdUnitId, headline='${nativeAd.headline}'")
                             Handler(Looper.getMainLooper()).post {
                                 try {
                                     Log.d(TAG, "▶️ [Native] Show requested (rendering into container)")

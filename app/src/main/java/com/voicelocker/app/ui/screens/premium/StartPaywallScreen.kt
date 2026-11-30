@@ -122,10 +122,21 @@ fun StartPaywallScreen(
         )
     }
 
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.background == Color(0xFF0E1320)
+    val pageBg = if (isDark) colorScheme.background else Color(0xFFF7F9FC)
+    val cardBg = if (isDark) colorScheme.surface else Color.White
+    val cardBorder = if (isDark) colorScheme.outline else Color(0xFFE2E8F0)
+    val primaryTextColor = if (isDark) colorScheme.onSurface else Color(0xFF0F172A)
+    val featureTextColor = if (isDark) colorScheme.onSurface else Color(0xFF1E293B)
+    val secondaryTextColor = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+    val accentBlue = if (isDark) Color(0xFF60A5FA) else Color(0xFF2563EB)
+    val activePlanBorder = if (isDark) Color(0xFF3B82F6) else Color(0xFF2563EB)
+
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF7F9FC))
+            .background(pageBg)
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
@@ -180,14 +191,14 @@ fun StartPaywallScreen(
                                 .align(if (crossPositionRight) Alignment.CenterEnd else Alignment.CenterStart)
                                 .size(34.dp)
                                 .clip(CircleShape)
-                                .background(Color.Black.copy(alpha = 0.07f))
+                                .background(if (isDark) Color(0xFF1E293B) else Color.Black.copy(alpha = 0.07f))
                                 .clickable(enabled = !isDismissing) { handleProceed() },
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Close",
-                                tint = Color(0xFF475569),
+                                tint = if (isDark) Color(0xFFCBD5E1) else Color(0xFF475569),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -297,10 +308,10 @@ fun StartPaywallScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                        .shadow(elevation = 2.dp, shape = RoundedCornerShape(20.dp)),
+                        .shadow(elevation = if (isDark) 0.dp else 2.dp, shape = RoundedCornerShape(20.dp)),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                    colors = CardDefaults.cardColors(containerColor = cardBg),
+                    border = BorderStroke(1.dp, cardBorder)
                 ) {
                     Column(
                         modifier = Modifier
@@ -320,7 +331,7 @@ fun StartPaywallScreen(
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = InterFontFamily,
-                                color = Color(0xFF64748B),
+                                color = secondaryTextColor,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.width(52.dp)
                             )
@@ -330,13 +341,16 @@ fun StartPaywallScreen(
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = InterFontFamily,
-                                color = Color(0xFF2563EB),
+                                color = accentBlue,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.width(68.dp)
                             )
                         }
 
-                        HorizontalDivider(color = Color(0xFFF1F5F9), thickness = 1.dp)
+                        HorizontalDivider(
+                            color = if (isDark) colorScheme.outline else Color(0xFFF1F5F9),
+                            thickness = 1.dp
+                        )
 
                         // Feature list rows
                         features.forEachIndexed { index, item ->
@@ -351,7 +365,7 @@ fun StartPaywallScreen(
                                     fontSize = 13.5.sp,
                                     fontWeight = FontWeight.Normal,
                                     fontFamily = InterFontFamily,
-                                    color = Color(0xFF1E293B),
+                                    color = featureTextColor,
                                     modifier = Modifier.weight(1f)
                                 )
 
@@ -394,7 +408,10 @@ fun StartPaywallScreen(
                             }
 
                             if (index < features.lastIndex) {
-                                HorizontalDivider(color = Color(0xFFF8FAFC), thickness = 0.5.dp)
+                                HorizontalDivider(
+                                    color = if (isDark) colorScheme.outline.copy(alpha = 0.6f) else Color(0xFFF8FAFC),
+                                    thickness = 0.5.dp
+                                )
                             }
                         }
                     }
@@ -408,10 +425,10 @@ fun StartPaywallScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .shadow(elevation = 1.dp, shape = RoundedCornerShape(16.dp)),
+                    .shadow(elevation = if (isDark) 0.dp else 1.dp, shape = RoundedCornerShape(16.dp)),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                colors = CardDefaults.cardColors(containerColor = cardBg),
+                border = BorderStroke(1.dp, cardBorder)
             ) {
                 Row(
                     modifier = Modifier
@@ -424,7 +441,7 @@ fun StartPaywallScreen(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = InterFontFamily,
-                        color = Color(0xFF0F172A),
+                        color = primaryTextColor,
                         modifier = Modifier.weight(1f)
                     )
 
@@ -434,8 +451,8 @@ fun StartPaywallScreen(
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Color.White,
                             checkedTrackColor = Color(0xFF2B80FF),
-                            uncheckedThumbColor = Color.White,
-                            uncheckedTrackColor = Color(0xFFCBD5E1)
+                            uncheckedThumbColor = if (isDark) Color(0xFFE2E8F0) else Color.White,
+                            uncheckedTrackColor = if (isDark) Color(0xFF334155) else Color(0xFFCBD5E1)
                         )
                     )
                 }
@@ -450,16 +467,22 @@ fun StartPaywallScreen(
             val mainDetails = productDetailsMap[BillingManager.PRODUCT_START_WEEKLY_MAIN]
             val dynamicMainPrice = mainDetails?.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
 
+            val planCardBg = if (isDark) {
+                if (freeTrialEnabled) Color(0xFF162544) else colorScheme.surface
+            } else {
+                if (freeTrialEnabled) Color(0xFFF0F6FF) else Color(0xFFF8FAFC)
+            }
+
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .shadow(elevation = 1.dp, shape = RoundedCornerShape(16.dp)),
+                    .shadow(elevation = if (isDark) 0.dp else 1.dp, shape = RoundedCornerShape(16.dp)),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (freeTrialEnabled) Color(0xFFF0F6FF) else Color(0xFFF8FAFC)
+                    containerColor = planCardBg
                 ),
-                border = BorderStroke(2.dp, Color(0xFF2563EB))
+                border = BorderStroke(2.dp, activePlanBorder)
             ) {
                 Row(
                     modifier = Modifier
@@ -473,7 +496,7 @@ fun StartPaywallScreen(
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = InterFontFamily,
-                            color = Color(0xFF0F172A)
+                            color = primaryTextColor
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
@@ -492,7 +515,7 @@ fun StartPaywallScreen(
                             },
                             fontSize = 12.sp,
                             fontFamily = InterFontFamily,
-                            color = Color(0xFF64748B)
+                            color = secondaryTextColor
                         )
                     }
 
@@ -503,7 +526,7 @@ fun StartPaywallScreen(
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontFamily = InterFontFamily,
-                                color = Color(0xFF2563EB),
+                                color = accentBlue,
                                 letterSpacing = 0.5.sp
                             )
                             Text(
@@ -511,7 +534,7 @@ fun StartPaywallScreen(
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontFamily = InterFontFamily,
-                                color = Color(0xFF2563EB),
+                                color = accentBlue,
                                 letterSpacing = 0.5.sp
                             )
                         }
@@ -523,13 +546,13 @@ fun StartPaywallScreen(
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = InterFontFamily,
-                                    color = Color(0xFF2563EB)
+                                    color = accentBlue
                                 )
                                 Text(
                                     text = "per week",
                                     fontSize = 11.sp,
                                     fontFamily = InterFontFamily,
-                                    color = Color(0xFF64748B)
+                                    color = secondaryTextColor
                                 )
                             } else {
                                 Text(
@@ -537,7 +560,7 @@ fun StartPaywallScreen(
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = InterFontFamily,
-                                    color = Color(0xFF2563EB),
+                                    color = accentBlue,
                                     letterSpacing = 0.5.sp
                                 )
                             }
@@ -557,7 +580,7 @@ fun StartPaywallScreen(
                 },
                 fontSize = 11.5.sp,
                 fontFamily = InterFontFamily,
-                color = Color(0xFF64748B),
+                color = secondaryTextColor,
                 textAlign = TextAlign.Center,
                 lineHeight = 16.sp,
                 modifier = Modifier
@@ -577,7 +600,7 @@ fun StartPaywallScreen(
                     text = "Privacy Policy",
                     fontSize = 12.sp,
                     fontFamily = InterFontFamily,
-                    color = Color(0xFF64748B),
+                    color = secondaryTextColor,
                     textDecoration = TextDecoration.Underline,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
@@ -600,9 +623,9 @@ fun StartPaywallScreen(
                 .fillMaxWidth()
                 .background(
                     Brush.verticalGradient(
-                        0.0f to Color(0xFFF7F9FC).copy(alpha = 0f),
-                        0.08f to Color(0xFFF7F9FC),
-                        1.0f to Color(0xFFF7F9FC)
+                        0.0f to pageBg.copy(alpha = 0f),
+                        0.08f to pageBg,
+                        1.0f to pageBg
                     )
                 )
                 .padding(horizontal = 20.dp, vertical = 10.dp),
@@ -648,7 +671,7 @@ fun StartPaywallScreen(
                 text = if (freeTrialEnabled) "No payment now" else "Cancel anytime in Google Play",
                 fontSize = 12.sp,
                 fontFamily = InterFontFamily,
-                color = Color(0xFF64748B)
+                color = secondaryTextColor
             )
         }
     }
@@ -664,12 +687,15 @@ private fun HeroFeatureBadge(
     text: String,
     modifier: Modifier = Modifier
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.background == Color(0xFF0E1320)
+
     Surface(
         modifier = modifier
-            .shadow(elevation = 2.dp, shape = RoundedCornerShape(20.dp)),
+            .shadow(elevation = if (isDark) 0.dp else 2.dp, shape = RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),
-        color = Color.White,
-        border = BorderStroke(1.5.dp, Color(0xFFE2E8F0))
+        color = if (isDark) colorScheme.surface else Color.White,
+        border = BorderStroke(1.5.dp, if (isDark) colorScheme.outline else Color(0xFFE2E8F0))
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -685,7 +711,7 @@ private fun HeroFeatureBadge(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = InterFontFamily,
-                color = Color(0xFF0F172A)
+                color = if (isDark) colorScheme.onSurface else Color(0xFF0F172A)
             )
         }
     }

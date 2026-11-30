@@ -1,13 +1,48 @@
 package com.voicelocker.ads
 
+import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.util.Log
 import com.voicelocker.app.BuildConfig
 
 object AdManager {
     private const val TAG = "AdManager"
 
+    @Volatile
+    private var appContext: Context? = null
+
     var isInitialized = false
         private set
+
+    fun init(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    /**
+     * Returns true for debug builds or any debuggable APK so live ad unit IDs
+     * are never requested during debug/QA testing.
+     */
+    fun isTestMode(context: Context? = null): Boolean {
+        if (BuildConfig.DEBUG) return true
+        val ctx = context?.applicationContext ?: appContext ?: return false
+        return (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    }
+
+    fun resolveInterstitialIds(
+        ids: List<String>,
+        context: Context? = null
+    ): List<String> {
+        if (ids.isEmpty()) return emptyList()
+        return if (isTestMode(context)) listOf(TestIds.INTERSTITIAL) else ids
+    }
+
+    fun resolveAppOpenIds(
+        ids: List<String>,
+        context: Context? = null
+    ): List<String> {
+        if (ids.isEmpty()) return emptyList()
+        return if (isTestMode(context)) listOf(TestIds.APP_OPEN) else ids
+    }
 
     // ✅ Test IDs — only used in DEBUG mode
     object TestIds {
@@ -38,7 +73,7 @@ object AdManager {
     // =====================================================
 
     fun getBannerAdId(screenKey: String): String? {
-        if (BuildConfig.DEBUG) {
+        if (isTestMode()) {
             Log.d(TAG, "🧪 Banner[$screenKey] → TEST ID (${TestIds.ADAPTIVE_BANNER})")
             return TestIds.ADAPTIVE_BANNER
         }
@@ -62,7 +97,7 @@ object AdManager {
         if (!RemoteConfigManager.allAdsEnabled) return null
         if (!RemoteConfigManager.isScreenEnabled(screenKey)) return null
 
-        if (BuildConfig.DEBUG) {
+        if (isTestMode()) {
             Log.d(TAG, "🧪 FallbackBanner[$screenKey] → TEST ID (${TestIds.ADAPTIVE_BANNER})")
             return TestIds.ADAPTIVE_BANNER
         }
@@ -123,7 +158,7 @@ object AdManager {
             return emptyList()
         }
         // ✅ Enabled — return test IDs in debug, real IDs in release
-        return if (BuildConfig.DEBUG) {
+        return if (isTestMode()) {
             Log.d(TAG, "🧪 Interstitial[$screenKey][$adKey] → TEST IDs")
             listOf(TestIds.INTERSTITIAL)
         } else {
@@ -161,7 +196,7 @@ object AdManager {
 
     // ✅ Get raw interstitial waterfall IDs regardless of enabled flag (for fallback)
     fun getRawInterstitialIds(screenKey: String = "splash", adKey: String = "interstitial"): List<String> {
-        return if (BuildConfig.DEBUG) {
+        return if (isTestMode()) {
             listOf(TestIds.INTERSTITIAL)
         } else {
             val ids = RemoteConfigManager.getAdConfig(screenKey, adKey)?.ids?.toWaterfallList()
@@ -227,7 +262,7 @@ object AdManager {
 
     fun getBackpressInterstitialIds(): List<String> {
         if (!isBackpressInterEnabled()) return emptyList()
-        return if (BuildConfig.DEBUG) {
+        return if (isTestMode()) {
             listOf(TestIds.INTERSTITIAL)
         } else {
             val ids = RemoteConfigManager.getBackpressInterstitialIds().filter { isValidId(it) }
@@ -242,7 +277,7 @@ object AdManager {
 
     fun getAppOpenAdIds(): List<String> {
         if (!isAppOpenEnabled()) return emptyList()
-        return if (BuildConfig.DEBUG) {
+        return if (isTestMode()) {
             listOf(TestIds.APP_OPEN)
         } else {
             val ids = RemoteConfigManager.getAppOpenAdIds().filter { isValidId(it) }
@@ -257,7 +292,7 @@ object AdManager {
             return null
         }
         // ✅ Enabled — return test ID in debug, real ID in release with test fallback
-        return if (BuildConfig.DEBUG) {
+        return if (isTestMode()) {
             Log.d(TAG, "🧪 App Open → TEST ID")
             TestIds.APP_OPEN
         } else {
@@ -274,7 +309,7 @@ object AdManager {
 
     // ✅ Get raw app open ID regardless of enabled flag (for fallback)
     fun getRawAppOpenAdId(screenKey: String = "splash"): String? {
-        return if (BuildConfig.DEBUG) {
+        return if (isTestMode()) {
             TestIds.APP_OPEN
         } else {
             val id = RemoteConfigManager.getAdConfig(screenKey, "app_open")?.id?.takeIf { isValidId(it) }
@@ -296,7 +331,7 @@ object AdManager {
 
     fun getAppOpenResumeAdIds(): List<String> {
         if (!isAppOpenResumeEnabled()) return emptyList()
-        return if (BuildConfig.DEBUG) {
+        return if (isTestMode()) {
             listOf(TestIds.APP_OPEN)
         } else {
             val ids = RemoteConfigManager.getAppOpenResumeAdIds().filter { isValidId(it) }
@@ -309,7 +344,7 @@ object AdManager {
             Log.d(TAG, "❌ App Open Resume disabled in Remote Config")
             return null
         }
-        return if (BuildConfig.DEBUG) {
+        return if (isTestMode()) {
             Log.d(TAG, "🧪 App Open Resume → TEST ID")
             TestIds.APP_OPEN
         } else {
@@ -347,7 +382,7 @@ object AdManager {
     }
 
     fun getNativeAdId(screenKey: String): String? {
-        if (BuildConfig.DEBUG) {
+        if (isTestMode()) {
             Log.d(TAG, "🧪 Native[$screenKey] → TEST ID")
             return TestIds.NATIVE
         }
@@ -390,7 +425,7 @@ object AdManager {
             Log.d(TAG, "❌ AdaptiveBannerTop[$screenKey] disabled in Remote Config")
             return null
         }
-        if (BuildConfig.DEBUG) {
+        if (isTestMode()) {
             Log.d(TAG, "🧪 AdaptiveBannerTop[$screenKey] → TEST ID")
             return TestIds.ADAPTIVE_BANNER
         }
@@ -411,7 +446,7 @@ object AdManager {
     // =====================================================
 
     fun getPremiumDialogCrossInterstitialIds(): List<String> {
-        if (BuildConfig.DEBUG) {
+        if (isTestMode()) {
             Log.d(TAG, "🧪 Premium Dialog Cross Interstitial → TEST ID")
             return listOf(TestIds.INTERSTITIAL)
         }
@@ -437,7 +472,7 @@ object AdManager {
     }
 
     fun getRewardedAdId(): String {
-        if (BuildConfig.DEBUG) {
+        if (isTestMode()) {
             Log.d(TAG, "🧪 Rewarded → TEST ID")
             return TestIds.REWARDED
         }

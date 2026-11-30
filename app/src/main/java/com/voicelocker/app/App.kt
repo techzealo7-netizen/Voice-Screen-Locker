@@ -5,6 +5,7 @@ import android.app.Application
 import android.os.Bundle
 import android.util.Log
 import com.google.firebase.messaging.FirebaseMessaging
+import com.voicelocker.ads.AdManager
 import com.voicelocker.ads.AdsInitializer
 import com.voicelocker.ads.AppOpenLifecycleTracker
 import com.voicelocker.ads.AppSessionManager
@@ -20,6 +21,7 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
     override fun onCreate() {
         super.onCreate()
         Store.init(this)
+        AdManager.init(this)
         com.voicelocker.ads.BillingManager.getInstance(this)
         OtaManager.init(this)
         RemoteConfigManager.init(this)

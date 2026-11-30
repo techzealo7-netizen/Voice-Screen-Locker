@@ -312,7 +312,13 @@ fun PremiumScreen(
                                     modifier = Modifier
                                         .size(20.dp)
                                         .clip(CircleShape)
-                                        .background(if (isSelected) Blue else Color(0xFFD1D5DB))
+                                        .background(
+                                            when {
+                                                isSelected -> Blue
+                                                isDark -> Color(0xFF475569)
+                                                else -> Color(0xFFD1D5DB)
+                                            }
+                                        )
                                 )
 
                                 Spacer(Modifier.width(14.dp))

@@ -35,6 +35,7 @@ object AdsInitializer {
         isInitializing = true
 
         val appContext = context.applicationContext
+        AdManager.init(appContext)
 
         // Google Next-Gen SDK requires MobileAds.initialize to be called on a @WorkerThread
         CoroutineScope(Dispatchers.IO).launch {
