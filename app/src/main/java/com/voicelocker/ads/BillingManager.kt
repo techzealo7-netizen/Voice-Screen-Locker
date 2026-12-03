@@ -22,16 +22,28 @@ class BillingManager private constructor(context: Context) : PurchasesUpdatedLis
 
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(Dispatchers.IO)
+    private val mainScope = CoroutineScope(Dispatchers.Main)
 
     private val _isPremium = MutableStateFlow(Store.isPremiumUser)
     val isPremium: StateFlow<Boolean> = _isPremium.asStateFlow()
 
-    // Map of product ID (e.g., "weekly", "monthly", "yearly") to queried ProductDetails
+    // Map of product ID (e.g., "weekly_subscription", "monthly_subscription", "yearly_subscription") to queried ProductDetails
     private val _productDetailsMap = MutableStateFlow<Map<String, ProductDetails>>(emptyMap())
     val productDetailsMap: StateFlow<Map<String, ProductDetails>> = _productDetailsMap.asStateFlow()
 
     private val _isBillingReady = MutableStateFlow(false)
     val isBillingReady: StateFlow<Boolean> = _isBillingReady.asStateFlow()
+
+    @Volatile
+    private var lastQueryError: String? = null
+
+    @Volatile
+    private var unfetchedStatusByProductId: Map<String, Int> = emptyMap()
+
+    @Volatile
+    private var isConnecting = false
+
+    private val pendingReadyCallbacks = mutableListOf<(Boolean) -> Unit>()
 
     private val billingClient: BillingClient = BillingClient.newBuilder(appContext)
         .setListener(this)
@@ -46,41 +58,73 @@ class BillingManager private constructor(context: Context) : PurchasesUpdatedLis
         startBillingConnection()
     }
 
-    private fun startBillingConnection() {
-        if (!billingClient.isReady) {
+    private fun startBillingConnection(onConnected: ((Boolean) -> Unit)? = null) {
+        if (billingClient.isReady) {
+            _isBillingReady.value = true
+            onConnected?.let { cb -> mainScope.launch { cb(true) } }
+            return
+        }
+        if (onConnected != null) {
+            synchronized(pendingReadyCallbacks) {
+                pendingReadyCallbacks.add(onConnected)
+            }
+        }
+        if (!isConnecting) {
+            isConnecting = true
             billingClient.startConnection(this)
         }
     }
 
+    private fun drainPendingReadyCallbacks(ready: Boolean) {
+        val callbacks = synchronized(pendingReadyCallbacks) {
+            pendingReadyCallbacks.toList().also { pendingReadyCallbacks.clear() }
+        }
+        if (callbacks.isNotEmpty()) {
+            mainScope.launch {
+                callbacks.forEach { it(ready) }
+            }
+        }
+    }
+
     override fun onBillingSetupFinished(billingResult: BillingResult) {
+        isConnecting = false
         if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
             Log.d(TAG, "Billing setup finished successfully")
             _isBillingReady.value = true
+            drainPendingReadyCallbacks(true)
             querySubscriptions()
             queryPurchases()
         } else {
             Log.e(TAG, "Billing setup failed with response code: ${billingResult.responseCode} - ${billingResult.debugMessage}")
             _isBillingReady.value = false
+            lastQueryError = "Play Billing unavailable (${billingResult.responseCode})"
+            drainPendingReadyCallbacks(false)
         }
     }
 
     override fun onBillingServiceDisconnected() {
         Log.w(TAG, "Billing service disconnected, attempting reconnection...")
+        isConnecting = false
         _isBillingReady.value = false
-        // Reconnect on disconnect
         startBillingConnection()
     }
 
     /**
      * Query subscription products configured in Google Play Console.
      */
-    fun querySubscriptions() {
+    fun querySubscriptions(onComplete: (() -> Unit)? = null) {
         if (!billingClient.isReady) {
-            startBillingConnection()
+            startBillingConnection { ready ->
+                if (ready) {
+                    querySubscriptions(onComplete)
+                } else {
+                    onComplete?.invoke()
+                }
+            }
             return
         }
 
-        val productList = SUBSCRIPTION_PRODUCT_IDS.map { productId ->
+        val productList = SUBSCRIPTION_PRODUCT_IDS.distinct().map { productId ->
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(productId)
                 .setProductType(BillingClient.ProductType.SUBS)
@@ -91,13 +135,24 @@ class BillingManager private constructor(context: Context) : PurchasesUpdatedLis
             .setProductList(productList)
             .build()
 
-        billingClient.queryProductDetailsAsync(params) { billingResult, detailsList ->
+        billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsResult ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                val detailsList = productDetailsResult.productDetailsList
+                val unfetched = productDetailsResult.unfetchedProductList
+                unfetchedStatusByProductId = unfetched.associate { it.productId to it.statusCode }
+                if (unfetched.isNotEmpty()) {
+                    val summary = unfetched.joinToString { "${it.productId}:${it.statusCode}" }
+                    Log.w(TAG, "Unfetched subscription products: $summary")
+                }
+                lastQueryError = null
                 Log.d(TAG, "Successfully fetched ${detailsList.size} subscription product details")
-                val map = detailsList.associateBy { it.productId }
-                _productDetailsMap.value = map
+                _productDetailsMap.value = detailsList.associateBy { it.productId }
             } else {
+                lastQueryError = "${billingResult.responseCode}: ${billingResult.debugMessage}"
                 Log.e(TAG, "queryProductDetailsAsync failed: ${billingResult.responseCode} - ${billingResult.debugMessage}")
+            }
+            if (onComplete != null) {
+                mainScope.launch { onComplete() }
             }
         }
     }
@@ -111,22 +166,54 @@ class BillingManager private constructor(context: Context) : PurchasesUpdatedLis
         selectedOfferToken: String? = null,
         onFailure: (String) -> Unit = {}
     ) {
-        if (!billingClient.isReady) {
-            startBillingConnection()
-            onFailure("Google Play Billing is connecting. Please try again.")
+        val existingDetails = _productDetailsMap.value[productId]
+        if (billingClient.isReady && existingDetails != null) {
+            launchBillingSheet(activity, existingDetails, productId, selectedOfferToken, onFailure)
             return
         }
 
-        val productDetails = _productDetailsMap.value[productId]
-        if (productDetails == null) {
-            Log.w(TAG, "ProductDetails not found for $productId, attempting refresh...")
-            querySubscriptions()
-            onFailure("Subscription details loading. Please try again.")
-            return
+        Log.w(TAG, "ProductDetails not cached for $productId (ready=${billingClient.isReady}), refreshing before launch...")
+        querySubscriptions {
+            if (activity.isFinishing || activity.isDestroyed) return@querySubscriptions
+            val refreshedDetails = _productDetailsMap.value[productId]
+            if (refreshedDetails != null && billingClient.isReady) {
+                launchBillingSheet(activity, refreshedDetails, productId, selectedOfferToken, onFailure)
+            } else {
+                onFailure(buildUnavailableMessage(productId))
+            }
         }
+    }
 
+    private fun buildUnavailableMessage(productId: String): String {
+        return when (unfetchedStatusByProductId[productId]) {
+            UnfetchedProduct.StatusCode.PRODUCT_NOT_FOUND ->
+                "Subscription '$productId' not found in Google Play. Check Play Console or test track."
+            UnfetchedProduct.StatusCode.NO_ELIGIBLE_OFFER ->
+                "No eligible subscription offer available for your Google Play account."
+            UnfetchedProduct.StatusCode.INVALID_PRODUCT_ID_FORMAT ->
+                "Invalid subscription product ID: $productId"
+            else -> {
+                val err = lastQueryError
+                if (!err.isNullOrBlank()) {
+                    "Unable to load subscription ($err). Please try again."
+                } else if (!billingClient.isReady) {
+                    "Google Play Billing is not ready. Please check Play Store and try again."
+                } else {
+                    "Subscription details unavailable right now. Please try again."
+                }
+            }
+        }
+    }
+
+    private fun launchBillingSheet(
+        activity: Activity,
+        productDetails: ProductDetails,
+        productId: String,
+        selectedOfferToken: String?,
+        onFailure: (String) -> Unit
+    ) {
         val offerToken = selectedOfferToken
-            ?: productDetails.subscriptionOfferDetails?.firstOrNull()?.offerToken
+            ?: productDetails.findPreferredOffer(preferFreeTrial = true)?.offerToken
 
         if (offerToken == null) {
             Log.e(TAG, "No offer token available for subscription product: $productId")
@@ -259,5 +346,22 @@ class BillingManager private constructor(context: Context) : PurchasesUpdatedLis
                 ).also { instance = it }
             }
         }
+    }
+}
+
+fun ProductDetails.SubscriptionOfferDetails?.hasFreeTrial(): Boolean {
+    return this?.pricingPhases?.pricingPhaseList?.any { it.priceAmountMicros == 0L } == true
+}
+
+fun ProductDetails?.hasFreeTrial(): Boolean {
+    return this?.subscriptionOfferDetails?.any { it.hasFreeTrial() } == true
+}
+
+fun ProductDetails.findPreferredOffer(preferFreeTrial: Boolean = true): ProductDetails.SubscriptionOfferDetails? {
+    val offers = subscriptionOfferDetails ?: return null
+    return if (preferFreeTrial) {
+        offers.firstOrNull { it.hasFreeTrial() } ?: offers.firstOrNull()
+    } else {
+        offers.firstOrNull { !it.hasFreeTrial() } ?: offers.firstOrNull()
     }
 }

@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.voicelocker.ads.BillingManager
 import com.voicelocker.ads.RemoteConfigManager
+import com.voicelocker.ads.findPreferredOffer
+import com.voicelocker.ads.hasFreeTrial
 import com.voicelocker.app.R
 import com.voicelocker.app.data.local.Store
 import com.voicelocker.app.ui.navigation.NavRoutes
@@ -80,7 +82,6 @@ fun StartPaywallScreen(
     // Remote config parameters
     val initialCrossVisible = remember { RemoteConfigManager.isStartFlowPaywallCrossVisible() }
     val crossPositionRight = remember { RemoteConfigManager.isStartFlowPaywallCrossPositionRight() }
-    val ctaButtonText = remember { RemoteConfigManager.getStartFlowPaywallContinueButtonText() }
 
     // Controls whether cross icon is visible:
     // If cross_visible was false, it is initially hidden, but appears once Google Play sheet is dismissed/attempted
@@ -462,10 +463,20 @@ fun StartPaywallScreen(
 
             // Price Plan Card (Active selected outline matching reference)
             val trialDetails = productDetailsMap[BillingManager.PRODUCT_START_WEEKLY_TRIAL]
-            val dynamicTrialPrice = trialDetails?.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice
+            val dynamicTrialPrice = trialDetails
+                ?.findPreferredOffer(preferFreeTrial = true)
+                ?.pricingPhases
+                ?.pricingPhaseList
+                ?.lastOrNull()
+                ?.formattedPrice
 
             val mainDetails = productDetailsMap[BillingManager.PRODUCT_START_WEEKLY_MAIN]
-            val dynamicMainPrice = mainDetails?.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
+            val dynamicMainPrice = mainDetails
+                ?.findPreferredOffer(preferFreeTrial = false)
+                ?.pricingPhases
+                ?.pricingPhaseList
+                ?.lastOrNull()
+                ?.formattedPrice
 
             val planCardBg = if (isDark) {
                 if (freeTrialEnabled) Color(0xFF162544) else colorScheme.surface
@@ -636,6 +647,9 @@ fun StartPaywallScreen(
             } else {
                 BillingManager.PRODUCT_START_WEEKLY_MAIN
             }
+            val activeOffer = productDetailsMap[activeProductId]
+                ?.findPreferredOffer(preferFreeTrial = freeTrialEnabled)
+            val hasFreeTrial = freeTrialEnabled && activeOffer.hasFreeTrial()
 
             Button(
                 onClick = {
@@ -644,6 +658,7 @@ fun StartPaywallScreen(
                         billingManager.launchPurchaseFlow(
                             activity = activity,
                             productId = activeProductId,
+                            selectedOfferToken = activeOffer?.offerToken,
                             onFailure = { errorMsg ->
                                 ctx.toast(errorMsg)
                             }
@@ -657,7 +672,7 @@ fun StartPaywallScreen(
                     .height(52.dp)
             ) {
                 Text(
-                    text = if (freeTrialEnabled) ctaButtonText else "Subscribe Now",
+                    text = if (hasFreeTrial) "Continue for Free" else "Continue",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = InterFontFamily,
@@ -668,7 +683,7 @@ fun StartPaywallScreen(
             Spacer(Modifier.height(6.dp))
 
             Text(
-                text = if (freeTrialEnabled) "No payment now" else "Cancel anytime in Google Play",
+                text = if (hasFreeTrial) "No payment now" else "Cancel anytime in Google Play",
                 fontSize = 12.sp,
                 fontFamily = InterFontFamily,
                 color = secondaryTextColor

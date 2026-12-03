@@ -1,61 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.voicelocker.app-mergeDebugResources-80:/values-ne/values-ne.xml",
+            "outputFile": "com.voicelocker.app-mergeDebugResources-81:/values-ne/values-ne.xml",
             "map": [
                 {
-                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/924556cdefc5d649d28cae4db53443dd/transformed/ui-release/res/values-ne/values-ne.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "105,204,294,388,485,571,653,749,836,922,1012,1105,1182,1257,1330,1402,1483,1551",
-                        "endColumns": "98,89,93,96,85,81,95,86,85,89,92,76,74,72,71,80,67,119",
-                        "endOffsets": "199,289,383,480,566,648,744,831,917,1007,1100,1177,1252,1325,1397,1478,1546,1666"
-                    },
-                    "to": {
-                        "startLines": "36,37,58,60,61,75,76,134,135,136,137,139,140,141,142,144,145,146",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "3608,3707,6343,6527,6624,8357,8439,14999,15086,15172,15262,15435,15512,15587,15660,15833,15914,15982",
-                        "endColumns": "98,89,93,96,85,81,95,86,85,89,92,76,74,72,71,80,67,119",
-                        "endOffsets": "3702,3792,6432,6619,6705,8434,8530,15081,15167,15257,15350,15507,15582,15655,15727,15909,15977,16097"
-                    }
-                },
-                {
-                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/3c02825bdc882cc142c397e9915cdc07/transformed/play-services-basement-18.9.0/res/values-ne/values.xml",
-                    "from": {
-                        "startLines": "4",
-                        "startColumns": "0",
-                        "startOffsets": "218",
-                        "endColumns": "159",
-                        "endOffsets": "377"
-                    },
-                    "to": {
-                        "startLines": "46",
-                        "startColumns": "4",
-                        "startOffsets": "4839",
-                        "endColumns": "163",
-                        "endOffsets": "4998"
-                    }
-                },
-                {
-                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/9c279bc0bb2667a794e9bcaad1aec2b2/transformed/biometric-1.1.0/res/values-ne/values-ne.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8,9,10,11,12,13",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "55,173,263,385,513,645,790,922,1070,1166,1306,1445",
-                        "endColumns": "117,89,121,127,131,144,131,147,95,139,138,130",
-                        "endOffsets": "168,258,380,508,640,785,917,1065,1161,1301,1440,1571"
-                    },
-                    "to": {
-                        "startLines": "56,59,65,66,67,68,69,70,71,72,73,74",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "6124,6437,7044,7166,7294,7426,7571,7703,7851,7947,8087,8226",
-                        "endColumns": "117,89,121,127,131,144,131,147,95,139,138,130",
-                        "endOffsets": "6237,6522,7161,7289,7421,7566,7698,7846,7942,8082,8221,8352"
-                    }
-                },
-                {
-                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/030b8061be584b984ed554c7f83cf1d7/transformed/core-1.13.1/res/values-ne/values-ne.xml",
+                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/8cb6a653eb6d32dc750ca9783b4c1e39/transformed/core-1.15.0/res/values-ne/values-ne.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9",
                         "startColumns": "4,4,4,4,4,4,4,4",
@@ -72,7 +21,7 @@
                     }
                 },
                 {
-                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/29fa4e048f2df4b6f138adb6f32d68c3/transformed/appcompat-1.2.0/res/values-ne/values-ne.xml",
+                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/7acd703ff3b1776a9ec36fb9a23c9ce8/transformed/appcompat-1.2.0/res/values-ne/values-ne.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -89,41 +38,7 @@
                     }
                 },
                 {
-                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/52cfc08dce7cf5fcc6641a05528637b3/transformed/foundation-release/res/values-ne/values-ne.xml",
-                    "from": {
-                        "startLines": "2,3",
-                        "startColumns": "4,4",
-                        "startOffsets": "55,140",
-                        "endColumns": "84,90",
-                        "endOffsets": "135,226"
-                    },
-                    "to": {
-                        "startLines": "147,148",
-                        "startColumns": "4,4",
-                        "startOffsets": "16102,16187",
-                        "endColumns": "84,90",
-                        "endOffsets": "16182,16273"
-                    }
-                },
-                {
-                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/538c45c22d2e92f9d03a9a7e3c94dc2e/transformed/play-services-base-18.5.0/res/values-ne/values.xml",
-                    "from": {
-                        "startLines": "4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20",
-                        "startColumns": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
-                        "startOffsets": "193,300,454,584,697,864,996,1102,1203,1379,1489,1649,1778,1922,2070,2132,2200",
-                        "endColumns": "106,153,129,112,166,131,105,100,175,109,159,128,143,147,61,67,87",
-                        "endOffsets": "299,453,583,696,863,995,1101,1202,1378,1488,1648,1777,1921,2069,2131,2199,2287"
-                    },
-                    "to": {
-                        "startLines": "38,39,40,41,42,43,44,45,47,48,49,50,51,52,53,54,55",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "3797,3908,4066,4200,4317,4488,4624,4734,5003,5183,5297,5461,5594,5742,5894,5960,6032",
-                        "endColumns": "110,157,133,116,170,135,109,104,179,113,163,132,147,151,65,71,91",
-                        "endOffsets": "3903,4061,4195,4312,4483,4619,4729,4834,5178,5292,5456,5589,5737,5889,5955,6027,6119"
-                    }
-                },
-                {
-                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/e0408425d401762b9e9f2902e0669f93/transformed/browser-1.8.0/res/values-ne/values-ne.xml",
+                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/d09a4c46cd29c4d66f4a9498fe193f55/transformed/browser-1.8.0/res/values-ne/values-ne.xml",
                     "from": {
                         "startLines": "2,3,4,5",
                         "startColumns": "4,4,4,4",
@@ -140,7 +55,41 @@
                     }
                 },
                 {
-                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/15a3b70ea73b8d2a1a1704d5a9824305/transformed/material3-release/res/values-ne/values-ne.xml",
+                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/002bfb846fd23a74b97873b3fe3e0210/transformed/ui-release/res/values-ne/values-ne.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "105,204,294,388,485,571,653,749,836,922,1012,1105,1182,1257,1330,1402,1483,1551",
+                        "endColumns": "98,89,93,96,85,81,95,86,85,89,92,76,74,72,71,80,67,119",
+                        "endOffsets": "199,289,383,480,566,648,744,831,917,1007,1100,1177,1252,1325,1397,1478,1546,1666"
+                    },
+                    "to": {
+                        "startLines": "36,37,58,60,61,75,76,134,135,136,137,139,140,141,142,144,145,146",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "3608,3707,6343,6527,6624,8357,8439,14999,15086,15172,15262,15435,15512,15587,15660,15833,15914,15982",
+                        "endColumns": "98,89,93,96,85,81,95,86,85,89,92,76,74,72,71,80,67,119",
+                        "endOffsets": "3702,3792,6432,6619,6705,8434,8530,15081,15167,15257,15350,15507,15582,15655,15727,15909,15977,16097"
+                    }
+                },
+                {
+                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/835b265730819476b0555143a3f29459/transformed/play-services-base-18.5.0/res/values-ne/values.xml",
+                    "from": {
+                        "startLines": "4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20",
+                        "startColumns": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+                        "startOffsets": "193,300,454,584,697,864,996,1102,1203,1379,1489,1649,1778,1922,2070,2132,2200",
+                        "endColumns": "106,153,129,112,166,131,105,100,175,109,159,128,143,147,61,67,87",
+                        "endOffsets": "299,453,583,696,863,995,1101,1202,1378,1488,1648,1777,1921,2069,2131,2199,2287"
+                    },
+                    "to": {
+                        "startLines": "38,39,40,41,42,43,44,45,47,48,49,50,51,52,53,54,55",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "3797,3908,4066,4200,4317,4488,4624,4734,5003,5183,5297,5461,5594,5742,5894,5960,6032",
+                        "endColumns": "110,157,133,116,170,135,109,104,179,113,163,132,147,151,65,71,91",
+                        "endOffsets": "3903,4061,4195,4312,4483,4619,4729,4834,5178,5292,5456,5589,5737,5889,5955,6027,6119"
+                    }
+                },
+                {
+                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/d7a7a5b90a87a7e4f4fc4fe459fc092a/transformed/material3-release/res/values-ne/values-ne.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -154,6 +103,57 @@
                         "startOffsets": "8535,8664,8783,8899,9027,9126,9221,9333,9485,9606,9759,9843,9951,10049,10148,10260,10384,10497,10643,10786,10920,11085,11215,11367,11524,11653,11752,11847,11963,12087,12191,12310,12420,12566,12714,12824,12932,13007,13112,13217,13328,13419,13514,13621,13701,13786,13887,13996,14091,14194,14281,14392,14491,14596,14719,14799,14905",
                         "endColumns": "128,118,115,127,98,94,111,151,120,152,83,107,97,98,111,123,112,145,142,133,164,129,151,156,128,98,94,115,123,103,118,109,145,147,109,107,74,104,104,110,90,94,106,79,84,100,108,94,102,86,110,98,104,122,79,105,93",
                         "endOffsets": "8659,8778,8894,9022,9121,9216,9328,9480,9601,9754,9838,9946,10044,10143,10255,10379,10492,10638,10781,10915,11080,11210,11362,11519,11648,11747,11842,11958,12082,12186,12305,12415,12561,12709,12819,12927,13002,13107,13212,13323,13414,13509,13616,13696,13781,13882,13991,14086,14189,14276,14387,14486,14591,14714,14794,14900,14994"
+                    }
+                },
+                {
+                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/51d10874725670762dd84dfd40e00c61/transformed/foundation-release/res/values-ne/values-ne.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,140",
+                        "endColumns": "84,90",
+                        "endOffsets": "135,226"
+                    },
+                    "to": {
+                        "startLines": "147,148",
+                        "startColumns": "4,4",
+                        "startOffsets": "16102,16187",
+                        "endColumns": "84,90",
+                        "endOffsets": "16182,16273"
+                    }
+                },
+                {
+                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/6a20c9a20f798117d45d9fdd61134d8d/transformed/play-services-basement-18.9.0/res/values-ne/values.xml",
+                    "from": {
+                        "startLines": "4",
+                        "startColumns": "0",
+                        "startOffsets": "218",
+                        "endColumns": "159",
+                        "endOffsets": "377"
+                    },
+                    "to": {
+                        "startLines": "46",
+                        "startColumns": "4",
+                        "startOffsets": "4839",
+                        "endColumns": "163",
+                        "endOffsets": "4998"
+                    }
+                },
+                {
+                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/5a6a57004096d45853eb05963b15754e/transformed/biometric-1.1.0/res/values-ne/values-ne.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9,10,11,12,13",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,173,263,385,513,645,790,922,1070,1166,1306,1445",
+                        "endColumns": "117,89,121,127,131,144,131,147,95,139,138,130",
+                        "endOffsets": "168,258,380,508,640,785,917,1065,1161,1301,1440,1571"
+                    },
+                    "to": {
+                        "startLines": "56,59,65,66,67,68,69,70,71,72,73,74",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "6124,6437,7044,7166,7294,7426,7571,7703,7851,7947,8087,8226",
+                        "endColumns": "117,89,121,127,131,144,131,147,95,139,138,130",
+                        "endOffsets": "6237,6522,7161,7289,7421,7566,7698,7846,7942,8082,8221,8352"
                     }
                 }
             ]

@@ -1,8 +1,8 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 3    package="com.voicescreenlock.security.key.lock.voice.pin.pattern.voicelock"
-4    android:versionCode="4"
-5    android:versionName="1.4" >
+4    android:versionCode="5"
+5    android:versionName="1.5" >
 6
 7    <uses-sdk
 8        android:minSdkVersion="24"
@@ -55,119 +55,119 @@
 27        </intent>
 28        <!-- For browser content -->
 29        <intent>
-29-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:24:9-30:18
+29-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:24:9-30:18
 30            <action android:name="android.intent.action.VIEW" />
-30-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:25:13-65
-30-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:25:21-62
+30-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:25:13-65
+30-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:25:21-62
 31
 32            <category android:name="android.intent.category.BROWSABLE" />
-32-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:27:13-74
-32-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:27:23-71
+32-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:27:13-74
+32-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:27:23-71
 33
 34            <data android:scheme="https" />
-34-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:29:13-44
-34-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:29:19-41
+34-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:29:13-44
+34-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:29:19-41
 35        </intent> <!-- End of browser content -->
 36        <!-- For CustomTabsService -->
 37        <intent>
-37-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:33:9-35:18
+37-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:33:9-35:18
 38            <action android:name="android.support.customtabs.action.CustomTabsService" />
-38-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:34:13-90
-38-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:34:21-87
+38-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:34:13-90
+38-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:34:21-87
 39        </intent> <!-- End of CustomTabsService -->
 40        <!-- For MRAID capabilities -->
 41        <intent>
-41-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:38:9-42:18
+41-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:38:9-42:18
 42            <action android:name="android.intent.action.INSERT" />
-42-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:39:13-67
-42-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:39:21-64
+42-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:39:13-67
+42-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:39:21-64
 43
 44            <data android:mimeType="vnd.android.cursor.dir/event" />
-44-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:29:13-44
+44-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:29:13-44
 45        </intent>
 46        <intent>
-46-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:43:9-47:18
+46-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:43:9-47:18
 47            <action android:name="android.intent.action.VIEW" />
-47-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:25:13-65
-47-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:25:21-62
+47-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:25:13-65
+47-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:25:21-62
 48
 49            <data android:scheme="sms" />
-49-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:29:13-44
-49-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:29:19-41
+49-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:29:13-44
+49-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:29:19-41
 50        </intent>
 51        <intent>
-51-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:48:9-52:18
+51-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:48:9-52:18
 52            <action android:name="android.intent.action.DIAL" />
-52-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:49:13-65
-52-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:49:21-62
+52-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:49:13-65
+52-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:49:21-62
 53
 54            <data android:path="tel:" />
-54-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:29:13-44
+54-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:29:13-44
 55        </intent>
 56        <intent>
-56-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:13:9-15:18
+56-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:13:9-15:18
 57            <action android:name="com.android.vending.billing.InAppBillingService.BIND" />
-57-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:14:13-91
-57-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:14:21-88
+57-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:14:13-91
+57-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:14:21-88
 58        </intent>
 59        <intent>
-59-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:16:9-18:18
+59-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:16:9-18:18
 60            <action android:name="com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND" />
-60-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:17:13-116
-60-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:17:21-113
+60-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:17:13-116
+60-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:17:21-113
 61        </intent>
 62    </queries>
 63    <!-- suppress DeprecatedClassUsageInspection -->
 64    <uses-permission android:name="android.permission.USE_FINGERPRINT" /> <!-- Include required permissions for the Google Mobile Ads SDK to run. -->
-64-->[androidx.biometric:biometric:1.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/9c279bc0bb2667a794e9bcaad1aec2b2/transformed/biometric-1.1.0/AndroidManifest.xml:27:5-74
-64-->[androidx.biometric:biometric:1.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/9c279bc0bb2667a794e9bcaad1aec2b2/transformed/biometric-1.1.0/AndroidManifest.xml:27:22-71
+64-->[androidx.biometric:biometric:1.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/5a6a57004096d45853eb05963b15754e/transformed/biometric-1.1.0/AndroidManifest.xml:27:5-74
+64-->[androidx.biometric:biometric:1.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/5a6a57004096d45853eb05963b15754e/transformed/biometric-1.1.0/AndroidManifest.xml:27:22-71
 65    <uses-permission android:name="android.permission.INTERNET" />
-65-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:9:5-67
-65-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:9:22-64
+65-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:9:5-67
+65-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:9:22-64
 66    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-66-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:10:5-79
-66-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:10:22-76
+66-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:10:5-79
+66-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:10:22-76
 67    <uses-permission android:name="android.permission.READ_BASIC_PHONE_STATE" />
-67-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:11:5-81
-67-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:11:22-78
+67-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:11:5-81
+67-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:11:22-78
 68    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" />
-68-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:12:5-83
-68-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:12:22-80
+68-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:12:5-83
+68-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:12:22-80
 69    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" />
-69-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:13:5-82
-69-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:13:22-79
+69-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:13:5-82
+69-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:13:22-79
 70    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" />
-70-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:14:5-88
-70-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:14:22-85
+70-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:14:5-88
+70-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:14:22-85
 71    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
-71-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:15:5-79
-71-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:15:22-76
+71-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:15:5-79
+71-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:15:22-76
 72    <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE" /> <!-- Required by older versions of Google Play services to create IID tokens -->
-72-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:26:5-110
-72-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:26:22-107
+72-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:26:5-110
+72-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:26:22-107
 73    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
-73-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:26:5-82
-73-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:26:22-79
+73-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:26:5-82
+73-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:26:22-79
 74
 75    <permission
-75-->[androidx.core:core:1.13.1] /Users/macmini/.gradle/caches/9.3.0/transforms/030b8061be584b984ed554c7f83cf1d7/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+75-->[androidx.core:core:1.15.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8cb6a653eb6d32dc750ca9783b4c1e39/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
 76        android:name="com.voicescreenlock.security.key.lock.voice.pin.pattern.voicelock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-76-->[androidx.core:core:1.13.1] /Users/macmini/.gradle/caches/9.3.0/transforms/030b8061be584b984ed554c7f83cf1d7/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+76-->[androidx.core:core:1.15.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8cb6a653eb6d32dc750ca9783b4c1e39/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
 77        android:protectionLevel="signature" />
-77-->[androidx.core:core:1.13.1] /Users/macmini/.gradle/caches/9.3.0/transforms/030b8061be584b984ed554c7f83cf1d7/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+77-->[androidx.core:core:1.15.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8cb6a653eb6d32dc750ca9783b4c1e39/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
 78
 79    <uses-permission android:name="com.voicescreenlock.security.key.lock.voice.pin.pattern.voicelock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
-79-->[androidx.core:core:1.13.1] /Users/macmini/.gradle/caches/9.3.0/transforms/030b8061be584b984ed554c7f83cf1d7/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
-79-->[androidx.core:core:1.13.1] /Users/macmini/.gradle/caches/9.3.0/transforms/030b8061be584b984ed554c7f83cf1d7/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+79-->[androidx.core:core:1.15.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8cb6a653eb6d32dc750ca9783b4c1e39/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
+79-->[androidx.core:core:1.15.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8cb6a653eb6d32dc750ca9783b4c1e39/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
 80
 81    <application
-81-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:20:5-77:19
+81-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:20:5-79:19
 82        android:name="com.voicelocker.app.App"
 82-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:21:9-28
 83        android:allowBackup="false"
 83-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:22:9-36
 84        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-84-->[androidx.core:core:1.13.1] /Users/macmini/.gradle/caches/9.3.0/transforms/030b8061be584b984ed554c7f83cf1d7/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+84-->[androidx.core:core:1.15.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8cb6a653eb6d32dc750ca9783b4c1e39/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
 85        android:debuggable="true"
 86        android:extractNativeLibs="false"
 87        android:icon="@drawable/ia_app_icon"
@@ -187,635 +187,639 @@
 94-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:30:13-67
 95
 96        <activity
-96-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:32:9-41:20
+96-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:32:9-42:20
 97            android:name="com.voicelocker.app.MainActivity"
 97-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:33:13-41
 98            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
-98-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:36:13-113
+98-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:37:13-113
 99            android:exported="true"
 99-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:34:13-36
-100            android:windowSoftInputMode="adjustResize" >
-100-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:35:13-55
-101            <intent-filter>
-101-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:37:13-40:29
-102                <action android:name="android.intent.action.MAIN" />
-102-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:38:17-69
-102-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:38:25-66
-103
-104                <category android:name="android.intent.category.LAUNCHER" />
-104-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:39:17-77
-104-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:39:27-74
-105            </intent-filter>
-106        </activity>
-107        <activity
-107-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:43:9-52:116
-108            android:name="com.voicelocker.app.ui.screens.lock.LockActivity"
-108-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:44:13-57
-109            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
-109-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:52:13-113
-110            android:excludeFromRecents="true"
-110-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:46:13-46
-111            android:exported="false"
-111-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:45:13-37
-112            android:launchMode="singleInstance"
-112-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:47:13-48
-113            android:showWhenLocked="true"
-113-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:48:13-42
-114            android:taskAffinity="com.voicelocker.lock"
-114-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:51:13-56
-115            android:theme="@style/Theme.VoiceLocker.LockScreen"
-115-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:50:13-64
-116            android:turnScreenOn="true" />
-116-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:49:13-40
-117
-118        <service
-118-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:54:9-61:19
-119            android:name="com.voicelocker.app.service.LockService"
-119-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:55:13-48
-120            android:exported="false"
-120-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:56:13-37
-121            android:foregroundServiceType="specialUse" >
-121-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:57:13-55
-122            <property
-122-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:58:13-60:47
-123                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-123-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:59:17-76
-124                android:value="screen_lock" />
-124-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:60:17-44
-125        </service>
-126
-127        <receiver
-127-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:63:9-65:20
-128            android:name="com.voicelocker.app.service.BootReceiver"
-128-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:63:19-55
-129            android:exported="true" >
-129-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:63:56-79
-130            <intent-filter>
-130-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:64:13-106
-131                <action android:name="android.intent.action.BOOT_COMPLETED" />
-131-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:64:28-90
-131-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:64:36-87
-132            </intent-filter>
-133        </receiver>
-134        <receiver
-134-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:66:9-68:40
-135            android:name="com.voicelocker.app.fcm.DismissReceiver"
-135-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:67:13-48
-136            android:exported="false" />
-136-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:68:13-37
-137
-138        <service
-138-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:70:9-76:19
-139            android:name="com.voicelocker.app.fcm.MessagingService"
-139-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:71:13-49
-140            android:exported="false" >
-140-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:72:13-37
-141            <intent-filter>
-141-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:73:13-75:29
-142                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-142-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:74:17-78
-142-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:74:25-75
-143            </intent-filter>
-144        </service>
-145
-146        <activity
-146-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:57:9-62:43
-147            android:name="com.google.android.libraries.ads.mobile.sdk.common.AdActivity"
-147-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:58:13-89
-148            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
-148-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:59:13-122
-149            android:exported="false"
-149-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:60:13-37
-150            android:theme="@style/Theme.GoogleMobileAds" />
-150-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/0e9d354a6c1385099001d1f0a9c2777e/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:61:13-57
-151
-152        <receiver
-152-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:29:9-33:20
-153            android:name="com.google.android.gms.measurement.AppMeasurementReceiver"
-153-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:30:13-85
-154            android:enabled="true"
-154-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:31:13-35
-155            android:exported="false" >
-155-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:32:13-37
-156        </receiver>
-157
-158        <service
-158-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:35:9-38:40
-159            android:name="com.google.android.gms.measurement.AppMeasurementService"
-159-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:36:13-84
-160            android:enabled="true"
-160-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:37:13-35
-161            android:exported="false" />
-161-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:38:13-37
-162        <service
-162-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:39:9-43:72
-163            android:name="com.google.android.gms.measurement.AppMeasurementJobService"
-163-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:40:13-87
-164            android:enabled="true"
-164-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:41:13-35
-165            android:exported="false"
-165-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:42:13-37
-166            android:permission="android.permission.BIND_JOB_SERVICE" />
-166-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fa6a9f09b0084a3abc9db45fc3ca379a/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:43:13-69
-167        <service
-167-->[com.google.android.gms:play-services-measurement-api:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/7b0278b695375fc4de7dcd535c0ac447/transformed/play-services-measurement-api-22.2.0/AndroidManifest.xml:30:9-36:19
-168            android:name="com.google.firebase.components.ComponentDiscoveryService"
-168-->[com.google.android.gms:play-services-measurement-api:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/7b0278b695375fc4de7dcd535c0ac447/transformed/play-services-measurement-api-22.2.0/AndroidManifest.xml:31:13-84
-169            android:directBootAware="true"
-169-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/1e6bd52b217a05d3a45cf6b11f3f8c19/transformed/firebase-common-21.0.0/AndroidManifest.xml:32:13-43
-170            android:exported="false" >
-170-->[com.google.android.gms:play-services-measurement-api:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/7b0278b695375fc4de7dcd535c0ac447/transformed/play-services-measurement-api-22.2.0/AndroidManifest.xml:32:13-37
-171            <meta-data
-171-->[com.google.android.gms:play-services-measurement-api:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/7b0278b695375fc4de7dcd535c0ac447/transformed/play-services-measurement-api-22.2.0/AndroidManifest.xml:33:13-35:85
-172                android:name="com.google.firebase.components:com.google.firebase.analytics.connector.internal.AnalyticsConnectorRegistrar"
-172-->[com.google.android.gms:play-services-measurement-api:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/7b0278b695375fc4de7dcd535c0ac447/transformed/play-services-measurement-api-22.2.0/AndroidManifest.xml:34:17-139
-173                android:value="com.google.firebase.components.ComponentRegistrar" />
-173-->[com.google.android.gms:play-services-measurement-api:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/7b0278b695375fc4de7dcd535c0ac447/transformed/play-services-measurement-api-22.2.0/AndroidManifest.xml:35:17-82
-174            <meta-data
-174-->[com.google.firebase:firebase-config:22.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3aa5fdcbbbff0b47cf2534a11c942dc1/transformed/firebase-config-22.1.0/AndroidManifest.xml:29:13-31:85
-175                android:name="com.google.firebase.components:com.google.firebase.remoteconfig.FirebaseRemoteConfigKtxRegistrar"
-175-->[com.google.firebase:firebase-config:22.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3aa5fdcbbbff0b47cf2534a11c942dc1/transformed/firebase-config-22.1.0/AndroidManifest.xml:30:17-128
-176                android:value="com.google.firebase.components.ComponentRegistrar" />
-176-->[com.google.firebase:firebase-config:22.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3aa5fdcbbbff0b47cf2534a11c942dc1/transformed/firebase-config-22.1.0/AndroidManifest.xml:31:17-82
-177            <meta-data
-177-->[com.google.firebase:firebase-config:22.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3aa5fdcbbbff0b47cf2534a11c942dc1/transformed/firebase-config-22.1.0/AndroidManifest.xml:32:13-34:85
-178                android:name="com.google.firebase.components:com.google.firebase.remoteconfig.RemoteConfigRegistrar"
-178-->[com.google.firebase:firebase-config:22.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3aa5fdcbbbff0b47cf2534a11c942dc1/transformed/firebase-config-22.1.0/AndroidManifest.xml:33:17-117
-179                android:value="com.google.firebase.components.ComponentRegistrar" />
-179-->[com.google.firebase:firebase-config:22.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3aa5fdcbbbff0b47cf2534a11c942dc1/transformed/firebase-config-22.1.0/AndroidManifest.xml:34:17-82
-180            <meta-data
-180-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:57:13-59:85
-181                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar"
-181-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:58:17-122
-182                android:value="com.google.firebase.components.ComponentRegistrar" />
-182-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:59:17-82
-183            <meta-data
-183-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:60:13-62:85
-184                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar"
-184-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:61:17-119
-185                android:value="com.google.firebase.components.ComponentRegistrar" />
-185-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:62:17-82
-186            <meta-data
-186-->[com.google.firebase:firebase-crashlytics:19.4.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ab7ddd3ffc8a022c8ae4f938ab0f15a5/transformed/firebase-crashlytics-19.4.0/AndroidManifest.xml:15:13-17:85
-187                android:name="com.google.firebase.components:com.google.firebase.crashlytics.FirebaseCrashlyticsKtxRegistrar"
-187-->[com.google.firebase:firebase-crashlytics:19.4.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ab7ddd3ffc8a022c8ae4f938ab0f15a5/transformed/firebase-crashlytics-19.4.0/AndroidManifest.xml:16:17-126
-188                android:value="com.google.firebase.components.ComponentRegistrar" />
-188-->[com.google.firebase:firebase-crashlytics:19.4.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ab7ddd3ffc8a022c8ae4f938ab0f15a5/transformed/firebase-crashlytics-19.4.0/AndroidManifest.xml:17:17-82
-189            <meta-data
-189-->[com.google.firebase:firebase-crashlytics:19.4.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ab7ddd3ffc8a022c8ae4f938ab0f15a5/transformed/firebase-crashlytics-19.4.0/AndroidManifest.xml:18:13-20:85
-190                android:name="com.google.firebase.components:com.google.firebase.crashlytics.CrashlyticsRegistrar"
-190-->[com.google.firebase:firebase-crashlytics:19.4.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ab7ddd3ffc8a022c8ae4f938ab0f15a5/transformed/firebase-crashlytics-19.4.0/AndroidManifest.xml:19:17-115
-191                android:value="com.google.firebase.components.ComponentRegistrar" />
-191-->[com.google.firebase:firebase-crashlytics:19.4.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ab7ddd3ffc8a022c8ae4f938ab0f15a5/transformed/firebase-crashlytics-19.4.0/AndroidManifest.xml:20:17-82
-192            <meta-data
-192-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/331229f9aa0c61a93eeef80400a4b8d8/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:29:13-31:85
-193                android:name="com.google.firebase.components:com.google.firebase.sessions.FirebaseSessionsRegistrar"
-193-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/331229f9aa0c61a93eeef80400a4b8d8/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:30:17-117
-194                android:value="com.google.firebase.components.ComponentRegistrar" />
-194-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/331229f9aa0c61a93eeef80400a4b8d8/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:31:17-82
-195            <meta-data
-195-->[com.google.firebase:firebase-installations:18.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/830025b55bd571c3ea0437e501325c63/transformed/firebase-installations-18.0.0/AndroidManifest.xml:15:13-17:85
-196                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar"
-196-->[com.google.firebase:firebase-installations:18.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/830025b55bd571c3ea0437e501325c63/transformed/firebase-installations-18.0.0/AndroidManifest.xml:16:17-130
-197                android:value="com.google.firebase.components.ComponentRegistrar" />
-197-->[com.google.firebase:firebase-installations:18.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/830025b55bd571c3ea0437e501325c63/transformed/firebase-installations-18.0.0/AndroidManifest.xml:17:17-82
-198            <meta-data
-198-->[com.google.firebase:firebase-installations:18.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/830025b55bd571c3ea0437e501325c63/transformed/firebase-installations-18.0.0/AndroidManifest.xml:18:13-20:85
-199                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar"
-199-->[com.google.firebase:firebase-installations:18.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/830025b55bd571c3ea0437e501325c63/transformed/firebase-installations-18.0.0/AndroidManifest.xml:19:17-127
-200                android:value="com.google.firebase.components.ComponentRegistrar" />
-200-->[com.google.firebase:firebase-installations:18.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/830025b55bd571c3ea0437e501325c63/transformed/firebase-installations-18.0.0/AndroidManifest.xml:20:17-82
-201            <meta-data
-201-->[com.google.firebase:firebase-common-ktx:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4edf087ee4e696636147ffd6aaef23b0/transformed/firebase-common-ktx-21.0.0/AndroidManifest.xml:12:13-14:85
-202                android:name="com.google.firebase.components:com.google.firebase.ktx.FirebaseCommonLegacyRegistrar"
-202-->[com.google.firebase:firebase-common-ktx:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4edf087ee4e696636147ffd6aaef23b0/transformed/firebase-common-ktx-21.0.0/AndroidManifest.xml:13:17-116
-203                android:value="com.google.firebase.components.ComponentRegistrar" />
-203-->[com.google.firebase:firebase-common-ktx:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4edf087ee4e696636147ffd6aaef23b0/transformed/firebase-common-ktx-21.0.0/AndroidManifest.xml:14:17-82
-204            <meta-data
-204-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/1e6bd52b217a05d3a45cf6b11f3f8c19/transformed/firebase-common-21.0.0/AndroidManifest.xml:35:13-37:85
-205                android:name="com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar"
-205-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/1e6bd52b217a05d3a45cf6b11f3f8c19/transformed/firebase-common-21.0.0/AndroidManifest.xml:36:17-109
-206                android:value="com.google.firebase.components.ComponentRegistrar" />
-206-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/1e6bd52b217a05d3a45cf6b11f3f8c19/transformed/firebase-common-21.0.0/AndroidManifest.xml:37:17-82
-207            <meta-data
-207-->[com.google.firebase:firebase-abt:21.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/403a33a648d86d7fe5c66b6a3e725b85/transformed/firebase-abt-21.1.1/AndroidManifest.xml:12:13-14:85
-208                android:name="com.google.firebase.components:com.google.firebase.abt.component.AbtRegistrar"
-208-->[com.google.firebase:firebase-abt:21.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/403a33a648d86d7fe5c66b6a3e725b85/transformed/firebase-abt-21.1.1/AndroidManifest.xml:13:17-109
-209                android:value="com.google.firebase.components.ComponentRegistrar" />
-209-->[com.google.firebase:firebase-abt:21.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/403a33a648d86d7fe5c66b6a3e725b85/transformed/firebase-abt-21.1.1/AndroidManifest.xml:14:17-82
-210            <meta-data
-210-->[com.google.firebase:firebase-datatransport:19.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/9df057b7e3bebfd0433bdb67b407575f/transformed/firebase-datatransport-19.0.0/AndroidManifest.xml:25:13-27:85
-211                android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar"
-211-->[com.google.firebase:firebase-datatransport:19.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/9df057b7e3bebfd0433bdb67b407575f/transformed/firebase-datatransport-19.0.0/AndroidManifest.xml:26:17-115
-212                android:value="com.google.firebase.components.ComponentRegistrar" />
-212-->[com.google.firebase:firebase-datatransport:19.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/9df057b7e3bebfd0433bdb67b407575f/transformed/firebase-datatransport-19.0.0/AndroidManifest.xml:27:17-82
-213        </service>
-214
-215        <receiver
-215-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:29:9-40:20
-216            android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver"
-216-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:30:13-78
-217            android:exported="true"
-217-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:31:13-36
-218            android:permission="com.google.android.c2dm.permission.SEND" >
-218-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:32:13-73
-219            <intent-filter>
-219-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:33:13-35:29
-220                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
-220-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:34:17-81
-220-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:34:25-78
-221            </intent-filter>
-222
-223            <meta-data
-223-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:37:13-39:40
-224                android:name="com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED"
-224-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:38:17-92
-225                android:value="true" />
-225-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:39:17-37
-226        </receiver>
-227        <!--
-228             FirebaseMessagingService performs security checks at runtime,
-229             but set to not exported to explicitly avoid allowing another app to call it.
-230        -->
-231        <service
-231-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:46:9-53:19
-232            android:name="com.google.firebase.messaging.FirebaseMessagingService"
-232-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:47:13-82
-233            android:directBootAware="true"
-233-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:48:13-43
-234            android:exported="false" >
-234-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f48104df80ff09c014ac74ea9182cdd0/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:49:13-37
-235            <intent-filter android:priority="-500" >
-235-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:73:13-75:29
-236                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-236-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:74:17-78
-236-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:74:25-75
-237            </intent-filter>
-238        </service>
-239
-240        <meta-data
-240-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:22:9-24:37
-241            android:name="com.google.android.play.billingclient.version"
-241-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:23:13-73
-242            android:value="7.1.1" />
-242-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:24:13-34
-243
-244        <activity
-244-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:26:9-30:75
-245            android:name="com.android.billingclient.api.ProxyBillingActivity"
-245-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:27:13-78
-246            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
-246-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:28:13-96
-247            android:exported="false"
-247-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:29:13-37
-248            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-248-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:30:13-72
-249        <activity
-249-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:31:9-35:75
-250            android:name="com.android.billingclient.api.ProxyBillingActivityV2"
-250-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:32:13-80
-251            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
-251-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:33:13-96
-252            android:exported="false"
-252-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:34:13-37
-253            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-253-->[com.android.billingclient:billing:7.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/2f1460b462a3d90c81a5d92a68fc9901/transformed/billing-7.1.1/AndroidManifest.xml:35:13-72
-254
-255        <service
-255-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/331229f9aa0c61a93eeef80400a4b8d8/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:22:9-25:40
-256            android:name="com.google.firebase.sessions.SessionLifecycleService"
-256-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/331229f9aa0c61a93eeef80400a4b8d8/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:23:13-80
-257            android:enabled="true"
-257-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/331229f9aa0c61a93eeef80400a4b8d8/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:24:13-35
-258            android:exported="false" />
-258-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/331229f9aa0c61a93eeef80400a4b8d8/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:25:13-37
-259
-260        <provider
-260-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/1e6bd52b217a05d3a45cf6b11f3f8c19/transformed/firebase-common-21.0.0/AndroidManifest.xml:23:9-28:39
-261            android:name="com.google.firebase.provider.FirebaseInitProvider"
-261-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/1e6bd52b217a05d3a45cf6b11f3f8c19/transformed/firebase-common-21.0.0/AndroidManifest.xml:24:13-77
-262            android:authorities="com.voicescreenlock.security.key.lock.voice.pin.pattern.voicelock.firebaseinitprovider"
-262-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/1e6bd52b217a05d3a45cf6b11f3f8c19/transformed/firebase-common-21.0.0/AndroidManifest.xml:25:13-72
-263            android:directBootAware="true"
-263-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/1e6bd52b217a05d3a45cf6b11f3f8c19/transformed/firebase-common-21.0.0/AndroidManifest.xml:26:13-43
-264            android:exported="false"
-264-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/1e6bd52b217a05d3a45cf6b11f3f8c19/transformed/firebase-common-21.0.0/AndroidManifest.xml:27:13-37
-265            android:initOrder="100" />
-265-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/1e6bd52b217a05d3a45cf6b11f3f8c19/transformed/firebase-common-21.0.0/AndroidManifest.xml:28:13-36
-266
-267        <activity
-267-->[com.google.android.gms:play-services-base:18.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/538c45c22d2e92f9d03a9a7e3c94dc2e/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
-268            android:name="com.google.android.gms.common.api.GoogleApiActivity"
-268-->[com.google.android.gms:play-services-base:18.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/538c45c22d2e92f9d03a9a7e3c94dc2e/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
-269            android:exported="false"
-269-->[com.google.android.gms:play-services-base:18.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/538c45c22d2e92f9d03a9a7e3c94dc2e/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
-270            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-270-->[com.google.android.gms:play-services-base:18.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/538c45c22d2e92f9d03a9a7e3c94dc2e/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
-271
-272        <provider
-272-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:29:9-37:20
-273            android:name="androidx.startup.InitializationProvider"
-273-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:30:13-67
-274            android:authorities="com.voicescreenlock.security.key.lock.voice.pin.pattern.voicelock.androidx-startup"
-274-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:31:13-68
-275            android:exported="false" >
-275-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:32:13-37
-276            <meta-data
-276-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:34:13-36:52
-277                android:name="androidx.work.WorkManagerInitializer"
-277-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:35:17-68
-278                android:value="androidx.startup" />
-278-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:36:17-49
-279            <meta-data
-279-->[androidx.emoji2:emoji2:1.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8d2fa2dd73250a976b1344a4cdd8130f/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
-280                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-280-->[androidx.emoji2:emoji2:1.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8d2fa2dd73250a976b1344a4cdd8130f/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
-281                android:value="androidx.startup" />
-281-->[androidx.emoji2:emoji2:1.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8d2fa2dd73250a976b1344a4cdd8130f/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
-282            <meta-data
-282-->[androidx.lifecycle:lifecycle-process:2.8.5] /Users/macmini/.gradle/caches/9.3.0/transforms/dd9d4cef760f83c8ab43926784857f52/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:29:13-31:52
-283                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-283-->[androidx.lifecycle:lifecycle-process:2.8.5] /Users/macmini/.gradle/caches/9.3.0/transforms/dd9d4cef760f83c8ab43926784857f52/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:30:17-78
-284                android:value="androidx.startup" />
-284-->[androidx.lifecycle:lifecycle-process:2.8.5] /Users/macmini/.gradle/caches/9.3.0/transforms/dd9d4cef760f83c8ab43926784857f52/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:31:17-49
-285            <meta-data
-285-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
-286                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-286-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
-287                android:value="androidx.startup" />
-287-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
-288        </provider>
-289
-290        <service
-290-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:39:9-45:35
-291            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
-291-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:40:13-88
-292            android:directBootAware="false"
-292-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:41:13-44
-293            android:enabled="@bool/enable_system_alarm_service_default"
-293-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:42:13-72
-294            android:exported="false" />
-294-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:43:13-37
-295        <service
-295-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:46:9-52:35
-296            android:name="androidx.work.impl.background.systemjob.SystemJobService"
-296-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:47:13-84
-297            android:directBootAware="false"
-297-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:48:13-44
-298            android:enabled="@bool/enable_system_job_service_default"
-298-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:49:13-70
-299            android:exported="true"
-299-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:50:13-36
-300            android:permission="android.permission.BIND_JOB_SERVICE" />
-300-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:51:13-69
-301        <service
-301-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:53:9-59:35
-302            android:name="androidx.work.impl.foreground.SystemForegroundService"
-302-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:54:13-81
-303            android:directBootAware="false"
-303-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:55:13-44
-304            android:enabled="@bool/enable_system_foreground_service_default"
-304-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:56:13-77
-305            android:exported="false" />
-305-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:57:13-37
-306
-307        <receiver
-307-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:61:9-66:35
-308            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
-308-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:62:13-88
-309            android:directBootAware="false"
-309-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:63:13-44
-310            android:enabled="true"
-310-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:64:13-35
-311            android:exported="false" />
-311-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:65:13-37
-312        <receiver
-312-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:67:9-77:20
-313            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
-313-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:68:13-106
-314            android:directBootAware="false"
-314-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:69:13-44
-315            android:enabled="false"
-315-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:70:13-36
-316            android:exported="false" >
-316-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:71:13-37
-317            <intent-filter>
-317-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:73:13-76:29
-318                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
-318-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:74:17-87
-318-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:74:25-84
-319                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
-319-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:75:17-90
-319-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:75:25-87
-320            </intent-filter>
-321        </receiver>
-322        <receiver
-322-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:78:9-88:20
-323            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
-323-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:79:13-104
-324            android:directBootAware="false"
-324-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:80:13-44
-325            android:enabled="false"
-325-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:81:13-36
-326            android:exported="false" >
-326-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:82:13-37
-327            <intent-filter>
-327-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:84:13-87:29
-328                <action android:name="android.intent.action.BATTERY_OKAY" />
-328-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:85:17-77
-328-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:85:25-74
-329                <action android:name="android.intent.action.BATTERY_LOW" />
-329-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:86:17-76
-329-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:86:25-73
-330            </intent-filter>
-331        </receiver>
-332        <receiver
-332-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:89:9-99:20
-333            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
-333-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:90:13-104
-334            android:directBootAware="false"
-334-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:91:13-44
-335            android:enabled="false"
-335-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:92:13-36
-336            android:exported="false" >
-336-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:93:13-37
-337            <intent-filter>
-337-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:95:13-98:29
-338                <action android:name="android.intent.action.DEVICE_STORAGE_LOW" />
-338-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:96:17-83
-338-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:96:25-80
-339                <action android:name="android.intent.action.DEVICE_STORAGE_OK" />
-339-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:97:17-82
-339-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:97:25-79
-340            </intent-filter>
-341        </receiver>
-342        <receiver
-342-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:100:9-109:20
-343            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
-343-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:101:13-103
-344            android:directBootAware="false"
-344-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:102:13-44
-345            android:enabled="false"
-345-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:103:13-36
-346            android:exported="false" >
-346-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:104:13-37
-347            <intent-filter>
-347-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:106:13-108:29
-348                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
-348-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:107:17-79
-348-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:107:25-76
-349            </intent-filter>
-350        </receiver>
-351        <receiver
-351-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:110:9-121:20
-352            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
-352-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:111:13-88
-353            android:directBootAware="false"
-353-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:112:13-44
-354            android:enabled="false"
-354-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:113:13-36
-355            android:exported="false" >
-355-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:114:13-37
-356            <intent-filter>
-356-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:116:13-120:29
-357                <action android:name="android.intent.action.BOOT_COMPLETED" />
-357-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:64:28-90
-357-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:64:36-87
-358                <action android:name="android.intent.action.TIME_SET" />
-358-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:118:17-73
-358-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:118:25-70
-359                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-359-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:119:17-81
-359-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:119:25-78
-360            </intent-filter>
-361        </receiver>
-362        <receiver
-362-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:122:9-131:20
-363            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
-363-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:123:13-99
-364            android:directBootAware="false"
-364-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:124:13-44
-365            android:enabled="@bool/enable_system_alarm_service_default"
-365-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:125:13-72
-366            android:exported="false" >
-366-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:126:13-37
-367            <intent-filter>
-367-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:128:13-130:29
-368                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies" />
-368-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:129:17-98
-368-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:129:25-95
-369            </intent-filter>
-370        </receiver>
-371        <receiver
-371-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:132:9-142:20
-372            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
-372-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:133:13-78
-373            android:directBootAware="false"
-373-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:134:13-44
-374            android:enabled="true"
-374-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:135:13-35
-375            android:exported="true"
-375-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:136:13-36
-376            android:permission="android.permission.DUMP" >
-376-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:137:13-57
-377            <intent-filter>
-377-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:139:13-141:29
-378                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
-378-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:140:17-88
-378-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/e62bbfac584fa1b573c62804282e0550/transformed/work-runtime-2.9.1/AndroidManifest.xml:140:25-85
-379            </intent-filter>
-380        </receiver>
-381
-382        <uses-library
-382-->[androidx.privacysandbox.ads:ads-adservices:1.1.0-beta05] /Users/macmini/.gradle/caches/9.3.0/transforms/5967bb9b4ba1ce1fc37acce01cdd06ba/transformed/ads-adservices-1.1.0-beta05/AndroidManifest.xml:23:9-25:40
-383            android:name="android.ext.adservices"
-383-->[androidx.privacysandbox.ads:ads-adservices:1.1.0-beta05] /Users/macmini/.gradle/caches/9.3.0/transforms/5967bb9b4ba1ce1fc37acce01cdd06ba/transformed/ads-adservices-1.1.0-beta05/AndroidManifest.xml:24:13-50
-384            android:required="false" />
-384-->[androidx.privacysandbox.ads:ads-adservices:1.1.0-beta05] /Users/macmini/.gradle/caches/9.3.0/transforms/5967bb9b4ba1ce1fc37acce01cdd06ba/transformed/ads-adservices-1.1.0-beta05/AndroidManifest.xml:25:13-37
-385
-386        <meta-data
-386-->[com.google.android.gms:play-services-basement:18.9.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3c02825bdc882cc142c397e9915cdc07/transformed/play-services-basement-18.9.0/AndroidManifest.xml:21:9-23:69
-387            android:name="com.google.android.gms.version"
-387-->[com.google.android.gms:play-services-basement:18.9.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3c02825bdc882cc142c397e9915cdc07/transformed/play-services-basement-18.9.0/AndroidManifest.xml:22:13-58
-388            android:value="@integer/google_play_services_version" />
-388-->[com.google.android.gms:play-services-basement:18.9.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3c02825bdc882cc142c397e9915cdc07/transformed/play-services-basement-18.9.0/AndroidManifest.xml:23:13-66
-389
-390        <receiver
-390-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
-391            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-391-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
-392            android:directBootAware="false"
-392-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
-393            android:enabled="true"
-393-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
-394            android:exported="true"
-394-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
-395            android:permission="android.permission.DUMP" >
-395-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
-396            <intent-filter>
-396-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
-397                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-397-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
-397-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
-398            </intent-filter>
-399            <intent-filter>
-399-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
-400                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-400-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
-400-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
-401            </intent-filter>
-402            <intent-filter>
-402-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
-403                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-403-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
-403-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
-404            </intent-filter>
-405            <intent-filter>
-405-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
-406                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-406-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
-406-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/3db8005f1551badb73f451299c871592/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
-407            </intent-filter>
-408        </receiver>
-409
-410        <service
-410-->[com.google.android.datatransport:transport-backend-cct:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/65e630d9354c8231564284cba510b1c6/transformed/transport-backend-cct-3.3.0/AndroidManifest.xml:26:9-32:19
-411            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
-411-->[com.google.android.datatransport:transport-backend-cct:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/65e630d9354c8231564284cba510b1c6/transformed/transport-backend-cct-3.3.0/AndroidManifest.xml:27:13-103
-412            android:exported="false" >
-412-->[com.google.android.datatransport:transport-backend-cct:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/65e630d9354c8231564284cba510b1c6/transformed/transport-backend-cct-3.3.0/AndroidManifest.xml:28:13-37
-413            <meta-data
-413-->[com.google.android.datatransport:transport-backend-cct:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/65e630d9354c8231564284cba510b1c6/transformed/transport-backend-cct-3.3.0/AndroidManifest.xml:29:13-31:39
-414                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
-414-->[com.google.android.datatransport:transport-backend-cct:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/65e630d9354c8231564284cba510b1c6/transformed/transport-backend-cct-3.3.0/AndroidManifest.xml:30:17-94
-415                android:value="cct" />
-415-->[com.google.android.datatransport:transport-backend-cct:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/65e630d9354c8231564284cba510b1c6/transformed/transport-backend-cct-3.3.0/AndroidManifest.xml:31:17-36
-416        </service>
-417        <service
-417-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ea228e874017120d0a201e97c1da00a2/transformed/transport-runtime-3.3.0/AndroidManifest.xml:24:9-28:19
-418            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
-418-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ea228e874017120d0a201e97c1da00a2/transformed/transport-runtime-3.3.0/AndroidManifest.xml:25:13-117
-419            android:exported="false"
-419-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ea228e874017120d0a201e97c1da00a2/transformed/transport-runtime-3.3.0/AndroidManifest.xml:26:13-37
-420            android:permission="android.permission.BIND_JOB_SERVICE" >
-420-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ea228e874017120d0a201e97c1da00a2/transformed/transport-runtime-3.3.0/AndroidManifest.xml:27:13-69
-421        </service>
-422
-423        <receiver
-423-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ea228e874017120d0a201e97c1da00a2/transformed/transport-runtime-3.3.0/AndroidManifest.xml:30:9-32:40
-424            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
-424-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ea228e874017120d0a201e97c1da00a2/transformed/transport-runtime-3.3.0/AndroidManifest.xml:31:13-132
-425            android:exported="false" />
-425-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ea228e874017120d0a201e97c1da00a2/transformed/transport-runtime-3.3.0/AndroidManifest.xml:32:13-37
-426
-427        <service
-427-->[androidx.room:room-runtime:2.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f297fd5fc87ec47fc1e9a2ecc94e8ef4/transformed/room-runtime-2.5.0/AndroidManifest.xml:24:9-28:63
-428            android:name="androidx.room.MultiInstanceInvalidationService"
-428-->[androidx.room:room-runtime:2.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f297fd5fc87ec47fc1e9a2ecc94e8ef4/transformed/room-runtime-2.5.0/AndroidManifest.xml:25:13-74
-429            android:directBootAware="true"
-429-->[androidx.room:room-runtime:2.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f297fd5fc87ec47fc1e9a2ecc94e8ef4/transformed/room-runtime-2.5.0/AndroidManifest.xml:26:13-43
-430            android:exported="false" />
-430-->[androidx.room:room-runtime:2.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f297fd5fc87ec47fc1e9a2ecc94e8ef4/transformed/room-runtime-2.5.0/AndroidManifest.xml:27:13-37
-431    </application>
-432
-433</manifest>
+100            android:screenOrientation="portrait"
+100-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:35:13-49
+101            android:windowSoftInputMode="adjustResize" >
+101-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:36:13-55
+102            <intent-filter>
+102-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:38:13-41:29
+103                <action android:name="android.intent.action.MAIN" />
+103-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:39:17-69
+103-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:39:25-66
+104
+105                <category android:name="android.intent.category.LAUNCHER" />
+105-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:40:17-77
+105-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:40:27-74
+106            </intent-filter>
+107        </activity>
+108        <activity
+108-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:44:9-54:116
+109            android:name="com.voicelocker.app.ui.screens.lock.LockActivity"
+109-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:45:13-57
+110            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+110-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:54:13-113
+111            android:excludeFromRecents="true"
+111-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:47:13-46
+112            android:exported="false"
+112-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:46:13-37
+113            android:launchMode="singleInstance"
+113-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:48:13-48
+114            android:screenOrientation="portrait"
+114-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:49:13-49
+115            android:showWhenLocked="true"
+115-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:50:13-42
+116            android:taskAffinity="com.voicelocker.lock"
+116-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:53:13-56
+117            android:theme="@style/Theme.VoiceLocker.LockScreen"
+117-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:52:13-64
+118            android:turnScreenOn="true" />
+118-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:51:13-40
+119
+120        <service
+120-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:56:9-63:19
+121            android:name="com.voicelocker.app.service.LockService"
+121-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:57:13-48
+122            android:exported="false"
+122-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:58:13-37
+123            android:foregroundServiceType="specialUse" >
+123-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:59:13-55
+124            <property
+124-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:60:13-62:47
+125                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+125-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:61:17-76
+126                android:value="screen_lock" />
+126-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:62:17-44
+127        </service>
+128
+129        <receiver
+129-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:65:9-67:20
+130            android:name="com.voicelocker.app.service.BootReceiver"
+130-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:65:19-55
+131            android:exported="true" >
+131-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:65:56-79
+132            <intent-filter>
+132-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:66:13-106
+133                <action android:name="android.intent.action.BOOT_COMPLETED" />
+133-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:66:28-90
+133-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:66:36-87
+134            </intent-filter>
+135        </receiver>
+136        <receiver
+136-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:68:9-70:40
+137            android:name="com.voicelocker.app.fcm.DismissReceiver"
+137-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:69:13-48
+138            android:exported="false" />
+138-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:70:13-37
+139
+140        <service
+140-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:72:9-78:19
+141            android:name="com.voicelocker.app.fcm.MessagingService"
+141-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:73:13-49
+142            android:exported="false" >
+142-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:74:13-37
+143            <intent-filter>
+143-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:75:13-77:29
+144                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+144-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:76:17-78
+144-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:76:25-75
+145            </intent-filter>
+146        </service>
+147
+148        <activity
+148-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:57:9-62:43
+149            android:name="com.google.android.libraries.ads.mobile.sdk.common.AdActivity"
+149-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:58:13-89
+150            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
+150-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:59:13-122
+151            android:exported="false"
+151-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:60:13-37
+152            android:theme="@style/Theme.GoogleMobileAds" />
+152-->[com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1] /Users/macmini/.gradle/caches/9.3.0/transforms/aba31329901a09726b9045978ce5e8be/transformed/ads-mobile-sdk-1.2.1/AndroidManifest.xml:61:13-57
+153
+154        <receiver
+154-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:29:9-33:20
+155            android:name="com.google.android.gms.measurement.AppMeasurementReceiver"
+155-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:30:13-85
+156            android:enabled="true"
+156-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:31:13-35
+157            android:exported="false" >
+157-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:32:13-37
+158        </receiver>
+159
+160        <service
+160-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:35:9-38:40
+161            android:name="com.google.android.gms.measurement.AppMeasurementService"
+161-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:36:13-84
+162            android:enabled="true"
+162-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:37:13-35
+163            android:exported="false" />
+163-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:38:13-37
+164        <service
+164-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:39:9-43:72
+165            android:name="com.google.android.gms.measurement.AppMeasurementJobService"
+165-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:40:13-87
+166            android:enabled="true"
+166-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:41:13-35
+167            android:exported="false"
+167-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:42:13-37
+168            android:permission="android.permission.BIND_JOB_SERVICE" />
+168-->[com.google.android.gms:play-services-measurement:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/905425a7b228f5834b4eefe539385641/transformed/play-services-measurement-22.2.0/AndroidManifest.xml:43:13-69
+169        <service
+169-->[com.google.android.gms:play-services-measurement-api:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3118c54bf4235bee158e356e8b2a81b3/transformed/play-services-measurement-api-22.2.0/AndroidManifest.xml:30:9-36:19
+170            android:name="com.google.firebase.components.ComponentDiscoveryService"
+170-->[com.google.android.gms:play-services-measurement-api:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3118c54bf4235bee158e356e8b2a81b3/transformed/play-services-measurement-api-22.2.0/AndroidManifest.xml:31:13-84
+171            android:directBootAware="true"
+171-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4b8e51814ab111db685c9a9e003afa73/transformed/firebase-common-21.0.0/AndroidManifest.xml:32:13-43
+172            android:exported="false" >
+172-->[com.google.android.gms:play-services-measurement-api:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3118c54bf4235bee158e356e8b2a81b3/transformed/play-services-measurement-api-22.2.0/AndroidManifest.xml:32:13-37
+173            <meta-data
+173-->[com.google.android.gms:play-services-measurement-api:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3118c54bf4235bee158e356e8b2a81b3/transformed/play-services-measurement-api-22.2.0/AndroidManifest.xml:33:13-35:85
+174                android:name="com.google.firebase.components:com.google.firebase.analytics.connector.internal.AnalyticsConnectorRegistrar"
+174-->[com.google.android.gms:play-services-measurement-api:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3118c54bf4235bee158e356e8b2a81b3/transformed/play-services-measurement-api-22.2.0/AndroidManifest.xml:34:17-139
+175                android:value="com.google.firebase.components.ComponentRegistrar" />
+175-->[com.google.android.gms:play-services-measurement-api:22.2.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3118c54bf4235bee158e356e8b2a81b3/transformed/play-services-measurement-api-22.2.0/AndroidManifest.xml:35:17-82
+176            <meta-data
+176-->[com.google.firebase:firebase-config:22.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fe38cdccb646815b32c1cd66699b6214/transformed/firebase-config-22.1.0/AndroidManifest.xml:29:13-31:85
+177                android:name="com.google.firebase.components:com.google.firebase.remoteconfig.FirebaseRemoteConfigKtxRegistrar"
+177-->[com.google.firebase:firebase-config:22.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fe38cdccb646815b32c1cd66699b6214/transformed/firebase-config-22.1.0/AndroidManifest.xml:30:17-128
+178                android:value="com.google.firebase.components.ComponentRegistrar" />
+178-->[com.google.firebase:firebase-config:22.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fe38cdccb646815b32c1cd66699b6214/transformed/firebase-config-22.1.0/AndroidManifest.xml:31:17-82
+179            <meta-data
+179-->[com.google.firebase:firebase-config:22.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fe38cdccb646815b32c1cd66699b6214/transformed/firebase-config-22.1.0/AndroidManifest.xml:32:13-34:85
+180                android:name="com.google.firebase.components:com.google.firebase.remoteconfig.RemoteConfigRegistrar"
+180-->[com.google.firebase:firebase-config:22.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fe38cdccb646815b32c1cd66699b6214/transformed/firebase-config-22.1.0/AndroidManifest.xml:33:17-117
+181                android:value="com.google.firebase.components.ComponentRegistrar" />
+181-->[com.google.firebase:firebase-config:22.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/fe38cdccb646815b32c1cd66699b6214/transformed/firebase-config-22.1.0/AndroidManifest.xml:34:17-82
+182            <meta-data
+182-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:57:13-59:85
+183                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar"
+183-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:58:17-122
+184                android:value="com.google.firebase.components.ComponentRegistrar" />
+184-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:59:17-82
+185            <meta-data
+185-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:60:13-62:85
+186                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar"
+186-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:61:17-119
+187                android:value="com.google.firebase.components.ComponentRegistrar" />
+187-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:62:17-82
+188            <meta-data
+188-->[com.google.firebase:firebase-crashlytics:19.4.0] /Users/macmini/.gradle/caches/9.3.0/transforms/100d6d2643f8691552ce6213116d5319/transformed/firebase-crashlytics-19.4.0/AndroidManifest.xml:15:13-17:85
+189                android:name="com.google.firebase.components:com.google.firebase.crashlytics.FirebaseCrashlyticsKtxRegistrar"
+189-->[com.google.firebase:firebase-crashlytics:19.4.0] /Users/macmini/.gradle/caches/9.3.0/transforms/100d6d2643f8691552ce6213116d5319/transformed/firebase-crashlytics-19.4.0/AndroidManifest.xml:16:17-126
+190                android:value="com.google.firebase.components.ComponentRegistrar" />
+190-->[com.google.firebase:firebase-crashlytics:19.4.0] /Users/macmini/.gradle/caches/9.3.0/transforms/100d6d2643f8691552ce6213116d5319/transformed/firebase-crashlytics-19.4.0/AndroidManifest.xml:17:17-82
+191            <meta-data
+191-->[com.google.firebase:firebase-crashlytics:19.4.0] /Users/macmini/.gradle/caches/9.3.0/transforms/100d6d2643f8691552ce6213116d5319/transformed/firebase-crashlytics-19.4.0/AndroidManifest.xml:18:13-20:85
+192                android:name="com.google.firebase.components:com.google.firebase.crashlytics.CrashlyticsRegistrar"
+192-->[com.google.firebase:firebase-crashlytics:19.4.0] /Users/macmini/.gradle/caches/9.3.0/transforms/100d6d2643f8691552ce6213116d5319/transformed/firebase-crashlytics-19.4.0/AndroidManifest.xml:19:17-115
+193                android:value="com.google.firebase.components.ComponentRegistrar" />
+193-->[com.google.firebase:firebase-crashlytics:19.4.0] /Users/macmini/.gradle/caches/9.3.0/transforms/100d6d2643f8691552ce6213116d5319/transformed/firebase-crashlytics-19.4.0/AndroidManifest.xml:20:17-82
+194            <meta-data
+194-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/743f5e305690ffccb5bfbcb29224c7ba/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:29:13-31:85
+195                android:name="com.google.firebase.components:com.google.firebase.sessions.FirebaseSessionsRegistrar"
+195-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/743f5e305690ffccb5bfbcb29224c7ba/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:30:17-117
+196                android:value="com.google.firebase.components.ComponentRegistrar" />
+196-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/743f5e305690ffccb5bfbcb29224c7ba/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:31:17-82
+197            <meta-data
+197-->[com.google.firebase:firebase-installations:18.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8679b743c09c838e428673977f8f2e64/transformed/firebase-installations-18.0.0/AndroidManifest.xml:15:13-17:85
+198                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar"
+198-->[com.google.firebase:firebase-installations:18.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8679b743c09c838e428673977f8f2e64/transformed/firebase-installations-18.0.0/AndroidManifest.xml:16:17-130
+199                android:value="com.google.firebase.components.ComponentRegistrar" />
+199-->[com.google.firebase:firebase-installations:18.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8679b743c09c838e428673977f8f2e64/transformed/firebase-installations-18.0.0/AndroidManifest.xml:17:17-82
+200            <meta-data
+200-->[com.google.firebase:firebase-installations:18.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8679b743c09c838e428673977f8f2e64/transformed/firebase-installations-18.0.0/AndroidManifest.xml:18:13-20:85
+201                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar"
+201-->[com.google.firebase:firebase-installations:18.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8679b743c09c838e428673977f8f2e64/transformed/firebase-installations-18.0.0/AndroidManifest.xml:19:17-127
+202                android:value="com.google.firebase.components.ComponentRegistrar" />
+202-->[com.google.firebase:firebase-installations:18.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/8679b743c09c838e428673977f8f2e64/transformed/firebase-installations-18.0.0/AndroidManifest.xml:20:17-82
+203            <meta-data
+203-->[com.google.firebase:firebase-common-ktx:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0f3f66dc73b22d569be3bdfae5415092/transformed/firebase-common-ktx-21.0.0/AndroidManifest.xml:12:13-14:85
+204                android:name="com.google.firebase.components:com.google.firebase.ktx.FirebaseCommonLegacyRegistrar"
+204-->[com.google.firebase:firebase-common-ktx:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0f3f66dc73b22d569be3bdfae5415092/transformed/firebase-common-ktx-21.0.0/AndroidManifest.xml:13:17-116
+205                android:value="com.google.firebase.components.ComponentRegistrar" />
+205-->[com.google.firebase:firebase-common-ktx:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0f3f66dc73b22d569be3bdfae5415092/transformed/firebase-common-ktx-21.0.0/AndroidManifest.xml:14:17-82
+206            <meta-data
+206-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4b8e51814ab111db685c9a9e003afa73/transformed/firebase-common-21.0.0/AndroidManifest.xml:35:13-37:85
+207                android:name="com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar"
+207-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4b8e51814ab111db685c9a9e003afa73/transformed/firebase-common-21.0.0/AndroidManifest.xml:36:17-109
+208                android:value="com.google.firebase.components.ComponentRegistrar" />
+208-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4b8e51814ab111db685c9a9e003afa73/transformed/firebase-common-21.0.0/AndroidManifest.xml:37:17-82
+209            <meta-data
+209-->[com.google.firebase:firebase-abt:21.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/7c32801d1decc0ea32185e0842158cba/transformed/firebase-abt-21.1.1/AndroidManifest.xml:12:13-14:85
+210                android:name="com.google.firebase.components:com.google.firebase.abt.component.AbtRegistrar"
+210-->[com.google.firebase:firebase-abt:21.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/7c32801d1decc0ea32185e0842158cba/transformed/firebase-abt-21.1.1/AndroidManifest.xml:13:17-109
+211                android:value="com.google.firebase.components.ComponentRegistrar" />
+211-->[com.google.firebase:firebase-abt:21.1.1] /Users/macmini/.gradle/caches/9.3.0/transforms/7c32801d1decc0ea32185e0842158cba/transformed/firebase-abt-21.1.1/AndroidManifest.xml:14:17-82
+212            <meta-data
+212-->[com.google.firebase:firebase-datatransport:19.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f3a236354cacaa97d33b45950db40abc/transformed/firebase-datatransport-19.0.0/AndroidManifest.xml:25:13-27:85
+213                android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar"
+213-->[com.google.firebase:firebase-datatransport:19.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f3a236354cacaa97d33b45950db40abc/transformed/firebase-datatransport-19.0.0/AndroidManifest.xml:26:17-115
+214                android:value="com.google.firebase.components.ComponentRegistrar" />
+214-->[com.google.firebase:firebase-datatransport:19.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/f3a236354cacaa97d33b45950db40abc/transformed/firebase-datatransport-19.0.0/AndroidManifest.xml:27:17-82
+215        </service>
+216
+217        <receiver
+217-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:29:9-40:20
+218            android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver"
+218-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:30:13-78
+219            android:exported="true"
+219-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:31:13-36
+220            android:permission="com.google.android.c2dm.permission.SEND" >
+220-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:32:13-73
+221            <intent-filter>
+221-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:33:13-35:29
+222                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+222-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:34:17-81
+222-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:34:25-78
+223            </intent-filter>
+224
+225            <meta-data
+225-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:37:13-39:40
+226                android:name="com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED"
+226-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:38:17-92
+227                android:value="true" />
+227-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:39:17-37
+228        </receiver>
+229        <!--
+230             FirebaseMessagingService performs security checks at runtime,
+231             but set to not exported to explicitly avoid allowing another app to call it.
+232        -->
+233        <service
+233-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:46:9-53:19
+234            android:name="com.google.firebase.messaging.FirebaseMessagingService"
+234-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:47:13-82
+235            android:directBootAware="true"
+235-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:48:13-43
+236            android:exported="false" >
+236-->[com.google.firebase:firebase-messaging:24.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/e52bdeee1a3fd8e1c2799b450d3511d2/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:49:13-37
+237            <intent-filter android:priority="-500" >
+237-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:75:13-77:29
+238                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+238-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:76:17-78
+238-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:76:25-75
+239            </intent-filter>
+240        </service>
+241
+242        <meta-data
+242-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:22:9-24:37
+243            android:name="com.google.android.play.billingclient.version"
+243-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:23:13-73
+244            android:value="9.1.0" />
+244-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:24:13-34
+245
+246        <activity
+246-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:26:9-30:75
+247            android:name="com.android.billingclient.api.ProxyBillingActivity"
+247-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:27:13-78
+248            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
+248-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:28:13-96
+249            android:exported="false"
+249-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:29:13-37
+250            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+250-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:30:13-72
+251        <activity
+251-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:31:9-35:75
+252            android:name="com.android.billingclient.api.ProxyBillingActivityV2"
+252-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:32:13-80
+253            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
+253-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:33:13-96
+254            android:exported="false"
+254-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:34:13-37
+255            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+255-->[com.android.billingclient:billing:9.1.0] /Users/macmini/.gradle/caches/9.3.0/transforms/0ed3d71c39e6b12b5e9027ce3c475e7e/transformed/billing-9.1.0/AndroidManifest.xml:35:13-72
+256
+257        <service
+257-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/743f5e305690ffccb5bfbcb29224c7ba/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:22:9-25:40
+258            android:name="com.google.firebase.sessions.SessionLifecycleService"
+258-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/743f5e305690ffccb5bfbcb29224c7ba/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:23:13-80
+259            android:enabled="true"
+259-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/743f5e305690ffccb5bfbcb29224c7ba/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:24:13-35
+260            android:exported="false" />
+260-->[com.google.firebase:firebase-sessions:2.0.8] /Users/macmini/.gradle/caches/9.3.0/transforms/743f5e305690ffccb5bfbcb29224c7ba/transformed/firebase-sessions-2.0.8/AndroidManifest.xml:25:13-37
+261
+262        <provider
+262-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4b8e51814ab111db685c9a9e003afa73/transformed/firebase-common-21.0.0/AndroidManifest.xml:23:9-28:39
+263            android:name="com.google.firebase.provider.FirebaseInitProvider"
+263-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4b8e51814ab111db685c9a9e003afa73/transformed/firebase-common-21.0.0/AndroidManifest.xml:24:13-77
+264            android:authorities="com.voicescreenlock.security.key.lock.voice.pin.pattern.voicelock.firebaseinitprovider"
+264-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4b8e51814ab111db685c9a9e003afa73/transformed/firebase-common-21.0.0/AndroidManifest.xml:25:13-72
+265            android:directBootAware="true"
+265-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4b8e51814ab111db685c9a9e003afa73/transformed/firebase-common-21.0.0/AndroidManifest.xml:26:13-43
+266            android:exported="false"
+266-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4b8e51814ab111db685c9a9e003afa73/transformed/firebase-common-21.0.0/AndroidManifest.xml:27:13-37
+267            android:initOrder="100" />
+267-->[com.google.firebase:firebase-common:21.0.0] /Users/macmini/.gradle/caches/9.3.0/transforms/4b8e51814ab111db685c9a9e003afa73/transformed/firebase-common-21.0.0/AndroidManifest.xml:28:13-36
+268
+269        <activity
+269-->[com.google.android.gms:play-services-base:18.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/835b265730819476b0555143a3f29459/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
+270            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+270-->[com.google.android.gms:play-services-base:18.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/835b265730819476b0555143a3f29459/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
+271            android:exported="false"
+271-->[com.google.android.gms:play-services-base:18.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/835b265730819476b0555143a3f29459/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
+272            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+272-->[com.google.android.gms:play-services-base:18.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/835b265730819476b0555143a3f29459/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
+273
+274        <provider
+274-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:29:9-37:20
+275            android:name="androidx.startup.InitializationProvider"
+275-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:30:13-67
+276            android:authorities="com.voicescreenlock.security.key.lock.voice.pin.pattern.voicelock.androidx-startup"
+276-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:31:13-68
+277            android:exported="false" >
+277-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:32:13-37
+278            <meta-data
+278-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:34:13-36:52
+279                android:name="androidx.work.WorkManagerInitializer"
+279-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:35:17-68
+280                android:value="androidx.startup" />
+280-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:36:17-49
+281            <meta-data
+281-->[androidx.emoji2:emoji2:1.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ab16053d4b69b8903977307351a2e296/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+282                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+282-->[androidx.emoji2:emoji2:1.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ab16053d4b69b8903977307351a2e296/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+283                android:value="androidx.startup" />
+283-->[androidx.emoji2:emoji2:1.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/ab16053d4b69b8903977307351a2e296/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+284            <meta-data
+284-->[androidx.lifecycle:lifecycle-process:2.8.5] /Users/macmini/.gradle/caches/9.3.0/transforms/c98dce82513762234ae23738e86e2476/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:29:13-31:52
+285                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+285-->[androidx.lifecycle:lifecycle-process:2.8.5] /Users/macmini/.gradle/caches/9.3.0/transforms/c98dce82513762234ae23738e86e2476/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:30:17-78
+286                android:value="androidx.startup" />
+286-->[androidx.lifecycle:lifecycle-process:2.8.5] /Users/macmini/.gradle/caches/9.3.0/transforms/c98dce82513762234ae23738e86e2476/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:31:17-49
+287            <meta-data
+287-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+288                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+288-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+289                android:value="androidx.startup" />
+289-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+290        </provider>
+291
+292        <service
+292-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:39:9-45:35
+293            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
+293-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:40:13-88
+294            android:directBootAware="false"
+294-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:41:13-44
+295            android:enabled="@bool/enable_system_alarm_service_default"
+295-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:42:13-72
+296            android:exported="false" />
+296-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:43:13-37
+297        <service
+297-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:46:9-52:35
+298            android:name="androidx.work.impl.background.systemjob.SystemJobService"
+298-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:47:13-84
+299            android:directBootAware="false"
+299-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:48:13-44
+300            android:enabled="@bool/enable_system_job_service_default"
+300-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:49:13-70
+301            android:exported="true"
+301-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:50:13-36
+302            android:permission="android.permission.BIND_JOB_SERVICE" />
+302-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:51:13-69
+303        <service
+303-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:53:9-59:35
+304            android:name="androidx.work.impl.foreground.SystemForegroundService"
+304-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:54:13-81
+305            android:directBootAware="false"
+305-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:55:13-44
+306            android:enabled="@bool/enable_system_foreground_service_default"
+306-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:56:13-77
+307            android:exported="false" />
+307-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:57:13-37
+308
+309        <receiver
+309-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:61:9-66:35
+310            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
+310-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:62:13-88
+311            android:directBootAware="false"
+311-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:63:13-44
+312            android:enabled="true"
+312-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:64:13-35
+313            android:exported="false" />
+313-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:65:13-37
+314        <receiver
+314-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:67:9-77:20
+315            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
+315-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:68:13-106
+316            android:directBootAware="false"
+316-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:69:13-44
+317            android:enabled="false"
+317-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:70:13-36
+318            android:exported="false" >
+318-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:71:13-37
+319            <intent-filter>
+319-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:73:13-76:29
+320                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+320-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:74:17-87
+320-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:74:25-84
+321                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+321-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:75:17-90
+321-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:75:25-87
+322            </intent-filter>
+323        </receiver>
+324        <receiver
+324-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:78:9-88:20
+325            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
+325-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:79:13-104
+326            android:directBootAware="false"
+326-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:80:13-44
+327            android:enabled="false"
+327-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:81:13-36
+328            android:exported="false" >
+328-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:82:13-37
+329            <intent-filter>
+329-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:84:13-87:29
+330                <action android:name="android.intent.action.BATTERY_OKAY" />
+330-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:85:17-77
+330-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:85:25-74
+331                <action android:name="android.intent.action.BATTERY_LOW" />
+331-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:86:17-76
+331-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:86:25-73
+332            </intent-filter>
+333        </receiver>
+334        <receiver
+334-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:89:9-99:20
+335            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
+335-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:90:13-104
+336            android:directBootAware="false"
+336-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:91:13-44
+337            android:enabled="false"
+337-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:92:13-36
+338            android:exported="false" >
+338-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:93:13-37
+339            <intent-filter>
+339-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:95:13-98:29
+340                <action android:name="android.intent.action.DEVICE_STORAGE_LOW" />
+340-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:96:17-83
+340-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:96:25-80
+341                <action android:name="android.intent.action.DEVICE_STORAGE_OK" />
+341-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:97:17-82
+341-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:97:25-79
+342            </intent-filter>
+343        </receiver>
+344        <receiver
+344-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:100:9-109:20
+345            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
+345-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:101:13-103
+346            android:directBootAware="false"
+346-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:102:13-44
+347            android:enabled="false"
+347-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:103:13-36
+348            android:exported="false" >
+348-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:104:13-37
+349            <intent-filter>
+349-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:106:13-108:29
+350                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+350-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:107:17-79
+350-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:107:25-76
+351            </intent-filter>
+352        </receiver>
+353        <receiver
+353-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:110:9-121:20
+354            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
+354-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:111:13-88
+355            android:directBootAware="false"
+355-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:112:13-44
+356            android:enabled="false"
+356-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:113:13-36
+357            android:exported="false" >
+357-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:114:13-37
+358            <intent-filter>
+358-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:116:13-120:29
+359                <action android:name="android.intent.action.BOOT_COMPLETED" />
+359-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:66:28-90
+359-->/Users/macmini/Downloads/VoiceScreenLocker/app/src/main/AndroidManifest.xml:66:36-87
+360                <action android:name="android.intent.action.TIME_SET" />
+360-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:118:17-73
+360-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:118:25-70
+361                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+361-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:119:17-81
+361-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:119:25-78
+362            </intent-filter>
+363        </receiver>
+364        <receiver
+364-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:122:9-131:20
+365            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
+365-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:123:13-99
+366            android:directBootAware="false"
+366-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:124:13-44
+367            android:enabled="@bool/enable_system_alarm_service_default"
+367-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:125:13-72
+368            android:exported="false" >
+368-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:126:13-37
+369            <intent-filter>
+369-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:128:13-130:29
+370                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies" />
+370-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:129:17-98
+370-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:129:25-95
+371            </intent-filter>
+372        </receiver>
+373        <receiver
+373-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:132:9-142:20
+374            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+374-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:133:13-78
+375            android:directBootAware="false"
+375-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:134:13-44
+376            android:enabled="true"
+376-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:135:13-35
+377            android:exported="true"
+377-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:136:13-36
+378            android:permission="android.permission.DUMP" >
+378-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:137:13-57
+379            <intent-filter>
+379-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:139:13-141:29
+380                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
+380-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:140:17-88
+380-->[androidx.work:work-runtime:2.9.1] /Users/macmini/.gradle/caches/9.3.0/transforms/54ad410dfe90dc3c6daf7fc393f06cac/transformed/work-runtime-2.9.1/AndroidManifest.xml:140:25-85
+381            </intent-filter>
+382        </receiver>
+383
+384        <uses-library
+384-->[androidx.privacysandbox.ads:ads-adservices:1.1.0-beta05] /Users/macmini/.gradle/caches/9.3.0/transforms/95c65d198c55af2180b86886e48917dd/transformed/ads-adservices-1.1.0-beta05/AndroidManifest.xml:23:9-25:40
+385            android:name="android.ext.adservices"
+385-->[androidx.privacysandbox.ads:ads-adservices:1.1.0-beta05] /Users/macmini/.gradle/caches/9.3.0/transforms/95c65d198c55af2180b86886e48917dd/transformed/ads-adservices-1.1.0-beta05/AndroidManifest.xml:24:13-50
+386            android:required="false" />
+386-->[androidx.privacysandbox.ads:ads-adservices:1.1.0-beta05] /Users/macmini/.gradle/caches/9.3.0/transforms/95c65d198c55af2180b86886e48917dd/transformed/ads-adservices-1.1.0-beta05/AndroidManifest.xml:25:13-37
+387
+388        <meta-data
+388-->[com.google.android.gms:play-services-basement:18.9.0] /Users/macmini/.gradle/caches/9.3.0/transforms/6a20c9a20f798117d45d9fdd61134d8d/transformed/play-services-basement-18.9.0/AndroidManifest.xml:21:9-23:69
+389            android:name="com.google.android.gms.version"
+389-->[com.google.android.gms:play-services-basement:18.9.0] /Users/macmini/.gradle/caches/9.3.0/transforms/6a20c9a20f798117d45d9fdd61134d8d/transformed/play-services-basement-18.9.0/AndroidManifest.xml:22:13-58
+390            android:value="@integer/google_play_services_version" />
+390-->[com.google.android.gms:play-services-basement:18.9.0] /Users/macmini/.gradle/caches/9.3.0/transforms/6a20c9a20f798117d45d9fdd61134d8d/transformed/play-services-basement-18.9.0/AndroidManifest.xml:23:13-66
+391
+392        <receiver
+392-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+393            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+393-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+394            android:directBootAware="false"
+394-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+395            android:enabled="true"
+395-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+396            android:exported="true"
+396-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+397            android:permission="android.permission.DUMP" >
+397-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+398            <intent-filter>
+398-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+399                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+399-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+399-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+400            </intent-filter>
+401            <intent-filter>
+401-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+402                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+402-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+402-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+403            </intent-filter>
+404            <intent-filter>
+404-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+405                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+405-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+405-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+406            </intent-filter>
+407            <intent-filter>
+407-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+408                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+408-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+408-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/macmini/.gradle/caches/9.3.0/transforms/acdb2ba61f5b1e66c65b1cf49f25553a/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+409            </intent-filter>
+410        </receiver>
+411
+412        <service
+412-->[com.google.android.datatransport:transport-backend-cct:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3625eaa2d1c6261b42e5b0d6ff7a4624/transformed/transport-backend-cct-3.3.0/AndroidManifest.xml:26:9-32:19
+413            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+413-->[com.google.android.datatransport:transport-backend-cct:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3625eaa2d1c6261b42e5b0d6ff7a4624/transformed/transport-backend-cct-3.3.0/AndroidManifest.xml:27:13-103
+414            android:exported="false" >
+414-->[com.google.android.datatransport:transport-backend-cct:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3625eaa2d1c6261b42e5b0d6ff7a4624/transformed/transport-backend-cct-3.3.0/AndroidManifest.xml:28:13-37
+415            <meta-data
+415-->[com.google.android.datatransport:transport-backend-cct:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3625eaa2d1c6261b42e5b0d6ff7a4624/transformed/transport-backend-cct-3.3.0/AndroidManifest.xml:29:13-31:39
+416                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+416-->[com.google.android.datatransport:transport-backend-cct:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3625eaa2d1c6261b42e5b0d6ff7a4624/transformed/transport-backend-cct-3.3.0/AndroidManifest.xml:30:17-94
+417                android:value="cct" />
+417-->[com.google.android.datatransport:transport-backend-cct:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/3625eaa2d1c6261b42e5b0d6ff7a4624/transformed/transport-backend-cct-3.3.0/AndroidManifest.xml:31:17-36
+418        </service>
+419        <service
+419-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/5b61bb11d7c546a9ed98537724bac592/transformed/transport-runtime-3.3.0/AndroidManifest.xml:24:9-28:19
+420            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+420-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/5b61bb11d7c546a9ed98537724bac592/transformed/transport-runtime-3.3.0/AndroidManifest.xml:25:13-117
+421            android:exported="false"
+421-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/5b61bb11d7c546a9ed98537724bac592/transformed/transport-runtime-3.3.0/AndroidManifest.xml:26:13-37
+422            android:permission="android.permission.BIND_JOB_SERVICE" >
+422-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/5b61bb11d7c546a9ed98537724bac592/transformed/transport-runtime-3.3.0/AndroidManifest.xml:27:13-69
+423        </service>
+424
+425        <receiver
+425-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/5b61bb11d7c546a9ed98537724bac592/transformed/transport-runtime-3.3.0/AndroidManifest.xml:30:9-32:40
+426            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+426-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/5b61bb11d7c546a9ed98537724bac592/transformed/transport-runtime-3.3.0/AndroidManifest.xml:31:13-132
+427            android:exported="false" />
+427-->[com.google.android.datatransport:transport-runtime:3.3.0] /Users/macmini/.gradle/caches/9.3.0/transforms/5b61bb11d7c546a9ed98537724bac592/transformed/transport-runtime-3.3.0/AndroidManifest.xml:32:13-37
+428
+429        <service
+429-->[androidx.room:room-runtime:2.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/6899fdabeb1ad32a481c8cfb3be61fc8/transformed/room-runtime-2.5.0/AndroidManifest.xml:24:9-28:63
+430            android:name="androidx.room.MultiInstanceInvalidationService"
+430-->[androidx.room:room-runtime:2.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/6899fdabeb1ad32a481c8cfb3be61fc8/transformed/room-runtime-2.5.0/AndroidManifest.xml:25:13-74
+431            android:directBootAware="true"
+431-->[androidx.room:room-runtime:2.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/6899fdabeb1ad32a481c8cfb3be61fc8/transformed/room-runtime-2.5.0/AndroidManifest.xml:26:13-43
+432            android:exported="false" />
+432-->[androidx.room:room-runtime:2.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/6899fdabeb1ad32a481c8cfb3be61fc8/transformed/room-runtime-2.5.0/AndroidManifest.xml:27:13-37
+433    </application>
+434
+435</manifest>

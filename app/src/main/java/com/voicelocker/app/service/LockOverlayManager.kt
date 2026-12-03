@@ -1,6 +1,7 @@
 package com.voicelocker.app.service
 
 import android.content.Context
+import android.content.pm.ActivityInfo
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
@@ -183,6 +184,7 @@ object LockOverlayManager {
                     PixelFormat.TRANSLUCENT
                 ).apply {
                     gravity = Gravity.TOP or Gravity.START
+                    screenOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                     softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
                     if (Build.VERSION.SDK_INT >= 28) {
                         layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES

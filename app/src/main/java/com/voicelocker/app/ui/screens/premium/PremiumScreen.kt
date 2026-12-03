@@ -45,6 +45,8 @@ import com.voicelocker.app.util.toast
 import kotlinx.coroutines.delay
 
 import com.voicelocker.ads.BillingManager
+import com.voicelocker.ads.findPreferredOffer
+import com.voicelocker.ads.hasFreeTrial
 
 private data class PremiumPlan(
     val productId: String,
@@ -333,7 +335,12 @@ fun PremiumScreen(
                                 )
 
                                 val productDetails = productDetailsMap[plan.productId]
-                                val formattedPrice = productDetails?.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
+                                val formattedPrice = productDetails
+                                    ?.findPreferredOffer(preferFreeTrial = true)
+                                    ?.pricingPhases
+                                    ?.pricingPhaseList
+                                    ?.lastOrNull()
+                                    ?.formattedPrice
                                     ?: plan.defaultPrice
 
                                 Text(
@@ -350,14 +357,19 @@ fun PremiumScreen(
 
                 Spacer(Modifier.height(24.dp))
 
-                // Action Button: Start 3 days free trial / Subscribe
+                val selectedPlan = plans.getOrNull(selectedPlanIndex) ?: plans[1]
+                val selectedOffer = productDetailsMap[selectedPlan.productId]
+                    ?.findPreferredOffer(preferFreeTrial = true)
+                val hasFreeTrial = selectedOffer.hasFreeTrial()
+
+                // Action Button: Continue for Free when selected plan offers a free trial, else Continue
                 Button(
                     onClick = {
-                        val selectedPlan = plans.getOrNull(selectedPlanIndex) ?: plans[1]
                         if (activity != null) {
                             billingManager.launchPurchaseFlow(
                                 activity = activity,
                                 productId = selectedPlan.productId,
+                                selectedOfferToken = selectedOffer?.offerToken,
                                 onFailure = { errorMsg ->
                                     ctx.toast(errorMsg)
                                 }
@@ -373,7 +385,7 @@ fun PremiumScreen(
                         .height(54.dp)
                 ) {
                     Text(
-                        text = "Start 3 days free trial",
+                        text = if (hasFreeTrial) "Continue for Free" else "Continue",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = InterFontFamily,
