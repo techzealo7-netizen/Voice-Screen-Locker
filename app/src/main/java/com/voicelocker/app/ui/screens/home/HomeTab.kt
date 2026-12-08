@@ -251,6 +251,7 @@ fun HomeTab(nav: NavHostController) {
 
     LaunchedEffect(Unit) {
         AppOpenLifecycleTracker.markJourneyReady()
+        AppOpenLifecycleTracker.preloadResumeAd(context)
         // Preload fresh interstitial & rewarded ads at Home screen launch if enabled
         InterstitialAdManager.preload("home_screen")
         if (!isPremium) {

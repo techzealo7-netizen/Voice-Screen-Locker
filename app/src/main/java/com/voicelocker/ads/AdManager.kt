@@ -327,6 +327,25 @@ object AdManager {
         }
     }
 
+    /**
+     * Returns all valid App Open waterfall IDs for [screenKey] regardless of enabled flag,
+     * falling back to app_open_resume IDs if no splash app_open IDs are configured.
+     */
+    fun getRawAppOpenAdIds(screenKey: String = "splash"): List<String> {
+        if (isTestMode()) return listOf(TestIds.APP_OPEN)
+        val splashIds = RemoteConfigManager.getAdConfig(screenKey, "app_open")
+            ?.ids
+            ?.toWaterfallList()
+            ?.filter { isValidId(it) }
+            .orEmpty()
+        if (splashIds.isNotEmpty()) return splashIds
+
+        val single = getRawAppOpenAdId(screenKey)
+        if (!single.isNullOrBlank()) return listOf(single)
+
+        return RemoteConfigManager.getAppOpenResumeAdIds().filter { isValidId(it) }
+    }
+
     fun isAppOpenEnabled(): Boolean {
         if (!RemoteConfigManager.allAdsEnabled) return false
         if (!RemoteConfigManager.isScreenEnabled("splash")) return false

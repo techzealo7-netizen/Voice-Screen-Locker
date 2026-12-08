@@ -125,11 +125,13 @@ fun ResponsiveInlineBanner(
     adUnitId: String,
     modifier: Modifier = Modifier,
     template: Int = 1,
+    preferRectangular: Boolean = false,
     forceDarkMode: Boolean? = null,
     onAdLoaded: (() -> Unit)? = null,
     onAdFailed: (() -> Unit)? = null
 ) {
-    val exactHeight = when (template) {
+    val effectiveTemplate = if (preferRectangular) maxOf(template, 3) else template
+    val exactHeight = when (effectiveTemplate) {
         1 -> 130.dp
         2 -> 220.dp
         3 -> 260.dp
@@ -143,7 +145,8 @@ fun ResponsiveInlineBanner(
             .height(exactHeight),
         isInline = true,
         inlineMaxHeightDp = exactHeight.value.toInt(),
-        template = template,
+        template = effectiveTemplate,
+        preferRectangular = preferRectangular,
         forceDarkMode = forceDarkMode,
         onAdLoaded = onAdLoaded,
         onAdFailed = onAdFailed
@@ -158,6 +161,7 @@ fun NextGenAdaptiveBanner(
     isInline: Boolean = false,
     inlineMaxHeightDp: Int = 150,
     template: Int = 1,
+    preferRectangular: Boolean = false,
     forceDarkMode: Boolean? = null,
     onAdLoaded: (() -> Unit)? = null,
     onAdFailed: (() -> Unit)? = null
@@ -243,7 +247,7 @@ fun NextGenAdaptiveBanner(
             }
         }
 
-        LaunchedEffect(adUnitId, widthForAd, isInline, inlineMaxHeightDp) {
+        LaunchedEffect(adUnitId, widthForAd, isInline, inlineMaxHeightDp, preferRectangular) {
             isLoading = true
             isFailed = false
 
@@ -257,18 +261,20 @@ fun NextGenAdaptiveBanner(
                 return@LaunchedEffect
             }
 
-            // In DEBUG / debuggable mode, use ADAPTIVE_BANNER test ID (supports both inline and anchored adaptive)
+            // In DEBUG / debuggable mode, use test ID matching the requested banner format
             val effectiveAdUnitId = if (AdManager.isTestMode(context)) {
-                AdManager.TestIds.ADAPTIVE_BANNER
+                if (isInline && preferRectangular) AdManager.TestIds.MEDIUM_RECT else AdManager.TestIds.ADAPTIVE_BANNER
             } else {
-                adUnitId.ifBlank { AdManager.TestIds.ADAPTIVE_BANNER }
+                adUnitId.ifBlank {
+                    if (isInline && preferRectangular) AdManager.TestIds.MEDIUM_RECT else AdManager.TestIds.ADAPTIVE_BANNER
+                }
             }
 
             val adSize = try {
-                if (isInline) {
-                    AdSize.getInlineAdaptiveBannerAdSize(widthForAd, inlineMaxHeightDp)
-                } else {
-                    AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthForAd)
+                when {
+                    isInline && preferRectangular -> AdSize.MEDIUM_RECTANGLE
+                    isInline -> AdSize.getInlineAdaptiveBannerAdSize(widthForAd, inlineMaxHeightDp)
+                    else -> AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthForAd)
                 }
             } catch (e: Exception) {
                 Log.w("NextGenAds", "Adaptive size computation failed, falling back: ${e.message}")
@@ -279,10 +285,10 @@ fun NextGenAdaptiveBanner(
                 }
             }
 
-            Log.d("NextGenAds", "📡 [Banner] Request sent: id=$effectiveAdUnitId, size=${adSize.width}x${adSize.height}, inline=$isInline, containerWidthDp=$widthForAd")
+            Log.d("NextGenAds", "📡 [Banner] Request sent: id=$effectiveAdUnitId, size=${adSize.width}x${adSize.height}, inline=$isInline, rect=$preferRectangular, containerWidthDp=$widthForAd")
 
             try {
-                // Attempt 1: Load requested size (inline or anchored adaptive banner)
+                // Attempt 1: Load requested size (rectangular, inline adaptive, or anchored adaptive banner)
                 val firstResult = BannerAd.load(BannerAdRequest.Builder(effectiveAdUnitId, adSize).build())
                 if (firstResult is AdLoadResult.Success) {
                     setLoadedAd(firstResult.ad)
@@ -296,12 +302,12 @@ fun NextGenAdaptiveBanner(
                 val firstError = (firstResult as? AdLoadResult.Failure)?.error
                 Log.w("NextGenAds", "⚠️ [Banner] Failed to load attempt 1 (code=${firstError?.code}, message='${firstError?.message}'). Requesting fallback...")
 
-                // Attempt 2: If inline fails, try medium rectangle (if large enough) or anchored banner
+                // Attempt 2: If rectangular fails -> try inline adaptive; if inline fails -> try medium rectangle or anchored
                 val fallbackSize = if (isInline) {
-                    if (inlineMaxHeightDp >= 250) {
-                        AdSize.MEDIUM_RECTANGLE
-                    } else {
-                        AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthForAd)
+                    when {
+                        preferRectangular -> AdSize.getInlineAdaptiveBannerAdSize(widthForAd, inlineMaxHeightDp)
+                        inlineMaxHeightDp >= 250 -> AdSize.MEDIUM_RECTANGLE
+                        else -> AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthForAd)
                     }
                 } else {
                     // For top banner, must ALWAYS remain an anchored adaptive banner
@@ -388,10 +394,11 @@ fun NextGenAdaptiveBanner(
                 bannerAd != null -> {
                     key(bannerAd) {
                         if (isInline) {
-                            val exactCardHeight = when (template) {
-                                1 -> 130.dp
-                                2 -> 220.dp
-                                3 -> 260.dp
+                            val exactCardHeight = when {
+                                preferRectangular -> 260.dp
+                                template == 1 -> 130.dp
+                                template == 2 -> 220.dp
+                                template == 3 -> 260.dp
                                 else -> 130.dp
                             }
                             Card(
@@ -405,7 +412,7 @@ fun NextGenAdaptiveBanner(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .padding(vertical = 4.dp),
+                                        .padding(vertical = if (preferRectangular) 2.dp else 4.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     AndroidView(

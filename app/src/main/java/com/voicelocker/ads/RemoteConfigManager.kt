@@ -518,12 +518,33 @@ object RemoteConfigManager {
         return screen.optJSONObject("ads") ?: screen
     }
 
+    private fun getAppOpenResumeObject(): JSONObject? {
+        try {
+            val remoteConfig = Firebase.remoteConfig
+            val topVal = remoteConfig.getValue("app_open_resume")
+            if (topVal.source == FirebaseRemoteConfig.VALUE_SOURCE_REMOTE) {
+                val str = topVal.asString().trim()
+                if (str.startsWith("{") && str.endsWith("}")) {
+                    return JSONObject(str)
+                }
+            }
+            if (remoteConfig.all.containsKey("app_open_resume")) {
+                val str = remoteConfig.getString("app_open_resume").trim()
+                if (str.startsWith("{") && str.endsWith("}")) {
+                    return JSONObject(str)
+                }
+            }
+        } catch (_: Exception) {}
+        return getScreenObject("app_open_resume")
+    }
+
     fun isScreenEnabled(screenKey: String): Boolean {
         return when (screenKey) {
             "start_flow_paywall_screen" -> isStartFlowPaywallEnabled()
             "in_app_screen" -> isInAppScreenEnabled()
             "language_screen" -> isLanguageScreenEnabled()
             "onboarding_screen", "onboardings_screen" -> isOnboardingScreenEnabled()
+            "app_open_resume" -> getAppOpenResumeObject()?.optBoolean("enabled", true) ?: true
             else -> {
                 try {
                     val remoteConfig = Firebase.remoteConfig
@@ -709,7 +730,7 @@ object RemoteConfigManager {
         if (!allAdsEnabled) return false
         if (!isScreenEnabled(screenKey)) return false
         if (screenKey == "app_open_resume" || adKey == "app_open_resume") {
-            val aor = getScreenObject("app_open_resume") ?: return false
+            val aor = getAppOpenResumeObject() ?: return false
             return aor.optBoolean("enabled", true)
         }
         if (screenKey == "backpress") {
@@ -830,7 +851,7 @@ object RemoteConfigManager {
     }
 
     fun getAppOpenResumeAdId(): String? {
-        val aor = getScreenObject("app_open_resume") ?: return null
+        val aor = getAppOpenResumeObject() ?: return null
         val direct = aor.optString("id", "").takeIf { it.isNotBlank() }
         if (direct != null) return direct
         val high = aor.optString("high_id", "").ifBlank { aor.optString("high", "") }.takeIf { it.isNotBlank() }
@@ -843,7 +864,7 @@ object RemoteConfigManager {
     }
 
     fun getAppOpenResumeAdIds(): List<String> {
-        val aor = getScreenObject("app_open_resume") ?: return emptyList()
+        val aor = getAppOpenResumeObject() ?: return emptyList()
         val list = mutableListOf<String>()
         val high = aor.optString("high_id", "").ifBlank { aor.optString("high", "") }.trim()
         val medium = aor.optString("medium_id", "").ifBlank { aor.optString("medium", "") }.trim()
@@ -926,11 +947,11 @@ object RemoteConfigManager {
             val topVal = remoteConfig.getValue("app_open_resume_cooldown_hours")
             if (topVal.source == FirebaseRemoteConfig.VALUE_SOURCE_REMOTE) {
                 val h = topVal.asLong().toInt()
-                if (h > 0) return h
+                if (h >= 0) return h
             }
         } catch (_: Exception) {}
-        val aor = getScreenObject("app_open_resume") ?: return 4
-        return aor.optInt("cooldown_hours", 4)
+        val aor = getAppOpenResumeObject() ?: return 4
+        return aor.optInt("cooldown_hours", 4).coerceAtLeast(0)
     }
 
     fun isNativeEnabled(screenKey: String): Boolean {

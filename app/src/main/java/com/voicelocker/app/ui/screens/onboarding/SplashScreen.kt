@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withResumed
+import com.voicelocker.ads.AdLoadingDialog
 import com.voicelocker.ads.AdManager
 import com.voicelocker.ads.AdsInitializer
 import com.voicelocker.ads.AppNativeAdView
@@ -55,6 +56,7 @@ fun SplashScreen(onDone: () -> Unit) {
     var canRequestAds by remember { mutableStateOf(ConsentManager.canRequestAds(context)) }
     var isProgressFinished by remember { mutableStateOf(false) }
     var finishRequested by remember { mutableStateOf(false) }
+    var loadingAd by remember { mutableStateOf(false) }
     var readyToNavigate by remember { mutableStateOf(false) }
     var hasNavigated by remember { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -77,8 +79,10 @@ fun SplashScreen(onDone: () -> Unit) {
         if (canRequestAds && activity != null) {
             SplashAdPreloader.show(
                 activity = activity,
-                waitIfPreloading = true
+                waitIfPreloading = true,
+                onLoading = { loadingAd = it }
             ) {
+                loadingAd = false
                 AppOpenLifecycleTracker.isSplashScreenActive = false
                 readyToNavigate = true
             }
@@ -112,6 +116,9 @@ fun SplashScreen(onDone: () -> Unit) {
 
         onDispose {
             AppOpenLifecycleTracker.isSplashScreenActive = false
+            if (!finishRequested) {
+                SplashAdPreloader.reset()
+            }
             // Restore status bar and navigation bar to transparent with normal theme icons
             window?.statusBarColor = android.graphics.Color.TRANSPARENT
             window?.navigationBarColor = android.graphics.Color.TRANSPARENT
@@ -153,6 +160,9 @@ fun SplashScreen(onDone: () -> Unit) {
 
         // Step 2: Ensure fresh Remote Config is fetched before starting animation
         fetchJob.join()
+        if (canRequestAds && !SplashAdPreloader.isPreloading && !SplashAdPreloader.isAdReady) {
+            SplashAdPreloader.startPreload(context)
+        }
 
         // Step 3: Read resolved duration and continue button setting from Remote Config
         val loadSeconds = RemoteConfigManager.getSplashLoaderSec().coerceAtLeast(1)
@@ -174,9 +184,12 @@ fun SplashScreen(onDone: () -> Unit) {
         // Step 5: Ensure consent flow completed before showing ad or navigating
         consentJob.join()
 
-        // Step 6: If continue button is disabled, show ad immediately at end of progress bar
+        // Step 6: If continue button is disabled, show ad immediately at end of progress bar;
+        // otherwise ensure splash ad preload is primed before the user taps Continue.
         if (!continueEnabled) {
             requestFinishSplash()
+        } else if (canRequestAds && !SplashAdPreloader.isPreloading && !SplashAdPreloader.isAdReady) {
+            SplashAdPreloader.startPreload(context)
         }
     }
 
@@ -265,37 +278,29 @@ fun SplashScreen(onDone: () -> Unit) {
                     Spacer(Modifier.height(32.dp))
                 }
 
-                // Horizontal Loading Bar
-                Box(
-                    modifier = Modifier
-                        .width(230.dp)
-                        .height(12.dp)
-                        .clip(RoundedCornerShape(percent = 50))
-                        .background(Color.White)
-                        .border(1.5.dp, Color.White, RoundedCornerShape(percent = 50))
-                        .padding(2.dp),
-                    contentAlignment = Alignment.CenterStart
-                ) {
+                // Horizontal Loading Bar (hidden once loading completes)
+                if (!isProgressFinished) {
                     Box(
                         modifier = Modifier
-                            .fillMaxHeight()
-                            .fillMaxWidth(progress.value)
+                            .width(230.dp)
+                            .height(12.dp)
                             .clip(RoundedCornerShape(percent = 50))
-                            .background(Blue)
-                    )
-                }
+                            .background(Color.White)
+                            .border(1.5.dp, Color.White, RoundedCornerShape(percent = 50))
+                            .padding(2.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(progress.value)
+                                .clip(RoundedCornerShape(percent = 50))
+                                .background(Blue)
+                        )
+                    }
 
-                Spacer(Modifier.height(6.dp))
-
-                Text(
-                    text = "This action may contain ad",
-                    color = Color.White.copy(alpha = 0.85f),
-                    fontSize = 11.sp,
-                    fontFamily = InterFontFamily
-                )
-
-                if (isContinueEnabled && isProgressFinished) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(6.dp))
+                } else if (isContinueEnabled) {
                     Button(
                         onClick = { requestFinishSplash() },
                         enabled = !finishRequested,
@@ -303,19 +308,28 @@ fun SplashScreen(onDone: () -> Unit) {
                             containerColor = Color.White,
                             contentColor = Blue
                         ),
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(28.dp),
                         modifier = Modifier
-                            .height(44.dp)
-                            .padding(horizontal = 32.dp)
+                            .fillMaxWidth(0.75f)
+                            .height(54.dp)
                     ) {
                         Text(
                             text = "Continue",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = InterFontFamily
                         )
                     }
+
+                    Spacer(Modifier.height(8.dp))
                 }
+
+                Text(
+                    text = "This action may contain ad",
+                    color = Color.White.copy(alpha = 0.85f),
+                    fontSize = 11.sp,
+                    fontFamily = InterFontFamily
+                )
             }
 
             // Bottom breathing room lifting the bottom section up
@@ -325,5 +339,7 @@ fun SplashScreen(onDone: () -> Unit) {
                 Spacer(Modifier.height(16.dp))
             }
         }
+
+        AdLoadingDialog(isVisible = loadingAd)
     }
 }

@@ -202,11 +202,13 @@ fun AppNativeAdView(
                     ?: AdManager.getBannerAdId("splash")
                 if (bannerId != null) {
                     if (isInlineFallback) {
-                        android.util.Log.d("ADSMANAGER", "[$screenKey][banner] Displaying ResponsiveInlineBanner fallback with template $templateType")
+                        val bannerTemplate = if (isSplash) maxOf(templateType, 3) else templateType
+                        android.util.Log.d("ADSMANAGER", "[$screenKey][banner] Displaying ResponsiveInlineBanner fallback with template=$bannerTemplate, rectangular=$isSplash")
                         ResponsiveInlineBanner(
                             adUnitId = bannerId,
                             modifier = Modifier.fillMaxWidth(),
-                            template = templateType,
+                            template = bannerTemplate,
+                            preferRectangular = isSplash,
                             forceDarkMode = effectiveForceDark,
                             onAdLoaded = {
                                 android.util.Log.d("ADSMANAGER", "[$screenKey][banner] Inline banner fallback loaded successfully")

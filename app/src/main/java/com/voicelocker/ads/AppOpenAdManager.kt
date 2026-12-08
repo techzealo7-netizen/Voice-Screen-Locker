@@ -313,17 +313,26 @@ object AppOpenAdManager {
         showOverlay()
 
         CoroutineScope(Dispatchers.Main).launch {
-            delay(150)
             Log.d(TAG, "▶️ [AppOpen] Show requested: activity=${activity.localClassName}")
-            ad.show(activity)
-            activity.overridePendingTransition(0, 0)
+            try {
+                ad.show(activity)
+                activity.overridePendingTransition(0, 0)
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ [app_open_resume] Exception calling ad.show: ${e.message}", e)
+                appOpenAd = null
+                isShowing = false
+                AdActivityGuard.endShowingAd()
+                hideOverlay()
+                markInactive()
+                onComplete()
+            }
         }
     }
 
     private fun isAdExpired(): Boolean =
         System.currentTimeMillis() - loadTime > AD_EXPIRE_TIME
 
-    private fun isAdAvailable(): Boolean {
+    fun isAdAvailable(): Boolean {
         if (appOpenAd == null) return false
         if (isAdExpired()) {
             Log.d(TAG, "⏰ App Open Ad expired")

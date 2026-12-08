@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 object SplashAdPreloader {
     private const val TAG = "SplashAdPreloader"
@@ -40,8 +41,10 @@ object SplashAdPreloader {
     private var isShowing: Boolean = false
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val preloadGeneration = AtomicInteger(0)
 
     fun reset() {
+        preloadGeneration.incrementAndGet()
         loadedInterstitial = null
         loadedAppOpen = null
         isPreloading = false
@@ -61,10 +64,12 @@ object SplashAdPreloader {
         }
 
         reset()
+        val generation = preloadGeneration.get()
         isPreloading = true
 
         CoroutineScope(Dispatchers.Main).launch {
             val sdkReady = AdsInitializer.awaitReady(context)
+            if (generation != preloadGeneration.get()) return@launch
             if (!sdkReady) {
                 Log.w(TAG, "⚠️ MobileAds not initialized — aborting Splash preload")
                 isPreloading = false
@@ -77,19 +82,22 @@ object SplashAdPreloader {
 
             Log.d(TAG, "🚀 Starting Splash preload: interEnabled=$isInterEnabled, appOpenEnabled=$isAppOpenEnabled")
 
+            fun getFallbackAppOpenIds(): List<String> =
+                AdManager.getAppOpenAdIds().ifEmpty { AdManager.getRawAppOpenAdIds("splash") }
+
             when {
                 // Journey A / Primary: App Open is enabled (preferred on splash)
                 isAppOpenEnabled -> {
-                    val appOpenIds = AdManager.getAppOpenAdIds().ifEmpty {
-                        listOfNotNull(AdManager.getAppOpenAdId() ?: AdManager.getRawAppOpenAdId("splash"))
-                    }
+                    val appOpenIds = getFallbackAppOpenIds()
                     if (appOpenIds.isNotEmpty()) {
-                        preloadAppOpenWaterfall(appOpenIds, index = 0) { success ->
+                        preloadAppOpenWaterfall(appOpenIds, index = 0, generation = generation) { success ->
+                            if (generation != preloadGeneration.get()) return@preloadAppOpenWaterfall
                             if (!success) {
                                 Log.w(TAG, "⚠️ Splash primary App Open failed to load. Falling back to Interstitial...")
                                 val interIds = AdManager.getRawInterstitialIds("splash", "interstitial")
                                 if (interIds.isNotEmpty()) {
-                                    preloadInterstitialWaterfall(interIds, index = 0) { interSuccess ->
+                                    preloadInterstitialWaterfall(interIds, index = 0, generation = generation) { interSuccess ->
+                                        if (generation != preloadGeneration.get()) return@preloadInterstitialWaterfall
                                         isPreloading = false
                                         isAdReady = interSuccess
                                         Log.d(TAG, "🏁 Splash preload finished: hasAd=$isAdReady (type=${if (isAdReady) "InterFallback" else "None"})")
@@ -108,7 +116,8 @@ object SplashAdPreloader {
                         // App Open ID was blank -> fallback to Interstitial immediately
                         val interIds = AdManager.getRawInterstitialIds("splash", "interstitial")
                         if (interIds.isNotEmpty()) {
-                            preloadInterstitialWaterfall(interIds, index = 0) { interSuccess ->
+                            preloadInterstitialWaterfall(interIds, index = 0, generation = generation) { interSuccess ->
+                                if (generation != preloadGeneration.get()) return@preloadInterstitialWaterfall
                                 isPreloading = false
                                 isAdReady = interSuccess
                             }
@@ -125,14 +134,14 @@ object SplashAdPreloader {
                         AdManager.getRawInterstitialIds("splash", "interstitial")
                     }
                     if (interIds.isNotEmpty()) {
-                        preloadInterstitialWaterfall(interIds, index = 0) { success ->
+                        preloadInterstitialWaterfall(interIds, index = 0, generation = generation) { success ->
+                            if (generation != preloadGeneration.get()) return@preloadInterstitialWaterfall
                             if (!success) {
                                 Log.w(TAG, "⚠️ Splash primary Interstitial failed to load. Falling back to App Open...")
-                                val appOpenIds = AdManager.getAppOpenAdIds().ifEmpty {
-                                    listOfNotNull(AdManager.getRawAppOpenAdId("splash"))
-                                }
+                                val appOpenIds = getFallbackAppOpenIds()
                                 if (appOpenIds.isNotEmpty()) {
-                                    preloadAppOpenWaterfall(appOpenIds, index = 0) { appOpenSuccess ->
+                                    preloadAppOpenWaterfall(appOpenIds, index = 0, generation = generation) { appOpenSuccess ->
+                                        if (generation != preloadGeneration.get()) return@preloadAppOpenWaterfall
                                         isPreloading = false
                                         isAdReady = appOpenSuccess
                                         Log.d(TAG, "🏁 Splash preload finished: hasAd=$isAdReady (type=${if (isAdReady) "AppOpenFallback" else "None"})")
@@ -149,11 +158,10 @@ object SplashAdPreloader {
                         }
                     } else {
                         // Interstitial IDs blank -> fallback to App Open immediately
-                        val appOpenIds = AdManager.getAppOpenAdIds().ifEmpty {
-                            listOfNotNull(AdManager.getRawAppOpenAdId("splash"))
-                        }
+                        val appOpenIds = getFallbackAppOpenIds()
                         if (appOpenIds.isNotEmpty()) {
-                            preloadAppOpenWaterfall(appOpenIds, index = 0) { appOpenSuccess ->
+                            preloadAppOpenWaterfall(appOpenIds, index = 0, generation = generation) { appOpenSuccess ->
+                                if (generation != preloadGeneration.get()) return@preloadAppOpenWaterfall
                                 isPreloading = false
                                 isAdReady = appOpenSuccess
                             }
@@ -176,8 +184,10 @@ object SplashAdPreloader {
     private fun preloadInterstitialWaterfall(
         ids: List<String>,
         index: Int,
+        generation: Int = preloadGeneration.get(),
         onFinished: (Boolean) -> Unit
     ) {
+        if (generation != preloadGeneration.get()) return
         val effectiveIds = AdManager.resolveInterstitialIds(ids)
         if (index >= effectiveIds.size) {
             Log.e(AD_TAG, "[splash][interstitial] All waterfall IDs exhausted, failed to load ad")
@@ -196,6 +206,7 @@ object SplashAdPreloader {
                 request,
                 object : AdLoadCallback<InterstitialAd> {
                     override fun onAdLoaded(ad: InterstitialAd) {
+                        if (generation != preloadGeneration.get()) return
                         Log.d(AD_TAG, "[splash][interstitial] Interstitial ad loaded: adUnitId=$adUnitId")
                         Log.d(TAG, "✅ [Splash:Interstitial] Ad loaded successfully: adUnitId=$adUnitId, priority=$index")
                         loadedInterstitial = ad
@@ -203,9 +214,10 @@ object SplashAdPreloader {
                     }
 
                     override fun onAdFailedToLoad(error: LoadAdError) {
+                        if (generation != preloadGeneration.get()) return
                         Log.e(AD_TAG, "[splash][interstitial] Interstitial ad failed to load: code=${error.code}, message='${error.message}', adUnitId=$adUnitId")
                         Log.w(TAG, "❌ [Splash:Interstitial] Failed to load: adUnitId=$adUnitId, priority=$index, code=${error.code}, message='${error.message}'")
-                        preloadInterstitialWaterfall(ids, index + 1, onFinished)
+                        preloadInterstitialWaterfall(ids, index + 1, generation, onFinished)
                     }
                 }
             )
@@ -218,8 +230,10 @@ object SplashAdPreloader {
     private fun preloadAppOpenWaterfall(
         ids: List<String>,
         index: Int,
+        generation: Int = preloadGeneration.get(),
         onFinished: (Boolean) -> Unit
     ) {
+        if (generation != preloadGeneration.get()) return
         val effectiveIds = AdManager.resolveAppOpenIds(ids)
         if (index >= effectiveIds.size) {
             Log.w(TAG, "❌ All splash App Open waterfall IDs exhausted")
@@ -235,14 +249,16 @@ object SplashAdPreloader {
                 request,
                 object : AdLoadCallback<AppOpenAd> {
                     override fun onAdLoaded(ad: AppOpenAd) {
+                        if (generation != preloadGeneration.get()) return
                         Log.d(TAG, "✅ [Splash:AppOpen] Ad loaded successfully: adUnitId=$adUnitId")
                         loadedAppOpen = ad
                         mainHandler.post { onFinished(true) }
                     }
 
                     override fun onAdFailedToLoad(error: LoadAdError) {
+                        if (generation != preloadGeneration.get()) return
                         Log.w(TAG, "❌ [Splash:AppOpen] Failed to load: adUnitId=$adUnitId, priority=$index, code=${error.code}, message='${error.message}'")
-                        preloadAppOpenWaterfall(ids, index + 1, onFinished)
+                        preloadAppOpenWaterfall(ids, index + 1, generation, onFinished)
                     }
                 }
             )
@@ -253,7 +269,7 @@ object SplashAdPreloader {
     }
 
     private fun preloadAppOpen(adUnitId: String, onFinished: (Boolean) -> Unit) {
-        preloadAppOpenWaterfall(listOf(adUnitId), 0, onFinished)
+        preloadAppOpenWaterfall(listOf(adUnitId), 0, onFinished = onFinished)
     }
 
     fun show(
@@ -341,6 +357,7 @@ object SplashAdPreloader {
                         }
                         else -> {
                             Log.d(TAG, "⚠️ Splash ad preload timed out or failed — proceeding")
+                            reset()
                             safeComplete()
                         }
                     }
@@ -358,6 +375,7 @@ object SplashAdPreloader {
                         }
                         else -> {
                             Log.d(TAG, "⚠️ Splash ad preload timed out or failed — proceeding")
+                            reset()
                             safeComplete()
                         }
                     }
@@ -412,7 +430,16 @@ object SplashAdPreloader {
 
         Log.d(AD_TAG, "[splash][interstitial] Interstitial ad show requested: activity=${activity.localClassName}")
         Log.d(TAG, "▶️ [Splash:Interstitial] Show requested: activity=${activity.localClassName}")
-        ad.show(activity)
+        try {
+            ad.show(activity)
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ [Splash:Interstitial] Exception calling ad.show: ${e.message}", e)
+            if (!isFallback) {
+                fallbackToAppOpen(activity, onComplete)
+            } else {
+                cleanupAndFinish(onComplete)
+            }
+        }
     }
 
     private fun showAppOpen(
@@ -453,7 +480,16 @@ object SplashAdPreloader {
         }
 
         Log.d(TAG, "▶️ [Splash:AppOpen] Show requested: activity=${activity.localClassName}")
-        ad.show(activity)
+        try {
+            ad.show(activity)
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ [Splash:AppOpen] Exception calling ad.show: ${e.message}", e)
+            if (!isFallback) {
+                fallbackToInterstitial(activity, onComplete)
+            } else {
+                cleanupAndFinish(onComplete)
+            }
+        }
     }
 
     private fun fallbackToInterstitial(activity: Activity, onComplete: () -> Unit) {
@@ -505,31 +541,21 @@ object SplashAdPreloader {
             return
         }
 
-        val rawAppOpenId = AdManager.getRawAppOpenAdId("splash")
-        val appOpenId = if (AdManager.isTestMode(activity) && !rawAppOpenId.isNullOrBlank()) {
-            AdManager.TestIds.APP_OPEN
-        } else {
-            rawAppOpenId
-        }
-        if (!appOpenId.isNullOrBlank() && !activity.isFinishing && !activity.isDestroyed && AdsInitializer.isSdkInitialized) {
-            val request = AdRequest.Builder(appOpenId).build()
-            try {
-                AppOpenAd.load(
-                    request,
-                    object : AdLoadCallback<AppOpenAd> {
-                        override fun onAdLoaded(loadedAd: AppOpenAd) {
-                            showAppOpen(activity, loadedAd, isFallback = true, onComplete = onComplete)
-                        }
-
-                        override fun onAdFailedToLoad(error: LoadAdError) {
-                            Log.w(TAG, "❌ [Splash:AppOpenFallback] Failed to load on-demand: code=${error.code}, message='${error.message}'")
-                            cleanupAndFinish(onComplete)
-                        }
-                    }
-                )
-            } catch (e: Exception) {
-                Log.e(TAG, "❌ [Splash:AppOpenFallback] Exception calling AppOpenAd.load: ${e.message}", e)
-                cleanupAndFinish(onComplete)
+        val appOpenIds = AdManager.resolveAppOpenIds(
+            AdManager.getAppOpenAdIds().ifEmpty { AdManager.getRawAppOpenAdIds("splash") },
+            activity
+        )
+        if (appOpenIds.isNotEmpty() && !activity.isFinishing && !activity.isDestroyed && AdsInitializer.isSdkInitialized) {
+            val generation = preloadGeneration.get()
+            preloadAppOpenWaterfall(appOpenIds, index = 0, generation = generation) { success ->
+                val loadedAd = loadedAppOpen
+                loadedAppOpen = null
+                if (success && loadedAd != null) {
+                    showAppOpen(activity, loadedAd, isFallback = true, onComplete = onComplete)
+                } else {
+                    Log.w(TAG, "❌ [Splash:AppOpenFallback] All fallback waterfall IDs failed")
+                    cleanupAndFinish(onComplete)
+                }
             }
         } else {
             cleanupAndFinish(onComplete)

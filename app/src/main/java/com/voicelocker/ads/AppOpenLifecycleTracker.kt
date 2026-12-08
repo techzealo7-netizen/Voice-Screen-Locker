@@ -54,10 +54,31 @@ object AppOpenLifecycleTracker {
     /** Call once, from your home/main screen's first composition. */
     fun markJourneyReady() {
         isSplashScreenActive = false
+        isFirstLaunch = false
         if (!isJourneyReady) {
             isJourneyReady = true
             Log.d(TAG, "✅ [app_open_resume] Journey reached main — resume ads now enabled")
         }
+    }
+
+    /** Silently preloads an App Open Resume ad so returning to the app shows it immediately. */
+    fun preloadResumeAd(context: android.content.Context) {
+        val appCtx = context.applicationContext
+        if (BillingManager.getInstance(appCtx).isPremiumUser()) return
+        if (!AdManager.isAppOpenResumeEnabled()) return
+        if (AppOpenAdManager.isAdAvailable()) return
+        val resumeIds = AdManager.getAppOpenResumeAdIds().ifEmpty {
+            listOfNotNull(AdManager.getAppOpenResumeAdId())
+        }
+        if (resumeIds.isEmpty()) return
+        AppOpenAdManager.loadAdWaterfall(
+            context = appCtx,
+            adUnitIds = resumeIds,
+            onLoaded = {
+                AppOpenAdManager.cancelPendingShow()
+                Log.d(TAG, "✅ [app_open_resume] Preloaded resume ad ready for instant show")
+            }
+        )
     }
 
     fun onActivityStarted() {
@@ -129,10 +150,10 @@ object AppOpenLifecycleTracker {
             return
         }
 
-        val cooldownHours = RemoteConfigManager.getAppOpenResumeCooldownHours().coerceAtLeast(1)
-        val cooldownMs = cooldownHours * 60 * 60 * 1000L
+        val cooldownHours = RemoteConfigManager.getAppOpenResumeCooldownHours().coerceAtLeast(0)
+        val cooldownMs = cooldownHours.toLong() * 60L * 60L * 1000L
         val elapsed = System.currentTimeMillis() - com.voicelocker.app.data.local.Store.lastResumeAdTime
-        if (com.voicelocker.app.data.local.Store.lastResumeAdTime > 0L && elapsed < cooldownMs) {
+        if (cooldownMs > 0L && com.voicelocker.app.data.local.Store.lastResumeAdTime > 0L && elapsed < cooldownMs) {
             val remainingMins = (cooldownMs - elapsed) / 60000L
             val remH = remainingMins / 60
             val remM = remainingMins % 60
@@ -148,9 +169,12 @@ object AppOpenLifecycleTracker {
             return
         }
 
-        Log.d(TAG, "🔄 [app_open_resume] Returning from background -> showing 'Ad is loading...' loader (${resumeIds.size} IDs)")
+        val alreadyLoaded = AppOpenAdManager.isAdAvailable()
+        Log.d(TAG, "🔄 [app_open_resume] Returning from background -> ${if (alreadyLoaded) "showing preloaded ad immediately" else "loading ad"} (${resumeIds.size} IDs, cooldown=${cooldownHours}h)")
         isHandlingResume = true
-        _isAdLoading.value = true
+        if (!alreadyLoaded) {
+            _isAdLoading.value = true
+        }
 
         var responded = false
 
@@ -169,9 +193,12 @@ object AppOpenLifecycleTracker {
                     },
                     onComplete = {
                         com.voicelocker.app.data.local.Store.lastResumeAdTime = System.currentTimeMillis()
-                        Log.d(TAG, "👋 [app_open_resume] Ad dismissed -> Cooldown reset to ${cooldownHours}h")
+                        Log.d(TAG, "👋 [app_open_resume] Ad dismissed -> Cooldown=${cooldownHours}h")
                         _isAdLoading.value = false
                         isHandlingResume = false
+                        if (cooldownHours == 0) {
+                            preloadResumeAd(activity.applicationContext)
+                        }
                     }
                 )
             },
