@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 
 object RewardedAdManager {
     private const val TAG = "RewardedAdManager"
+    private const val LOAD_TIMEOUT_MS = 8000L
 
     @Volatile
     private var isShowing = false
@@ -41,29 +42,44 @@ object RewardedAdManager {
             return
         }
 
-        val adUnitId = if (AdManager.isTestMode()) AdManager.TestIds.REWARDED else AdManager.getRewardedAdId()
+        val adUnitId = AdManager.getRewardedAdId()
+        if (adUnitId.isNullOrBlank()) {
+            Log.w(TAG, "⚠️ [Rewarded:Preload] Missing rewarded ad unit ID — skipping preload")
+            return
+        }
         isPreloading = true
         Log.d(TAG, "🚀 [Rewarded:Preload] Starting preload: adUnitId=$adUnitId")
 
         CoroutineScope(Dispatchers.Main).launch {
-            AdsInitializer.awaitReady()
+            val sdkReady = AdsInitializer.awaitReady()
+            if (!sdkReady) {
+                Log.w(TAG, "⚠️ [Rewarded:Preload] MobileAds not initialized — skipping preload")
+                isPreloading = false
+                return@launch
+            }
             val request = AdRequest.Builder(adUnitId).build()
-            RewardedAd.load(
-                request,
-                object : AdLoadCallback<RewardedAd> {
-                    override fun onAdLoaded(ad: RewardedAd) {
-                        Log.d(TAG, "✅ [Rewarded:Preload] Ad preloaded fresh: adUnitId=$adUnitId")
-                        preloadedAd = ad
-                        isPreloading = false
-                    }
+            try {
+                RewardedAd.load(
+                    request,
+                    object : AdLoadCallback<RewardedAd> {
+                        override fun onAdLoaded(ad: RewardedAd) {
+                            Log.d(TAG, "✅ [Rewarded:Preload] Ad preloaded fresh: adUnitId=$adUnitId")
+                            preloadedAd = ad
+                            isPreloading = false
+                        }
 
-                    override fun onAdFailedToLoad(error: LoadAdError) {
-                        Log.w(TAG, "❌ [Rewarded:Preload] Failed to load: code=${error.code}, message='${error.message}'")
-                        preloadedAd = null
-                        isPreloading = false
+                        override fun onAdFailedToLoad(error: LoadAdError) {
+                            Log.w(TAG, "❌ [Rewarded:Preload] Failed to load: code=${error.code}, message='${error.message}'")
+                            preloadedAd = null
+                            isPreloading = false
+                        }
                     }
-                }
-            )
+                )
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ [Rewarded:Preload] Failed to call RewardedAd.load: ${e.message}", e)
+                preloadedAd = null
+                isPreloading = false
+            }
         }
     }
 
@@ -71,6 +87,7 @@ object RewardedAdManager {
         activity: Activity,
         onLoading: (Boolean) -> Unit = {},
         onRewardEarned: () -> Unit,
+        onAdFailed: () -> Unit = {},
         onDismissed: () -> Unit = {}
     ) {
         if (BillingManager.getInstance(activity).isPremiumUser()) {
@@ -80,8 +97,16 @@ object RewardedAdManager {
             return
         }
 
+        if (!AdManager.isRewardedEnabled()) {
+            Log.d(TAG, "ℹ️ Rewarded ad disabled — invoking fallback failure callback")
+            onAdFailed()
+            onDismissed()
+            return
+        }
+
         if (isShowing) {
             Log.w(TAG, "⚠️ Already showing an ad")
+            onAdFailed()
             onDismissed()
             return
         }
@@ -90,38 +115,92 @@ object RewardedAdManager {
         if (readyAd != null) {
             preloadedAd = null
             Log.d(TAG, "⚡ Showing fresh preloaded rewarded ad")
-            showLoadedAd(activity, readyAd, onRewardEarned, onDismissed)
+            showLoadedAd(activity, readyAd, onRewardEarned, onAdFailed, onDismissed)
             return
         }
 
-        // If not preloaded, load and show
+        val adUnitId = AdManager.getRewardedAdId()
+        if (adUnitId.isNullOrBlank()) {
+            Log.w(TAG, "⚠️ [Rewarded:Runtime] Missing adUnitId — invoking fallback failure callback")
+            onAdFailed()
+            onDismissed()
+            return
+        }
+
+        // If not preloaded, load and show with timeout protection so user never gets stuck
         mainHandler.post { onLoading(true) }
-        val adUnitId = if (AdManager.isTestMode()) AdManager.TestIds.REWARDED else AdManager.getRewardedAdId()
         Log.d(TAG, "📡 [Rewarded:Runtime] Loading and showing: adUnitId=$adUnitId")
 
-        CoroutineScope(Dispatchers.Main).launch {
-            AdsInitializer.awaitReady()
-            val request = AdRequest.Builder(adUnitId).build()
-            RewardedAd.load(
-                request,
-                object : AdLoadCallback<RewardedAd> {
-                    override fun onAdLoaded(ad: RewardedAd) {
-                        Log.d(TAG, "✅ [Rewarded:Runtime] Loaded successfully")
-                        mainHandler.post {
-                            onLoading(false)
-                            showLoadedAd(activity, ad, onRewardEarned, onDismissed)
-                        }
-                    }
+        var settled = false
+        val timeoutRunnable = Runnable {
+            if (!settled) {
+                settled = true
+                Log.w(TAG, "⏱️ [Rewarded:Runtime] Load timed out after ${LOAD_TIMEOUT_MS}ms — invoking fallback failure callback")
+                onLoading(false)
+                onAdFailed()
+                onDismissed()
+            }
+        }
+        mainHandler.postDelayed(timeoutRunnable, LOAD_TIMEOUT_MS)
 
-                    override fun onAdFailedToLoad(error: LoadAdError) {
-                        Log.e(TAG, "❌ [Rewarded:Runtime] Failed to load: code=${error.code}, message='${error.message}'")
-                        mainHandler.post {
-                            onLoading(false)
-                            onDismissed()
+        CoroutineScope(Dispatchers.Main).launch {
+            val sdkReady = AdsInitializer.awaitReady(activity)
+            if (settled) return@launch
+            if (!sdkReady) {
+                Log.w(TAG, "⚠️ [Rewarded:Runtime] MobileAds not initialized — invoking fallback failure callback")
+                mainHandler.post {
+                    if (settled) return@post
+                    settled = true
+                    mainHandler.removeCallbacks(timeoutRunnable)
+                    onLoading(false)
+                    onAdFailed()
+                    onDismissed()
+                }
+                return@launch
+            }
+            val request = AdRequest.Builder(adUnitId).build()
+            try {
+                RewardedAd.load(
+                    request,
+                    object : AdLoadCallback<RewardedAd> {
+                        override fun onAdLoaded(ad: RewardedAd) {
+                            Log.d(TAG, "✅ [Rewarded:Runtime] Loaded successfully")
+                            mainHandler.post {
+                                if (settled) {
+                                    preloadedAd = ad
+                                    return@post
+                                }
+                                settled = true
+                                mainHandler.removeCallbacks(timeoutRunnable)
+                                onLoading(false)
+                                showLoadedAd(activity, ad, onRewardEarned, onAdFailed, onDismissed)
+                            }
+                        }
+
+                        override fun onAdFailedToLoad(error: LoadAdError) {
+                            Log.e(TAG, "❌ [Rewarded:Runtime] Failed to load: code=${error.code}, message='${error.message}'")
+                            mainHandler.post {
+                                if (settled) return@post
+                                settled = true
+                                mainHandler.removeCallbacks(timeoutRunnable)
+                                onLoading(false)
+                                onAdFailed()
+                                onDismissed()
+                            }
                         }
                     }
+                )
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ [Rewarded:Runtime] Exception calling RewardedAd.load: ${e.message}", e)
+                mainHandler.post {
+                    if (settled) return@post
+                    settled = true
+                    mainHandler.removeCallbacks(timeoutRunnable)
+                    onLoading(false)
+                    onAdFailed()
+                    onDismissed()
                 }
-            )
+            }
         }
     }
 
@@ -129,9 +208,11 @@ object RewardedAdManager {
         activity: Activity,
         ad: RewardedAd,
         onRewardEarned: () -> Unit,
+        onAdFailed: () -> Unit,
         onDismissed: () -> Unit
     ) {
-        if (isShowing) {
+        if (isShowing || activity.isFinishing || activity.isDestroyed) {
+            onAdFailed()
             onDismissed()
             return
         }
@@ -163,6 +244,7 @@ object RewardedAdManager {
                 isShowing = false
                 AdActivityGuard.endShowingAd()
                 mainHandler.post {
+                    onAdFailed()
                     onDismissed()
                     preload()
                 }

@@ -81,7 +81,12 @@ object InterstitialAdManager {
         Log.d(TAG, "[$screenKey][$adKey] Starting preload (${adUnitIds.size} waterfall IDs)")
 
         CoroutineScope(Dispatchers.Main).launch {
-            AdsInitializer.awaitReady()
+            val sdkReady = AdsInitializer.awaitReady()
+            if (!sdkReady) {
+                Log.w(TAG, "[$screenKey][$adKey] MobileAds not initialized — skipping preload")
+                isPreloadingMap[key] = false
+                return@launch
+            }
             loadWaterfallForPreload(
                 cacheKey = key,
                 screenKey = screenKey,
@@ -109,24 +114,29 @@ object InterstitialAdManager {
         Log.d(TAG, "[$screenKey][$adKey] Interstitial ad request sent: adUnitId=$adUnitId, index=$index")
 
         val request = AdRequest.Builder(adUnitId).build()
-        InterstitialAd.load(
-            request,
-            object : AdLoadCallback<InterstitialAd> {
-                override fun onAdLoaded(ad: InterstitialAd) {
-                    Log.d(TAG, "[$screenKey][$adKey] Interstitial ad loaded: adUnitId=$adUnitId")
-                    preloadedAds[cacheKey] = ad
-                    if (cacheKey.endsWith(":interstitial")) {
-                        preloadedAds[screenKey] = ad
+        try {
+            InterstitialAd.load(
+                request,
+                object : AdLoadCallback<InterstitialAd> {
+                    override fun onAdLoaded(ad: InterstitialAd) {
+                        Log.d(TAG, "[$screenKey][$adKey] Interstitial ad loaded: adUnitId=$adUnitId")
+                        preloadedAds[cacheKey] = ad
+                        if (cacheKey.endsWith(":interstitial")) {
+                            preloadedAds[screenKey] = ad
+                        }
+                        isPreloadingMap[cacheKey] = false
                     }
-                    isPreloadingMap[cacheKey] = false
-                }
 
-                override fun onAdFailedToLoad(error: LoadAdError) {
-                    Log.e(TAG, "[$screenKey][$adKey] Interstitial ad failed to load: code=${error.code}, message='${error.message}', adUnitId=$adUnitId")
-                    loadWaterfallForPreload(cacheKey, screenKey, adKey, adUnitIds, index + 1)
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        Log.e(TAG, "[$screenKey][$adKey] Interstitial ad failed to load: code=${error.code}, message='${error.message}', adUnitId=$adUnitId")
+                        loadWaterfallForPreload(cacheKey, screenKey, adKey, adUnitIds, index + 1)
+                    }
                 }
-            }
-        )
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "[$screenKey][$adKey] Exception calling InterstitialAd.load during preload: ${e.message}", e)
+            isPreloadingMap[cacheKey] = false
+        }
     }
 
     /**
@@ -251,7 +261,15 @@ object InterstitialAdManager {
 
         // ✅ Wait for SDK readiness before touching InterstitialAd.load(...)
         CoroutineScope(Dispatchers.Main).launch {
-            AdsInitializer.awaitReady()
+            val sdkReady = AdsInitializer.awaitReady(activity)
+            if (!sdkReady) {
+                Log.w(TAG, "[$screenKey][$adKey] MobileAds not initialized — skipping interstitial show")
+                mainHandler.post {
+                    onLoading(false)
+                    onComplete()
+                }
+                return@launch
+            }
             loadFromWaterfall(
                 activity   = activity,
                 adUnitIds  = effectiveIds,
@@ -287,26 +305,34 @@ object InterstitialAdManager {
 
         val request = AdRequest.Builder(adUnitId).build()
 
-        InterstitialAd.load(
-            request,
-            object : AdLoadCallback<InterstitialAd> {
+        try {
+            InterstitialAd.load(
+                request,
+                object : AdLoadCallback<InterstitialAd> {
 
-                override fun onAdLoaded(ad: InterstitialAd) {
-                    Log.d(TAG, "[$screenKey][$adKey] Interstitial ad loaded: adUnitId=$adUnitId")
-                    mainHandler.post {
-                        onLoading(false)
-                        mainHandler.postDelayed({
-                            showLoadedAd(activity, ad, screenKey, adKey, onComplete)
-                        }, 300L)
+                    override fun onAdLoaded(ad: InterstitialAd) {
+                        Log.d(TAG, "[$screenKey][$adKey] Interstitial ad loaded: adUnitId=$adUnitId")
+                        mainHandler.post {
+                            onLoading(false)
+                            mainHandler.postDelayed({
+                                showLoadedAd(activity, ad, screenKey, adKey, onComplete)
+                            }, 300L)
+                        }
+                    }
+
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        Log.e(TAG, "[$screenKey][$adKey] Interstitial ad failed to load: code=${error.code}, message='${error.message}', adUnitId=$adUnitId")
+                        loadFromWaterfall(activity, adUnitIds, index + 1, screenKey, adKey, onLoading, onComplete)
                     }
                 }
-
-                override fun onAdFailedToLoad(error: LoadAdError) {
-                    Log.e(TAG, "[$screenKey][$adKey] Interstitial ad failed to load: code=${error.code}, message='${error.message}', adUnitId=$adUnitId")
-                    loadFromWaterfall(activity, adUnitIds, index + 1, screenKey, adKey, onLoading, onComplete)
-                }
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "[$screenKey][$adKey] Exception calling InterstitialAd.load: ${e.message}", e)
+            mainHandler.post {
+                onLoading(false)
+                onComplete()
             }
-        )
+        }
     }
 
     private fun showLoadedAd(

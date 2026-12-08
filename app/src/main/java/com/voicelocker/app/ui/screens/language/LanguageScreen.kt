@@ -257,7 +257,6 @@ fun LanguageScreen(
             // Native Ad at the bottom with Inline Banner fallback
             AppNativeAdView(
                 screenKey = "language_screen",
-                template = 3,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp)

@@ -65,7 +65,6 @@ fun SecurityScreen(nav: NavHostController, flow: String) {
             }
         },
         adScreenKey = "set_pin_lock_screen",
-        nativeTemplate = 1,
         bottom = {
             AppButton(
                 text = "Done",

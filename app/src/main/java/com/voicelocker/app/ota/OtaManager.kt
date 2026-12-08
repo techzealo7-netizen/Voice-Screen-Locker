@@ -7,6 +7,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.remoteconfig.remoteConfig
 import com.voicelocker.ads.RemoteConfigManager
 import com.voicelocker.app.BuildConfig
+import com.voicelocker.app.data.local.Store
 import com.voicelocker.app.data.model.LockTheme
 import com.voicelocker.app.data.model.lockThemes
 import com.voicelocker.app.ota.cache.OtaCacheManager
@@ -15,14 +16,20 @@ import com.voicelocker.app.ota.security.OtaValidator
 import com.voicelocker.app.ota.security.ValidationResult
 import com.voicelocker.app.ota.worker.OtaSyncWorker
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Central orchestrator for the Silent OTA Update System.
@@ -34,24 +41,29 @@ object OtaManager {
     const val REMOTE_CONFIG_OTA_KEY = "ota_bundle_json"
     const val REMOTE_CONFIG_OTA_VERSION_KEY = "ota_bundle_version"
 
+    @Volatile
     private lateinit var cacheManager: OtaCacheManager
     private val scope = CoroutineScope(Dispatchers.IO)
+    private val inFlightDownloads = ConcurrentHashMap<String, Deferred<File?>>()
+    private val downloadSemaphore = Semaphore(4)
 
     private val _otaBundle = MutableStateFlow<OtaBundle>(OtaBundle.createDefault())
     val otaBundle: StateFlow<OtaBundle> = _otaBundle.asStateFlow()
 
-    @Volatile
-    private var isInitialized = false
+    private val cacheLoadStarted = AtomicBoolean(false)
+    private val syncStarted = AtomicBoolean(false)
 
-    fun init(context: Context) {
-        if (isInitialized) return
-        synchronized(this) {
-            if (isInitialized) return
-            val appContext = context.applicationContext
-            cacheManager = OtaCacheManager(appContext)
+    private fun ensureCacheManager(context: Context): OtaCacheManager {
+        if (!::cacheManager.isInitialized) {
+            cacheManager = OtaCacheManager(context.applicationContext)
+        }
+        return cacheManager
+    }
 
-            // 1. Immediately load local cached bundle for zero-latency offline start
-            val cached = cacheManager.loadActiveBundle()
+    private fun loadLocalCacheInternal(context: Context) {
+        val cm = ensureCacheManager(context)
+        try {
+            val cached = cm.loadActiveBundle()
             if (cached != null) {
                 val validation = OtaValidator.validateBundle(
                     cached.toJson(),
@@ -63,21 +75,41 @@ object OtaManager {
                     Log.d(TAG, "Loaded active OTA bundle v${cached.bundleVersion}")
                 } else {
                     Log.w(TAG, "Cached bundle invalid ($validation), rolling back")
-                    _otaBundle.value = cacheManager.performRollback()
+                    _otaBundle.value = cm.performRollback()
                 }
             } else {
                 Log.d(TAG, "No cached OTA bundle found. Using bundled default v${_otaBundle.value.bundleVersion}")
             }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed loading local OTA cache", e)
+        }
+    }
 
-            // 2. Schedule WorkManager for background periodic silent updates
+    fun initLocalCacheOnly(context: Context) {
+        val appContext = context.applicationContext
+        ensureCacheManager(appContext)
+        if (!cacheLoadStarted.compareAndSet(false, true)) return
+        scope.launch {
+            loadLocalCacheInternal(appContext)
+        }
+    }
+
+    fun init(context: Context) {
+        val appContext = context.applicationContext
+        initLocalCacheOnly(appContext)
+        if (!syncStarted.compareAndSet(false, true)) return
+
+        scope.launch {
+            // Schedule WorkManager for background periodic silent updates off the main thread
             schedulePeriodicSync(appContext)
 
-            // 3. Opportunistically check on app startup in background
-            scope.launch {
-                checkForUpdatesInternal(appContext)
+            // Opportunistically warm active lockscreen & free themes + check OTA updates in background
+            val warmUrls = (listOfNotNull(lockThemes.getOrNull(Store.themeIndex)?.wallpaperUrl) +
+                lockThemes.take(3).mapNotNull { it.wallpaperUrl }).distinct()
+            warmUrls.forEach { url ->
+                getOrDownloadWallpaper(appContext, url)
             }
-
-            isInitialized = true
+            checkForUpdatesInternal(appContext)
         }
     }
 
@@ -198,7 +230,9 @@ object OtaManager {
             LockTheme(
                 name = dt.name,
                 c1 = dt.c1,
-                c2 = dt.c2
+                c2 = dt.c2,
+                localAssetPath = dt.localAssetPath ?: getCachedThemeAsset(dt.wallpaperUrl)?.absolutePath,
+                wallpaperUrl = dt.wallpaperUrl
             )
         }
         return lockThemes + remoteThemes
@@ -206,8 +240,38 @@ object OtaManager {
 
     fun getCachedThemeAsset(wallpaperUrl: String?): File? {
         if (wallpaperUrl.isNullOrBlank() || !::cacheManager.isInitialized) return null
-        val filename = "theme_${wallpaperUrl.hashCode()}.webp"
-        return cacheManager.getAssetFile(filename)
+        return cacheManager.getAssetFile(OtaCacheManager.cacheFilenameForUrl(wallpaperUrl))
+            ?: cacheManager.getAssetFile("theme_${wallpaperUrl.hashCode()}.webp")
+    }
+
+    /**
+     * Returns a locally cached wallpaper file, downloading and caching it from [wallpaperUrl]
+     * on demand with single-flight deduplication across concurrent UI composables.
+     */
+    suspend fun getOrDownloadWallpaper(context: Context, wallpaperUrl: String?): File? {
+        if (wallpaperUrl.isNullOrBlank()) return null
+        initLocalCacheOnly(context)
+        getCachedThemeAsset(wallpaperUrl)?.let { return it }
+
+        val deferred = inFlightDownloads.computeIfAbsent(wallpaperUrl) { url ->
+            scope.async {
+                try {
+                    downloadSemaphore.withPermit {
+                        cacheManager.downloadAsset(
+                            remoteUrl = url,
+                            filename = OtaCacheManager.cacheFilenameForUrl(url)
+                        )
+                    }
+                } finally {
+                    inFlightDownloads.remove(url)
+                }
+            }
+        }
+        return try {
+            deferred.await()
+        } catch (_: Exception) {
+            null
+        }
     }
 
     fun getString(key: String, fallback: String): String {

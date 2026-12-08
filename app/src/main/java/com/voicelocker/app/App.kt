@@ -15,25 +15,48 @@ import com.voicelocker.app.data.local.Store
 import com.voicelocker.app.fcm.AppForegroundTracker
 import com.voicelocker.app.fcm.MessagingService
 import com.voicelocker.app.ota.OtaManager
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class App : Application(), Application.ActivityLifecycleCallbacks {
+
+    private val interactiveSdksStarted = AtomicBoolean(false)
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
         Store.init(this)
-        AdManager.init(this)
-        com.voicelocker.ads.BillingManager.getInstance(this)
-        OtaManager.init(this)
-        RemoteConfigManager.init(this)
         AppSessionManager.init(this)
-        if (ConsentManager.canRequestAds(this)) {
+        registerActivityLifecycleCallbacks(this)
+    }
+
+    /**
+     * Initializes interactive SDKs (Ads, Billing, Remote Config, OTA sync, FCM)
+     * when MainActivity opens, offloading disk I/O, WorkManager, and JSON parsing
+     * onto Dispatchers.IO so the main thread never stalls or contends on coarse locks.
+     */
+    fun ensureInteractiveSdksInitialized() {
+        if (!interactiveSdksStarted.compareAndSet(false, true)) return
+
+        val appCtx = applicationContext
+        AdManager.init(appCtx)
+        com.voicelocker.ads.BillingManager.getInstance(appCtx)
+
+        if (ConsentManager.canRequestAds(appCtx)) {
             Log.d("ADSMANAGER", "[app] Consent already available -> initializing MobileAds on startup")
-            AdsInitializer.initializeIfNeeded(this)
+            AdsInitializer.initializeIfNeeded(appCtx)
         } else {
             Log.d("ADSMANAGER", "[app] Consent not yet available -> MobileAds will initialize after consent flow in Splash")
         }
-        registerActivityLifecycleCallbacks(this)
-        initFCM()
+
+        appScope.launch {
+            OtaManager.init(appCtx)
+            RemoteConfigManager.init(appCtx)
+            initFCM()
+        }
     }
 
     override fun onActivityStarted(activity: Activity) {

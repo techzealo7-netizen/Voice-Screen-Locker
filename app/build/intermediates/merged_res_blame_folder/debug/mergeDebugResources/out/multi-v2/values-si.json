@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.voicelocker.app-mergeDebugResources-81:/values-si/values-si.xml",
+            "outputFile": "com.voicelocker.app-mergeDebugResources-83:/values-si/values-si.xml",
             "map": [
                 {
                     "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/d09a4c46cd29c4d66f4a9498fe193f55/transformed/browser-1.8.0/res/values-si/values-si.xml",
@@ -89,7 +89,7 @@
                     }
                 },
                 {
-                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/7acd703ff3b1776a9ec36fb9a23c9ce8/transformed/appcompat-1.2.0/res/values-si/values-si.xml",
+                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/c090f34b9494e17afa00879adcaaccb4/transformed/appcompat-1.7.0/res/values-si/values-si.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",

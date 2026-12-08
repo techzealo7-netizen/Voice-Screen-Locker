@@ -75,8 +75,7 @@ fun RecordScreen(nav: NavHostController) {
     Page(
         title = "Voice Lock",
         onBack = { nav.popBackStack() },
-        adScreenKey = "voice_record_screen",
-        nativeTemplate = 1
+        adScreenKey = "voice_record_screen"
     ) {
         StepDots(1)
         Spacer(Modifier.height(8.dp))

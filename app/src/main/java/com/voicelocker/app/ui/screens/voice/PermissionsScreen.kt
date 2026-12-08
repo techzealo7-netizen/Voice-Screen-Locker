@@ -181,7 +181,6 @@ fun PermissionsScreen(nav: NavHostController, flow: String = "voice") {
         title = "Permission Required",
         onBack = { nav.popBackStack() },
         adScreenKey = "voice_lock_screen",
-        nativeTemplate = 1,
         bottom = {
             AppButton(
                 text = "Done",

@@ -15,7 +15,9 @@ object AdManager {
         private set
 
     fun init(context: Context) {
-        appContext = context.applicationContext
+        val appCtx = context.applicationContext
+        appContext = appCtx
+        AdsInitializer.rememberContext(appCtx)
     }
 
     /**
@@ -82,9 +84,13 @@ object AdManager {
             Log.d(TAG, "❌ Banner[$screenKey] disabled in Remote Config")
             return null
         }
-        val id = RemoteConfigManager.getBannerAdId(screenKey)
-            ?: RemoteConfigManager.getBannerAdId("home_screen")
-            ?: RemoteConfigManager.getBannerAdId("splash")
+        val id = listOfNotNull(
+            RemoteConfigManager.getBannerAdId(screenKey)?.takeIf { isValidId(it) },
+            RemoteConfigManager.getBannerAdId("home_screen")?.takeIf { isValidId(it) },
+            RemoteConfigManager.getBannerAdId("language_screen")?.takeIf { isValidId(it) },
+            RemoteConfigManager.getBannerAdId("onboarding_screen")?.takeIf { isValidId(it) },
+            RemoteConfigManager.getBannerAdId("splash")?.takeIf { isValidId(it) }
+        ).firstOrNull()
         Log.d(TAG, "✅ Banner[$screenKey] → $id")
         return id
     }
@@ -194,14 +200,19 @@ object AdManager {
         }
     }
 
-    // ✅ Get raw interstitial waterfall IDs regardless of enabled flag (for fallback)
+        // ✅ Get raw interstitial waterfall IDs regardless of enabled flag (for fallback)
     fun getRawInterstitialIds(screenKey: String = "splash", adKey: String = "interstitial"): List<String> {
         return if (isTestMode()) {
             listOf(TestIds.INTERSTITIAL)
         } else {
-            val ids = RemoteConfigManager.getAdConfig(screenKey, adKey)?.ids?.toWaterfallList()
+            val direct = RemoteConfigManager.getAdConfig(screenKey, adKey)?.ids?.toWaterfallList()
                 ?.filter { isValidId(it) } ?: emptyList()
-            ids.ifEmpty { listOf(TestIds.INTERSTITIAL) }
+            if (direct.isNotEmpty()) return direct
+            listOf("splash", "language_screen", "onboarding_screen")
+                .firstNotNullOfOrNull { s ->
+                    RemoteConfigManager.getAdConfig(s, "interstitial")?.ids?.toWaterfallList()
+                        ?.filter { isValidId(it) }?.takeIf { it.isNotEmpty() }
+                } ?: emptyList()
         }
     }
 
@@ -312,8 +323,7 @@ object AdManager {
         return if (isTestMode()) {
             TestIds.APP_OPEN
         } else {
-            val id = RemoteConfigManager.getAdConfig(screenKey, "app_open")?.id?.takeIf { isValidId(it) }
-            id ?: TestIds.APP_OPEN
+            RemoteConfigManager.getAdConfig(screenKey, "app_open")?.id?.takeIf { isValidId(it) }
         }
     }
 
@@ -369,7 +379,7 @@ object AdManager {
     // (Add IDs to Remote Config later when needed)
     // =====================================================
 
-    fun getRewardedAdId(screenKey: String): String = TestIds.REWARDED
+    fun getRewardedAdId(screenKey: String): String? = getRewardedAdId()
 
     // =====================================================
     // NATIVE ADS
@@ -386,7 +396,13 @@ object AdManager {
             Log.d(TAG, "🧪 Native[$screenKey] → TEST ID")
             return TestIds.NATIVE
         }
-        val id = RemoteConfigManager.getNativeAdId(screenKey) ?: RemoteConfigManager.getNativeAdId("home_screen")
+        val id = listOfNotNull(
+            RemoteConfigManager.getNativeAdId(screenKey)?.takeIf { isValidId(it) },
+            RemoteConfigManager.getNativeAdId("home_screen")?.takeIf { isValidId(it) },
+            RemoteConfigManager.getNativeAdId("language_screen")?.takeIf { isValidId(it) },
+            RemoteConfigManager.getNativeAdId("onboarding_screen")?.takeIf { isValidId(it) },
+            RemoteConfigManager.getNativeAdId("splash")?.takeIf { isValidId(it) }
+        ).firstOrNull()
         Log.d(TAG, "✅ Native[$screenKey] → $id")
         return id ?: TestIds.NATIVE
     }
@@ -446,6 +462,9 @@ object AdManager {
     // =====================================================
 
     fun getPremiumDialogCrossInterstitialIds(): List<String> {
+        if (!isInterstitialEnabled("in_app_screen", "interstitial")) {
+            return emptyList()
+        }
         if (isTestMode()) {
             Log.d(TAG, "🧪 Premium Dialog Cross Interstitial → TEST ID")
             return listOf(TestIds.INTERSTITIAL)
@@ -471,17 +490,18 @@ object AdManager {
         return RemoteConfigManager.isRewardedEnabled()
     }
 
-    fun getRewardedAdId(): String {
+    fun getRewardedAdId(): String? {
         if (isTestMode()) {
-            Log.d(TAG, "🧪 Rewarded → TEST ID")
+            Log.d(TAG, "🧪 Rewarded → TEST ID (${TestIds.REWARDED})")
             return TestIds.REWARDED
         }
         val customId = RemoteConfigManager.getRewardedAdId()
         if (!customId.isNullOrBlank() && isValidId(customId)) {
-            Log.d(TAG, "✅ Rewarded (Remote Config) → $customId")
+            Log.d(TAG, "✅ Rewarded (Release Live Remote Config) → $customId")
             return customId
         }
-        return TestIds.REWARDED
+        Log.w(TAG, "⚠️ Rewarded → No valid live ad unit ID configured in Remote Config for release")
+        return null
     }
 
     fun getRewardTimeHr(): Int {

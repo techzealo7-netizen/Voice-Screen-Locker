@@ -27,6 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.withResumed
 import com.voicelocker.ads.AdManager
 import com.voicelocker.ads.AdsInitializer
 import com.voicelocker.ads.AppNativeAdView
@@ -52,7 +54,39 @@ fun SplashScreen(onDone: () -> Unit) {
     var isContinueEnabled by remember { mutableStateOf(RemoteConfigManager.isSplashContinueButtonEnabled()) }
     var canRequestAds by remember { mutableStateOf(ConsentManager.canRequestAds(context)) }
     var isProgressFinished by remember { mutableStateOf(false) }
+    var finishRequested by remember { mutableStateOf(false) }
+    var readyToNavigate by remember { mutableStateOf(false) }
+    var hasNavigated by remember { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
     val configVersion by RemoteConfigManager.configVersion.collectAsState()
+
+    LaunchedEffect(readyToNavigate) {
+        if (readyToNavigate && !hasNavigated) {
+            lifecycleOwner.lifecycle.withResumed {
+                if (!hasNavigated) {
+                    hasNavigated = true
+                    onDone()
+                }
+            }
+        }
+    }
+
+    fun requestFinishSplash() {
+        if (finishRequested) return
+        finishRequested = true
+        if (canRequestAds && activity != null) {
+            SplashAdPreloader.show(
+                activity = activity,
+                waitIfPreloading = true
+            ) {
+                AppOpenLifecycleTracker.isSplashScreenActive = false
+                readyToNavigate = true
+            }
+        } else {
+            AppOpenLifecycleTracker.isSplashScreenActive = false
+            readyToNavigate = true
+        }
+    }
 
     val isPremium = remember { BillingManager.getInstance(context).isPremiumUser() }
     val isNativeOrBannerEnabled = remember(configVersion) {
@@ -93,7 +127,8 @@ fun SplashScreen(onDone: () -> Unit) {
         }
 
         val consentJob = launch {
-            if (canRequestAds) {
+            val initiallyAllowed = canRequestAds
+            if (initiallyAllowed) {
                 Log.d("ADSMANAGER", "[splash] Consent already available -> initializing MobileAds & preloading splash ad")
                 AdsInitializer.initializeIfNeeded(context)
                 SplashAdPreloader.startPreload(context)
@@ -109,7 +144,7 @@ fun SplashScreen(onDone: () -> Unit) {
                 }
                 canRequestAds = allowed
                 Log.d("ADSMANAGER", "[splash] UMP consent completed: canRequestAds=$allowed")
-                if (allowed) {
+                if (allowed && !initiallyAllowed) {
                     AdsInitializer.initializeIfNeeded(context)
                     SplashAdPreloader.startPreload(context)
                 }
@@ -141,18 +176,7 @@ fun SplashScreen(onDone: () -> Unit) {
 
         // Step 6: If continue button is disabled, show ad immediately at end of progress bar
         if (!continueEnabled) {
-            if (canRequestAds && activity != null) {
-                SplashAdPreloader.show(
-                    activity = activity,
-                    waitIfPreloading = true
-                ) {
-                    AppOpenLifecycleTracker.isSplashScreenActive = false
-                    onDone()
-                }
-            } else {
-                AppOpenLifecycleTracker.isSplashScreenActive = false
-                onDone()
-            }
+            requestFinishSplash()
         }
     }
 
@@ -273,20 +297,8 @@ fun SplashScreen(onDone: () -> Unit) {
                 if (isContinueEnabled && isProgressFinished) {
                     Spacer(Modifier.height(8.dp))
                     Button(
-                        onClick = {
-                            if (canRequestAds && activity != null) {
-                                SplashAdPreloader.show(
-                                    activity = activity,
-                                    waitIfPreloading = true
-                                ) {
-                                    AppOpenLifecycleTracker.isSplashScreenActive = false
-                                    onDone()
-                                }
-                            } else {
-                                AppOpenLifecycleTracker.isSplashScreenActive = false
-                                onDone()
-                            }
-                        },
+                        onClick = { requestFinishSplash() },
+                        enabled = !finishRequested,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.White,
                             contentColor = Blue

@@ -42,12 +42,15 @@ fun ThemePreviewScreen(nav: NavHostController, i: Int) {
     val act = ctx as? Activity
     var loadingAd by remember { mutableStateOf(false) }
     val isPremium = BillingManager.getInstance(ctx).isPremiumUser()
-    val isUnlocked = Store.isThemeUnlocked(i, isPremium)
+    val canApply = Store.canApplyTheme(i, isPremium)
     var showUnlockDialog by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         InterstitialAdManager.preload("theme_screen", "inter_apply")
+        if (!canApply) {
+            com.voicelocker.ads.RewardedAdManager.preload()
+        }
     }
 
     val navigateToHome: () -> Unit = {
@@ -61,6 +64,8 @@ fun ThemePreviewScreen(nav: NavHostController, i: Int) {
 
     val applyThemeAndShowSuccess: () -> Unit = {
         Store.themeIndex = i
+        Store.consumeOneTimeThemeUnlock(i)
+        com.voicelocker.app.util.InAppReviewManager.markFeatureUsed(ctx)
         showSuccessDialog = true
     }
 
@@ -69,7 +74,6 @@ fun ThemePreviewScreen(nav: NavHostController, i: Int) {
         onBack = { nav.popBackStack() },
         scroll = false,
         adScreenKey = "theme_screen",
-        nativeTemplate = 1,
         bottom = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -115,7 +119,7 @@ fun ThemePreviewScreen(nav: NavHostController, i: Int) {
                 // Apply Button with solid blue fill and white text
                 Button(
                     onClick = {
-                        if (!isUnlocked) {
+                        if (!canApply) {
                             showUnlockDialog = true
                         } else {
                             CounterAdManager.onAction(
@@ -138,7 +142,7 @@ fun ThemePreviewScreen(nav: NavHostController, i: Int) {
                     )
                 ) {
                     Text(
-                        text = if (isUnlocked) "Apply" else "Unlock & Apply",
+                        text = if (canApply) "Apply" else "Unlock & Apply",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
                         fontFamily = InterFontFamily,
@@ -166,10 +170,12 @@ fun ThemePreviewScreen(nav: NavHostController, i: Int) {
                 showUnlockDialog = false
                 applyThemeAndShowSuccess()
             },
+            onFallbackUnlockOnce = {
+                showUnlockDialog = false
+                applyThemeAndShowSuccess()
+            },
             onBuyPremium = {
-                if (RemoteConfigManager.isInAppScreenEnabled()) {
-                    nav.navigate("premium")
-                }
+                nav.navigate("premium")
             }
         )
     }

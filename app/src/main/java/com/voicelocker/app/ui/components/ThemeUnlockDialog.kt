@@ -39,6 +39,7 @@ fun ThemeUnlockDialog(
     themeIndex: Int,
     onDismiss: () -> Unit,
     onUnlocked: () -> Unit,
+    onFallbackUnlockOnce: () -> Unit = onUnlocked,
     onBuyPremium: () -> Unit
 ) {
     val context = LocalContext.current
@@ -46,11 +47,16 @@ fun ThemeUnlockDialog(
     val c = MaterialTheme.colorScheme
     var loadingAd by remember { mutableStateOf(false) }
 
-    val rewardHours = remember { AdManager.getRewardTimeHr() }
+    val configVersion by com.voicelocker.ads.RemoteConfigManager.configVersion.collectAsState()
+    val rewardHours = remember(configVersion) { AdManager.getRewardTimeHr().coerceAtLeast(1) }
     val allThemes = com.voicelocker.app.ota.OtaManager.getAllThemes()
     val safeIdx = if (allThemes.isNotEmpty()) ((themeIndex % allThemes.size) + allThemes.size) % allThemes.size else 0
     val theme = allThemes.getOrNull(safeIdx) ?: lockThemes[0]
     var isDismissing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        RewardedAdManager.preload()
+    }
 
     val handleDismiss = {
         if (!loadingAd && !isDismissing) {
@@ -183,10 +189,21 @@ fun ThemeUnlockDialog(
                                             onUnlocked()
                                             onDismiss()
                                         },
+                                        onAdFailed = {
+                                            loadingAd = false
+                                            Store.grantOneTimeThemeUnlock(themeIndex)
+                                            context.toast("${theme.name} unlocked for one-time use")
+                                            onFallbackUnlockOnce()
+                                            onDismiss()
+                                        },
                                         onDismissed = {
                                             loadingAd = false
                                         }
                                     )
+                                } else {
+                                    Store.grantOneTimeThemeUnlock(themeIndex)
+                                    onFallbackUnlockOnce()
+                                    onDismiss()
                                 }
                             },
                             modifier = Modifier

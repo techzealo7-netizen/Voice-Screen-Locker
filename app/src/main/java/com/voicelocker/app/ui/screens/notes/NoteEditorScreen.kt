@@ -111,6 +111,7 @@ fun NoteEditorScreen(nav: NavHostController, id: String?) {
             }
             nav.popBackStack()
             Store.saveNotes(list)
+            com.voicelocker.app.util.InAppReviewManager.markFeatureUsed(ctx)
         }
     }
 

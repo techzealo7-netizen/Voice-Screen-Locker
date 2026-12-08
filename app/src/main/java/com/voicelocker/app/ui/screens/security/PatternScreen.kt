@@ -56,7 +56,6 @@ fun PatternScreen(nav: NavHostController) {
         onBack = { nav.popBackStack() },
         scroll = false,
         adScreenKey = "set_pattern_lock_screen",
-        nativeTemplate = 1,
         fallbackInlineBanner = false
     ) {
         StepDots(stage, err)

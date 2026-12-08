@@ -54,6 +54,7 @@ fun NavHostController.go(flow: String, from: String) {
         return
     }
     if (flow == "voice") Store.voiceEnabled = true
+    com.voicelocker.app.util.InAppReviewManager.markFeatureUsed(context)
     val popped = popBackStack(NavRoutes.MAIN, false)
     if (!popped) {
         navigateSafely(NavRoutes.MAIN) {
@@ -78,9 +79,13 @@ private var lastNavigationTimestamp = 0L
  * Safely navigates to [route], preventing duplicate screen pushes when multiple
  * buttons or elements are pressed concurrently.
  */
-fun NavHostController.navigateSafely(route: String, builder: (NavOptionsBuilder.() -> Unit)? = null) {
+fun NavHostController.navigateSafely(
+    route: String,
+    debounce: Boolean = true,
+    builder: (NavOptionsBuilder.() -> Unit)? = null
+) {
     val now = android.os.SystemClock.uptimeMillis()
-    if (now - lastNavigationTimestamp < 600L) {
+    if (debounce && now - lastNavigationTimestamp < 600L) {
         android.util.Log.d("Navigation", "Ignored concurrent navigation to $route (debounced)")
         return
     }

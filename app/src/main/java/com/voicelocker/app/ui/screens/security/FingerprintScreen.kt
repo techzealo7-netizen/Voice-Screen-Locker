@@ -53,8 +53,7 @@ fun FingerprintScreen(nav: NavHostController) {
     Page(
         title = if (Store.fingerprintEnabled) "Reset Fingerprint Lock" else "Fingerprint Lock",
         onBack = { nav.popBackStack() },
-        adScreenKey = "finger_print_screen",
-        nativeTemplate = 1
+        adScreenKey = "finger_print_screen"
     ) {
         StepDots(step = if (st == 2 || st == 3) 2 else 1, error = (st == 1))
         Spacer(Modifier.height(18.dp))

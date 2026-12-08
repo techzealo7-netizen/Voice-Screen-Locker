@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.voicelocker.app-mergeDebugResources-81:/values-et/values-et.xml",
+            "outputFile": "com.voicelocker.app-mergeDebugResources-83:/values-et/values-et.xml",
             "map": [
                 {
-                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/7acd703ff3b1776a9ec36fb9a23c9ce8/transformed/appcompat-1.2.0/res/values-et/values-et.xml",
+                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/c090f34b9494e17afa00879adcaaccb4/transformed/appcompat-1.7.0/res/values-et/values-et.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",

@@ -1,6 +1,7 @@
 package com.voicelocker.app.service
 
 import android.app.ActivityOptions
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.KeyguardManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,6 +16,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.provider.Settings
+import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,6 +42,7 @@ class LockService : Service() {
                     isLocked = true
                     Store.screenLocked = true
                     lastUnlock = 0L
+                    LockOverlayManager.onScreenOff()
                     startLock(c, screenOn = false)
                 }
                 Intent.ACTION_SCREEN_ON -> {
@@ -77,6 +80,12 @@ class LockService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        Store.init(this)
+        if (!Store.lockEnabled) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
         createNotificationChannels(this)
 
         val lockIntent = Intent(this, LockActivity::class.java).apply {
@@ -95,12 +104,26 @@ class LockService : Service() {
             .setOngoing(true)
             .setContentIntent(pendingIntent)
             .build()
-        ServiceCompat.startForeground(
-            this,
-            NOTIF_ID_SERVICE,
-            n,
-            if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
-        )
+
+        val fgsType = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+        try {
+            ServiceCompat.startForeground(this, NOTIF_ID_SERVICE, n, fgsType)
+        } catch (e: Exception) {
+            if (Build.VERSION.SDK_INT >= 31 && e is ForegroundServiceStartNotAllowedException) {
+                Log.w("LockService", "startForeground not allowed in background (intent=$intent)", e)
+                // If started via startForegroundService (non-null intent), stopping avoids
+                // ForegroundServiceDidNotStartInTimeException; for null START_STICKY restarts,
+                // keep the receiver-backed service alive while permitted.
+                if (intent != null) {
+                    stopSelf()
+                }
+            } else {
+                Log.e("LockService", "Failed to promote LockService to foreground", e)
+                if (intent != null) {
+                    stopSelf()
+                }
+            }
+        }
         return START_STICKY
     }
 
@@ -120,6 +143,9 @@ class LockService : Service() {
 
         @Volatile
         var lastUnlock = 0L
+
+        @Volatile
+        private var channelsCreated = false
 
         private val _isLockedFlow = MutableStateFlow(Store.screenLocked)
         val isLockedFlow: StateFlow<Boolean> = _isLockedFlow.asStateFlow()
@@ -143,6 +169,7 @@ class LockService : Service() {
         }
 
         fun createNotificationChannels(c: Context) {
+            if (channelsCreated) return
             if (Build.VERSION.SDK_INT >= 26) {
                 val nm = c.getSystemService(NotificationManager::class.java) ?: return
                 // Channel 1: Foreground Service persistent notification (low importance, silent)
@@ -169,6 +196,9 @@ class LockService : Service() {
                     setShowBadge(false)
                 }
                 nm.createNotificationChannel(fullscreenChannel)
+                channelsCreated = true
+            } else {
+                channelsCreated = true
             }
         }
 
@@ -177,92 +207,106 @@ class LockService : Service() {
             if (!Store.lockEnabled) return
             if (!isLocked && !Store.screenLocked && (System.currentTimeMillis() - lastUnlock < 1000L)) return
 
-            // 1. WakeLock: Keep CPU awake briefly so lock screen can display before sleeping
-            try {
-                val pm = c.getSystemService(Context.POWER_SERVICE) as? PowerManager
-                val wl = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "voicelocker:lock_wake")
-                wl?.acquire(3000L)
-            } catch (_: Exception) {}
-
             val km = c.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
             val keyguardLocked = km?.isKeyguardLocked == true
             val canOverlay = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c)
 
-            // 2. Attach un-bypassable WindowManager overlay shield whenever overlay permission is granted
-            //    and the system keyguard is not currently covering the screen.
-            if (canOverlay && !keyguardLocked && !com.voicelocker.app.util.isBiometricActive) {
-                if (screenOn) {
-                    LockOverlayManager.onScreenWake(c)
-                } else {
-                    LockOverlayManager.show(c, resetMode = true)
+            // When screen just turned OFF, do not acquire a WakeLock or launch LockActivity;
+            // pre-attach the overlay shield in PAUSED state so CPU/Compose can sleep immediately.
+            if (!screenOn) {
+                if (canOverlay && !keyguardLocked && !com.voicelocker.app.util.isBiometricActive) {
+                    LockOverlayManager.show(c, resetMode = true, resume = false)
                 }
+                return
             }
 
-            // 3. Launch LockActivity (needed above system keyguard when keyguardLocked == true,
-            //    and keeps top-app mic capability behind the overlay on Android 14/15 when awake).
+            // 1. Brief WakeLock only while waking & attaching UI when needed
+            val wl = if (!LockOverlayManager.isShowing) {
+                try {
+                    val pm = c.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                    pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "voicelocker:lock_wake")?.apply {
+                        acquire(1500L)
+                    }
+                } catch (_: Exception) {
+                    null
+                }
+            } else null
+
             try {
-                val intent = Intent(c, LockActivity::class.java).apply {
-                    addFlags(
-                        Intent.FLAG_ACTIVITY_NEW_TASK or
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                        Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                    )
+                // 2. Attach un-bypassable WindowManager overlay shield whenever overlay permission is granted
+                //    and the system keyguard is not currently covering the screen.
+                if (canOverlay && !keyguardLocked && !com.voicelocker.app.util.isBiometricActive) {
+                    LockOverlayManager.onScreenWake(c)
                 }
 
-                val options = if (Build.VERSION.SDK_INT >= 34) {
-                    ActivityOptions.makeBasic().apply {
-                        setPendingIntentBackgroundActivityStartMode(
-                            ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                // 3. Launch LockActivity (needed above system keyguard when keyguardLocked == true,
+                //    and keeps top-app mic capability behind the overlay on Android 14/15 when awake).
+                try {
+                    val intent = Intent(c, LockActivity::class.java).apply {
+                        addFlags(
+                            Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                            Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
                         )
                     }
-                } else null
 
-                if (canOverlay && !keyguardLocked && LockOverlayManager.isShowing) {
-                    // Overlay is already visibly protecting the screen; cancel banner & silently raise backing activity if allowed
-                    val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-                    nm?.cancel(NOTIF_ID_TRIGGER)
-                    if (screenOn) {
+                    val options = if (Build.VERSION.SDK_INT >= 34) {
+                        ActivityOptions.makeBasic().apply {
+                            setPendingIntentBackgroundActivityStartMode(
+                                ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                            )
+                        }
+                    } else null
+
+                    if (canOverlay && !keyguardLocked && LockOverlayManager.isShowing) {
+                        // Overlay is already visibly protecting the screen; cancel banner & silently raise backing activity if allowed
+                        val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                        nm?.cancel(NOTIF_ID_TRIGGER)
                         try {
                             c.startActivity(intent, options?.toBundle())
                         } catch (_: Exception) {}
+                        return
                     }
-                    return
-                }
 
-                createNotificationChannels(c)
+                    createNotificationChannels(c)
 
-                val pi = PendingIntent.getActivity(
-                    c,
-                    1001,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)
-                )
+                    val pi = PendingIntent.getActivity(
+                        c,
+                        1001,
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)
+                    )
 
-                // Post high-priority full-screen intent notification
-                val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-                val triggerNotif = NotificationCompat.Builder(c, CHANNEL_FULLSCREEN)
-                    .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
-                    .setContentTitle("Screen Locked")
-                    .setContentText("Tap to unlock")
-                    .setPriority(NotificationCompat.PRIORITY_MAX)
-                    .setCategory(NotificationCompat.CATEGORY_ALARM)
-                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                    .setFullScreenIntent(pi, true)
-                    .setAutoCancel(true)
-                    .setOngoing(false)
-                    .build()
-                nm?.notify(NOTIF_ID_TRIGGER, triggerNotif)
+                    // Post high-priority full-screen intent notification
+                    val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    val triggerNotif = NotificationCompat.Builder(c, CHANNEL_FULLSCREEN)
+                        .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+                        .setContentTitle("Screen Locked")
+                        .setContentText("Tap to unlock")
+                        .setPriority(NotificationCompat.PRIORITY_MAX)
+                        .setCategory(NotificationCompat.CATEGORY_ALARM)
+                        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                        .setFullScreenIntent(pi, true)
+                        .setAutoCancel(true)
+                        .setOngoing(false)
+                        .build()
+                    nm?.notify(NOTIF_ID_TRIGGER, triggerNotif)
 
-                try {
-                    c.startActivity(intent, options?.toBundle())
-                } catch (_: Exception) {
                     try {
-                        pi.send(c, 0, null, null, null, null, options?.toBundle())
-                    } catch (_: Exception) {}
+                        c.startActivity(intent, options?.toBundle())
+                    } catch (_: Exception) {
+                        try {
+                            pi.send(c, 0, null, null, null, null, options?.toBundle())
+                        } catch (_: Exception) {}
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("LockService", "Failed to start LockActivity", e)
                 }
-            } catch (e: Exception) {
-                android.util.Log.e("LockService", "Failed to start LockActivity", e)
+            } finally {
+                try {
+                    if (wl?.isHeld == true) wl.release()
+                } catch (_: Exception) {}
             }
         }
 
@@ -277,7 +321,15 @@ class LockService : Service() {
             val i = Intent(c, LockService::class.java)
             if (Store.lockEnabled) {
                 isLocked = Store.screenLocked
-                runCatching { ContextCompat.startForegroundService(c, i) }
+                try {
+                    ContextCompat.startForegroundService(c, i)
+                } catch (e: Exception) {
+                    if (Build.VERSION.SDK_INT >= 31 && e is ForegroundServiceStartNotAllowedException) {
+                        Log.w("LockService", "Background startForegroundService blocked; falling back safely", e)
+                    } else {
+                        Log.w("LockService", "startForegroundService failed: ${e.message}")
+                    }
+                }
             } else {
                 isLocked = false
                 Store.screenLocked = false

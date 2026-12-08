@@ -1,7 +1,10 @@
 package com.voicelocker.app.ui.screens.onboarding
 
 import android.app.Activity
+import android.content.res.Resources
+import android.graphics.BitmapFactory
 import android.util.Log
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -21,11 +24,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -41,7 +46,10 @@ import com.voicelocker.app.data.local.Store
 import com.voicelocker.app.ui.components.MaxContentWidth
 import com.voicelocker.app.ui.theme.Blue
 import com.voicelocker.app.ui.theme.InterFontFamily
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 private data class OnboardingPageData(
     val imageRes: Int,
@@ -83,6 +91,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     val context = LocalContext.current
     val view = LocalView.current
     var loadingAd by remember { mutableStateOf(false) }
+    var isFinishing by remember { mutableStateOf(false) }
 
     val dark = when (Store.themeMode) {
         1 -> false
@@ -152,8 +161,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                                 .height(artHeight),
                             contentAlignment = Alignment.Center
                         ) {
-                            Image(
-                                painter = painterResource(pageData.imageRes),
+                            SampledDrawableImage(
+                                resId = pageData.imageRes,
                                 contentDescription = pageData.title,
                                 modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Fit
@@ -214,6 +223,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 Button(
                     onClick = {
                         if (pager.currentPage == pages.size - 1) {
+                            if (isFinishing) return@Button
+                            isFinishing = true
                             val act = context as? Activity
                             Log.d("ADSMANAGER", "[onboarding_screen][interstitial] Interstitial show triggered on Let's Start click")
                             if (act != null) {
@@ -251,7 +262,6 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             // Native Ad at bottom of the Onboarding screen with same-size Inline Banner fallback
             AppNativeAdView(
                 screenKey = "onboarding_screen",
-                template = 3,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp)
@@ -259,5 +269,67 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         }
 
         AdLoadingDialog(isVisible = loadingAd)
+    }
+}
+
+private fun decodeSampledDrawable(res: Resources, @DrawableRes resId: Int, targetMaxPx: Int): ImageBitmap? {
+    val bounds = BitmapFactory.Options().apply {
+        inJustDecodeBounds = true
+        inScaled = false
+    }
+    BitmapFactory.decodeResource(res, resId, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+    var sampleSize = 1
+    while (
+        bounds.outWidth / (sampleSize * 2) >= targetMaxPx ||
+        bounds.outHeight / (sampleSize * 2) >= targetMaxPx
+    ) {
+        sampleSize *= 2
+    }
+
+    for (attempt in 0..1) {
+        try {
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize shl attempt
+                inScaled = false
+            }
+            val bmp = BitmapFactory.decodeResource(res, resId, opts)
+            if (bmp != null) return bmp.asImageBitmap()
+        } catch (_: OutOfMemoryError) {
+            System.gc()
+        }
+    }
+    return null
+}
+
+@Composable
+private fun SampledDrawableImage(
+    @DrawableRes resId: Int,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Fit
+) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+        val targetMaxPx = remember(maxWidth, maxHeight, density.density) {
+            val wPx = if (maxWidth.value.isFinite()) with(density) { maxWidth.toPx() }.roundToInt() else 720
+            val hPx = if (maxHeight.value.isFinite()) with(density) { maxHeight.toPx() }.roundToInt() else 720
+            maxOf(wPx, hPx).coerceIn(360, 900)
+        }
+        val bitmap by produceState<ImageBitmap?>(initialValue = null, key1 = resId, key2 = targetMaxPx) {
+            value = withContext(Dispatchers.IO) {
+                decodeSampledDrawable(context.resources, resId, targetMaxPx)
+            }
+        }
+        bitmap?.let {
+            Image(
+                bitmap = it,
+                contentDescription = contentDescription,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = contentScale
+            )
+        }
     }
 }

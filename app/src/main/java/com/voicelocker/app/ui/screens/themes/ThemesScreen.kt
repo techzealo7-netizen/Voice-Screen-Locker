@@ -7,6 +7,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavHostController
 import com.voicelocker.app.ui.navigation.navigateSafely
 import com.voicelocker.ads.AppAdaptiveBannerTop
@@ -35,11 +37,19 @@ fun ThemesScreen(nav: NavHostController) {
         RewardedAdManager.preload()
     }
 
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (unlockDialogThemeIndex == null && !com.voicelocker.ads.AdActivityGuard.isAdActiveOrJustDismissed()) {
+            Store.clearOneTimeThemeUnlock()
+        }
+        if (!RewardedAdManager.hasPreloadedAd()) {
+            RewardedAdManager.preload()
+        }
+    }
+
     Page(
         title = "Themes",
         onBack = { nav.popBackStack() },
         adScreenKey = "theme_screen",
-        nativeTemplate = 1,
         nativeAdOnTop = true,
         fallbackInlineBanner = false
     ) {
@@ -66,10 +76,11 @@ fun ThemesScreen(nav: NavHostController) {
                     Store.themeIndex = themeIdx
                     nav.navigateSafely("themePreview/$themeIdx")
                 },
+                onFallbackUnlockOnce = {
+                    nav.navigateSafely("themePreview/$themeIdx")
+                },
                 onBuyPremium = {
-                    if (RemoteConfigManager.isInAppScreenEnabled()) {
-                        nav.navigateSafely("premium")
-                    }
+                    nav.navigateSafely("premium")
                 }
             )
         }

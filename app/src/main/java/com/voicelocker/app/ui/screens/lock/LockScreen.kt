@@ -1,8 +1,15 @@
 package com.voicelocker.app.ui.screens.lock
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -72,10 +79,62 @@ fun LockScreen(
     val hasVoice = preview || (Store.voiceEnabled && Store.hasVoice)
     var mode by remember { mutableStateOf(LockMode.Voice) }
 
-    val now by produceState(Date()) {
-        while (true) {
-            value = Date()
-            delay(1000)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var now by remember { mutableStateOf(Date()) }
+    DisposableEffect(ctx, lifecycleOwner) {
+        val timeReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                now = Date()
+            }
+        }
+        var receiverRegistered = false
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_TICK)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        }
+        fun registerTimeReceiver() {
+            if (!receiverRegistered) {
+                runCatching {
+                    ContextCompat.registerReceiver(
+                        ctx,
+                        timeReceiver,
+                        filter,
+                        ContextCompat.RECEIVER_EXPORTED
+                    )
+                    receiverRegistered = true
+                }
+            }
+        }
+        fun unregisterTimeReceiver() {
+            if (receiverRegistered) {
+                runCatching { ctx.unregisterReceiver(timeReceiver) }
+                receiverRegistered = false
+            }
+        }
+
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            now = Date()
+            registerTimeReceiver()
+        }
+
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    now = Date()
+                    registerTimeReceiver()
+                }
+                Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> {
+                    unregisterTimeReceiver()
+                    speech.cancel()
+                }
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            unregisterTimeReceiver()
         }
     }
     var msg by remember { mutableStateOf("Private Voice Diary, Only yours") }

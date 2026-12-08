@@ -3,9 +3,6 @@ package com.voicelocker.app.ui.screens.premium
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -17,8 +14,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.HeadsetMic
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,33 +31,44 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.voicelocker.ads.AdLoadingDialog
+import com.voicelocker.ads.AdManager
 import com.voicelocker.ads.BillingManager
+import com.voicelocker.ads.InterstitialAdManager
 import com.voicelocker.ads.RemoteConfigManager
 import com.voicelocker.ads.findPreferredOffer
-import com.voicelocker.ads.hasFreeTrial
 import com.voicelocker.app.R
 import com.voicelocker.app.data.local.Store
-import com.voicelocker.app.ui.navigation.NavRoutes
 import com.voicelocker.app.ui.theme.InterFontFamily
 import com.voicelocker.app.util.toast
+import kotlinx.coroutines.launch
 
-private data class ComparisonFeature(
+private data class PaywallFeatureRow(
     val title: String,
-    val basic: Boolean,
-    val premium: Boolean
+    val subtitle: String,
+    val freeIncluded: Boolean,
+    val icon: ImageVector? = null,
+    val iconTint: Color = Color(0xFF2563EB),
+    val isNoAdsIcon: Boolean = false
 )
 
 @Composable
@@ -63,365 +79,459 @@ fun StartPaywallScreen(
     val ctx = LocalContext.current
     val activity = ctx as? android.app.Activity
     val scrollState = rememberScrollState()
+    val coroutineScope = rememberCoroutineScope()
 
     val billingManager = remember { BillingManager.getInstance(ctx) }
     val isPremiumUser by billingManager.isPremium.collectAsState()
     val productDetailsMap by billingManager.productDetailsMap.collectAsState()
 
+    var loadingAd by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         billingManager.querySubscriptions()
+        InterstitialAdManager.preload("in_app_screen", "interstitial")
+    }
+
+    // Remote config parameters
+    val configVersion by RemoteConfigManager.configVersion.collectAsState()
+    val crossPositionRight = remember(configVersion) { RemoteConfigManager.isStartFlowPaywallCrossPositionRight() }
+
+    // Cross icon is initially hidden and revealed only after the user taps START NOW
+    // and dismisses the Google Play price sheet without purchasing.
+    var isCrossVisible by remember { mutableStateOf(false) }
+    var awaitingBillingSheet by remember { mutableStateOf(false) }
+
+    var freeTrialEnabled by remember { mutableStateOf(true) }
+    var isDismissing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(billingManager) {
+        billingManager.purchaseFlowEvents.collect { event ->
+            if (!awaitingBillingSheet) return@collect
+            awaitingBillingSheet = false
+            when (event) {
+                is BillingManager.PurchaseFlowEvent.Canceled,
+                is BillingManager.PurchaseFlowEvent.Failed -> {
+                    if (!isPremiumUser) {
+                        isCrossVisible = true
+                    }
+                }
+                is BillingManager.PurchaseFlowEvent.Purchased -> Unit
+            }
+        }
+    }
+
+    val finishPaywall: () -> Unit = {
+        Store.onboarded = true
+        onContinue()
+    }
+
+    val handleProceed: (Boolean) -> Unit = { showDismissInter ->
+        if (!isDismissing) {
+            isDismissing = true
+            if (showDismissInter && activity != null && !isPremiumUser && AdManager.isInterstitialEnabled("in_app_screen", "interstitial")) {
+                InterstitialAdManager.show(
+                    activity = activity,
+                    screenKey = "in_app_screen",
+                    adKey = "interstitial",
+                    onLoading = { loadingAd = it }
+                ) {
+                    finishPaywall()
+                }
+            } else {
+                finishPaywall()
+            }
+        }
     }
 
     LaunchedEffect(isPremiumUser) {
         if (isPremiumUser) {
-            Store.onboarded = true
-            onContinue()
-        }
-    }
-
-    // Remote config parameters
-    val initialCrossVisible = remember { RemoteConfigManager.isStartFlowPaywallCrossVisible() }
-    val crossPositionRight = remember { RemoteConfigManager.isStartFlowPaywallCrossPositionRight() }
-
-    // Controls whether cross icon is visible:
-    // If cross_visible was false, it is initially hidden, but appears once Google Play sheet is dismissed/attempted
-    var hasSheetBeenDismissed by remember { mutableStateOf(false) }
-    val isCrossVisible = initialCrossVisible || hasSheetBeenDismissed
-
-    var freeTrialEnabled by remember { mutableStateOf(true) }
-
-    var isDismissing by remember { mutableStateOf(false) }
-
-    val handleProceed = {
-        if (!isDismissing) {
-            isDismissing = true
-            Store.onboarded = true
-            onContinue()
+            handleProceed(false)
         }
     }
 
     // Hardware back press behavior:
-    // If cross is visible -> dismisses paywall
-    // If cross is hidden -> reveals the cross icon on back press
+    // If cross is visible -> dismisses paywall; while hidden -> consume back press
     BackHandler(enabled = !isDismissing) {
         if (isCrossVisible) {
-            handleProceed()
-        } else {
-            hasSheetBeenDismissed = true
+            handleProceed(true)
         }
     }
 
     val features = remember {
         listOf(
-            ComparisonFeature("Voice screen lock", basic = true, premium = true),
-            ComparisonFeature("PIN & Pattern lock", basic = true, premium = true),
-            ComparisonFeature("Custom lock themes", basic = false, premium = true),
-            ComparisonFeature("Offline voice match", basic = false, premium = true),
-            ComparisonFeature("Ad-free experience", basic = false, premium = true),
-            ComparisonFeature("Premium experience", basic = false, premium = true),
-            ComparisonFeature("24/7 customer support", basic = false, premium = true)
+            PaywallFeatureRow(
+                title = "Voice Lock",
+                subtitle = "Unlock your app with your voice.",
+                freeIncluded = true,
+                icon = Icons.Filled.Mic,
+                iconTint = Color(0xFF1D88FE)
+            ),
+            PaywallFeatureRow(
+                title = "Fingerprint Lock",
+                subtitle = "Access quickly and securely.",
+                freeIncluded = true,
+                icon = Icons.Filled.Fingerprint,
+                iconTint = Color(0xFF22C55E)
+            ),
+            PaywallFeatureRow(
+                title = "Pattern Lock",
+                subtitle = "Draw a pattern to keep it private.",
+                freeIncluded = true,
+                icon = Icons.Filled.Apps,
+                iconTint = Color(0xFF2563EB)
+            ),
+            PaywallFeatureRow(
+                title = "Voice Notes",
+                subtitle = "Create ad-free private voice notes.",
+                freeIncluded = true,
+                icon = Icons.Filled.Description,
+                iconTint = Color(0xFF38BDF8)
+            ),
+            PaywallFeatureRow(
+                title = "Remove Ads",
+                subtitle = "Enjoy an ad-free experience.",
+                freeIncluded = false,
+                isNoAdsIcon = true
+            ),
+            PaywallFeatureRow(
+                title = "Wallpaper",
+                subtitle = "Access exclusive wallpapers.",
+                freeIncluded = false,
+                icon = Icons.Filled.Image,
+                iconTint = Color(0xFF4F46E5)
+            ),
+            PaywallFeatureRow(
+                title = "24/7 Customer Support",
+                subtitle = "Get help anytime, anywhere.",
+                freeIncluded = false,
+                icon = Icons.Filled.HeadsetMic,
+                iconTint = Color(0xFF2563EB)
+            )
         )
     }
 
     val colorScheme = MaterialTheme.colorScheme
     val isDark = colorScheme.background == Color(0xFF0E1320)
-    val pageBg = if (isDark) colorScheme.background else Color(0xFFF7F9FC)
+    val pageTopBg = if (isDark) Color(0xFF13223F) else Color(0xFFD7ECFF)
+    val pageMidBg = if (isDark) Color(0xFF0E1320) else Color(0xFFF3F8FF)
+    val pageBottomBg = if (isDark) Color(0xFF101B33) else Color(0xFFE3F0FF)
     val cardBg = if (isDark) colorScheme.surface else Color.White
-    val cardBorder = if (isDark) colorScheme.outline else Color(0xFFE2E8F0)
-    val primaryTextColor = if (isDark) colorScheme.onSurface else Color(0xFF0F172A)
-    val featureTextColor = if (isDark) colorScheme.onSurface else Color(0xFF1E293B)
-    val secondaryTextColor = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
-    val accentBlue = if (isDark) Color(0xFF60A5FA) else Color(0xFF2563EB)
+    val cardBorder = if (isDark) colorScheme.outline else Color(0xFFE2ECF8)
+    val primaryTextColor = if (isDark) colorScheme.onSurface else Color(0xFF0B1B3B)
+    val secondaryTextColor = if (isDark) Color(0xFF94A3B8) else Color(0xFF475569)
+    val accentBlue = if (isDark) Color(0xFF60A5FA) else Color(0xFF2474FF)
+    val premiumColTint = if (isDark) Color(0xFF2A2315) else Color(0xFFFFF5DF)
+    val premiumHeaderText = if (isDark) Color(0xFFFBBF24) else Color(0xFF8C5311)
     val activePlanBorder = if (isDark) Color(0xFF3B82F6) else Color(0xFF2563EB)
+
+    val pageBrush = remember(isDark) {
+        Brush.verticalGradient(
+            0.0f to pageTopBg,
+            0.35f to pageMidBg,
+            0.78f to pageMidBg,
+            1.0f to pageBottomBg
+        )
+    }
 
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(pageBg)
+            .background(pageBrush)
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
         val screenHeight = maxHeight
-        val stickyBarHeight = 96.dp
-        val gapAboveCta = 16.dp
+        val stickyBarHeight = 112.dp
+        val gapAboveCta = 12.dp
         val availableFirstFoldHeight = (screenHeight - stickyBarHeight - gapAboveCta).coerceAtLeast(460.dp)
 
-        // Smooth responsive interpolation factor based on available space (range 640dp to 920dp screen height)
+        // Smooth responsive sizing across screen heights (640dp..920dp)
         val t = ((screenHeight.value - 640f) / (920f - 640f)).coerceIn(0f, 1f)
-
-        val topBarVerticalPadding = (3.5f + t * 4.5f).dp
-        val heroTopOffset = (6f + t * 4f).dp
-        val heroHeight = (155f + t * 30f).dp
-        val cardVerticalPadding = (10f + t * 4f).dp
-
-        val topBarHeightEstimate = 34.dp + topBarVerticalPadding * 2
-        val cardBaseEstimate = cardVerticalPadding * 2 + (32 + 23 * features.size).dp
-        val baseSpacer = (8f + t * 10f).dp
-        val paddingSlots = (features.size * 2).coerceAtLeast(1)
-        val remainingForRows = availableFirstFoldHeight - topBarHeightEstimate - heroTopOffset - heroHeight - baseSpacer - cardBaseEstimate
-        val rowVerticalPadding = (remainingForRows.value / paddingSlots.toFloat()).coerceIn(5.5f, 16f).dp
-
-        // Dynamic spacer to ensure Comparison Card ends exactly gapAboveCta above sticky CTA bar
-        val estimatedCardHeight = cardBaseEstimate + (rowVerticalPadding * paddingSlots)
-        val spacerHeroToCard = (availableFirstFoldHeight - topBarHeightEstimate - heroTopOffset - heroHeight - estimatedCardHeight).coerceAtLeast(baseSpacer)
+        val bannerHeight = (88f + t * 26f).dp
+        val headerGap = (2f + t * 4f).dp
+        val cardSpacer = (10f + t * 6f).dp
+        val cardHeaderHeight = 38.dp
+        val cardFixedOverhead = bannerHeight + headerGap + 68.dp + cardSpacer + cardHeaderHeight + 48.dp
+        val perRowTarget = ((availableFirstFoldHeight - cardFixedOverhead).value / features.size.toFloat())
+            .coerceIn(38f, 52f).dp
 
         // Main scrollable body
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(bottom = stickyBarHeight + 20.dp) // Space so content scrolls above fixed bottom bar
+                .padding(bottom = stickyBarHeight + 16.dp)
         ) {
-            // First Fold (Top Bar + Hero Illustration + Comparison Card)
-            // Sized so that on ALL devices of different pixel densities / aspect ratios,
-            // the Comparison Card ends cleanly gapAboveCta (16.dp) above the sticky CTA bar.
+            // First Fold: Top banner + Go Premium + Features Comparison Card + Guidelines
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = availableFirstFoldHeight)
+                    .heightIn(min = availableFirstFoldHeight),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Top Bar with Dismiss Cross (Position controlled by remote config)
+                // Header Box: Dismiss Cross overlaps top corner beside the centered crown banner
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = topBarVerticalPadding)
+                        .padding(top = 6.dp, start = 16.dp, end = 16.dp)
                 ) {
+                    Image(
+                        painter = painterResource(R.drawable.premium_banner_1),
+                        contentDescription = "Premium Crown",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 4.dp)
+                            .height(bannerHeight)
+                            .aspectRatio(495f / 200f)
+                    )
+
                     if (isCrossVisible) {
                         Box(
                             modifier = Modifier
-                                .align(if (crossPositionRight) Alignment.CenterEnd else Alignment.CenterStart)
+                                .align(if (crossPositionRight) Alignment.TopEnd else Alignment.TopStart)
+                                .padding(top = 4.dp)
                                 .size(34.dp)
+                                .shadow(if (isDark) 0.dp else 2.dp, CircleShape)
                                 .clip(CircleShape)
-                                .background(if (isDark) Color(0xFF1E293B) else Color.Black.copy(alpha = 0.07f))
-                                .clickable(enabled = !isDismissing) { handleProceed() },
+                                .background(
+                                    if (isDark) Color(0xFF1E293B).copy(alpha = 0.9f)
+                                    else Color.White.copy(alpha = 0.88f)
+                                )
+                                .clickable(enabled = !isDismissing) { handleProceed(true) },
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Close",
-                                tint = if (isDark) Color(0xFFCBD5E1) else Color(0xFF475569),
+                                tint = if (isDark) Color(0xFFCBD5E1) else Color(0xFF334155),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
                     }
                 }
 
-                // Moves top illustration a little down from top bar
-                Spacer(Modifier.height(heroTopOffset))
+                Spacer(Modifier.height(headerGap))
 
-                // Top Hero Illustration Section: Voice locker emblem with circular arrows and 4 stroke badges
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(heroHeight)
-                        .padding(horizontal = 16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    val canvasSize = (heroHeight - 12.dp).coerceAtMost(170.dp)
-                    // Circular connecting arrows drawn in background
-                    Canvas(modifier = Modifier.size(canvasSize)) {
-                        val strokeW = 4.dp.toPx()
-                        val arrowColor = Color(0xFFF59E0B).copy(alpha = 0.85f) // Warm golden amber
+                // Title: "Go Premium"
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(color = primaryTextColor, fontWeight = FontWeight.ExtraBold)) {
+                            append("Go ")
+                        }
+                        withStyle(SpanStyle(color = accentBlue, fontWeight = FontWeight.ExtraBold)) {
+                            append("Premium")
+                        }
+                    },
+                    fontSize = 27.sp,
+                    fontFamily = InterFontFamily,
+                    textAlign = TextAlign.Center
+                )
 
-                        // Arc 1 (Top right to bottom left)
-                        drawArc(
-                            color = arrowColor,
-                            startAngle = 200f,
-                            sweepAngle = 100f,
-                            useCenter = false,
-                            topLeft = Offset(14.dp.toPx(), 14.dp.toPx()),
-                            size = Size(size.width - 28.dp.toPx(), size.height - 28.dp.toPx()),
-                            style = Stroke(width = strokeW, cap = StrokeCap.Round)
-                        )
+                Spacer(Modifier.height(4.dp))
 
-                        // Arc 2 (Bottom left to top right)
-                        drawArc(
-                            color = arrowColor,
-                            startAngle = 20f,
-                            sweepAngle = 100f,
-                            useCenter = false,
-                            topLeft = Offset(14.dp.toPx(), 14.dp.toPx()),
-                            size = Size(size.width - 28.dp.toPx(), size.height - 28.dp.toPx()),
-                            style = Stroke(width = strokeW, cap = StrokeCap.Round)
-                        )
-                    }
+                // Subtitle matching reference screenshot
+                Text(
+                    text = "Unlock all features and keep your app\nmore secure and private.",
+                    fontSize = 13.5.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Normal,
+                    fontFamily = InterFontFamily,
+                    color = secondaryTextColor,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 24.dp)
+                )
 
-                    // Center Icon Emblem
-                    Box(
-                        modifier = Modifier
-                            .size(68.dp)
-                            .shadow(8.dp, RoundedCornerShape(20.dp), spotColor = Color(0xFF2563EB).copy(alpha = 0.35f))
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8))
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.ia_app_icon),
-                            contentDescription = "App Icon",
-                            modifier = Modifier
-                                .size(46.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                        )
-                    }
+                Spacer(Modifier.height(cardSpacer))
 
-                    // 4 Stroked Feature Badges with comfortable spacing matching reference
-                    HeroFeatureBadge(
-                        icon = "🎙️",
-                        text = "Voice Lock",
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(start = 10.dp, top = 4.dp)
-                    )
-
-                    HeroFeatureBadge(
-                        icon = "🔢",
-                        text = "PIN & Pattern",
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(end = 10.dp, top = 4.dp)
-                    )
-
-                    HeroFeatureBadge(
-                        icon = "📸",
-                        text = "Intruder Alert",
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(start = 12.dp, bottom = 4.dp)
-                    )
-
-                    HeroFeatureBadge(
-                        icon = "🎨",
-                        text = "4K Themes",
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(end = 12.dp, bottom = 4.dp)
-                    )
-                }
-
-                Spacer(Modifier.height(spacerHeroToCard))
-
-                // Comparison Card (White container with Basic vs Premium columns)
+                // Features Comparison Card
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                        .shadow(elevation = if (isDark) 0.dp else 2.dp, shape = RoundedCornerShape(20.dp)),
+                        .shadow(elevation = if (isDark) 0.dp else 4.dp, shape = RoundedCornerShape(20.dp)),
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = cardBg),
                     border = BorderStroke(1.dp, cardBorder)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = cardVerticalPadding)
-                    ) {
-                        // Header row
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        // Continuous soft gold background strip behind the Premium column
                         Row(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 8.dp),
+                                .matchParentSize()
+                                .padding(horizontal = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Spacer(Modifier.weight(1f))
-                            Text(
-                                text = "BASIC",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = InterFontFamily,
-                                color = secondaryTextColor,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.width(52.dp)
+                            Box(
+                                modifier = Modifier
+                                    .width(78.dp)
+                                    .fillMaxHeight()
+                                    .background(premiumColTint)
                             )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = "PREMIUM",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = InterFontFamily,
-                                color = accentBlue,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.width(68.dp)
-                            )
+                            Spacer(Modifier.width(52.dp))
                         }
 
-                        HorizontalDivider(
-                            color = if (isDark) colorScheme.outline else Color(0xFFF1F5F9),
-                            thickness = 1.dp
-                        )
-
-                        // Feature list rows
-                        features.forEachIndexed { index, item ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 4.dp)
+                        ) {
+                            // Header Row: Features | Crown Premium | Free
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = rowVerticalPadding),
+                                    .height(cardHeaderHeight),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = item.title,
-                                    fontSize = 13.5.sp,
-                                    fontWeight = FontWeight.Normal,
+                                    text = "Features",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
                                     fontFamily = InterFontFamily,
-                                    color = featureTextColor,
+                                    color = primaryTextColor,
                                     modifier = Modifier.weight(1f)
                                 )
 
-                                // Basic column status
-                                Box(
-                                    modifier = Modifier.width(52.dp),
-                                    contentAlignment = Alignment.Center
+                                Row(
+                                    modifier = Modifier.width(78.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    if (item.basic) {
-                                        Icon(
-                                            imageVector = Icons.Default.Check,
-                                            contentDescription = "Included",
-                                            tint = Color(0xFF22C55E),
-                                            modifier = Modifier.size(18.dp)
+                                    CrownIcon(
+                                        color = Color(0xFFD97706),
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Spacer(Modifier.width(3.dp))
+                                    Text(
+                                        text = "Premium",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = InterFontFamily,
+                                        color = premiumHeaderText
+                                    )
+                                }
+
+                                Text(
+                                    text = "Free",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontFamily = InterFontFamily,
+                                    color = secondaryTextColor,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.width(52.dp)
+                                )
+                            }
+
+                            HorizontalDivider(
+                                color = if (isDark) colorScheme.outline else Color(0xFFEAF1F8),
+                                thickness = 1.dp
+                            )
+
+                            // 7 Feature Rows
+                            features.forEachIndexed { index, item ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = perRowTarget)
+                                        .padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    // Feature Icon
+                                    Box(
+                                        modifier = Modifier.size(28.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (item.isNoAdsIcon) {
+                                            NoAdsBadgeIcon(modifier = Modifier.size(22.dp))
+                                        } else if (item.icon != null) {
+                                            Icon(
+                                                imageVector = item.icon,
+                                                contentDescription = null,
+                                                tint = item.iconTint,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                        }
+                                    }
+
+                                    Spacer(Modifier.width(10.dp))
+
+                                    // Feature Title + Subtitle
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = item.title,
+                                            fontSize = 13.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            fontFamily = InterFontFamily,
+                                            color = primaryTextColor,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
-                                    } else {
-                                        Icon(
-                                            imageVector = Icons.Default.Close,
-                                            contentDescription = "Not included",
-                                            tint = Color(0xFFEF4444),
-                                            modifier = Modifier.size(18.dp)
+                                        Text(
+                                            text = item.subtitle,
+                                            fontSize = 10.5.sp,
+                                            lineHeight = 13.sp,
+                                            fontWeight = FontWeight.Normal,
+                                            fontFamily = InterFontFamily,
+                                            color = secondaryTextColor,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+
+                                    // Premium column status (Always golden check)
+                                    Box(
+                                        modifier = Modifier.width(78.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        StatusCircleBadge(
+                                            included = true,
+                                            fillColor = Color(0xFFF59E0B)
+                                        )
+                                    }
+
+                                    // Free column status (Gray check or X)
+                                    Box(
+                                        modifier = Modifier.width(52.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        StatusCircleBadge(
+                                            included = item.freeIncluded,
+                                            fillColor = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
                                         )
                                     }
                                 }
 
-                                Spacer(Modifier.width(8.dp))
-
-                                // Premium column status (Always included)
-                                Box(
-                                    modifier = Modifier.width(68.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Check,
-                                        contentDescription = "Included",
-                                        tint = Color(0xFF22C55E),
-                                        modifier = Modifier.size(18.dp)
+                                if (index < features.lastIndex) {
+                                    HorizontalDivider(
+                                        color = if (isDark) colorScheme.outline.copy(alpha = 0.55f) else Color(0xFFF1F5F9),
+                                        thickness = 0.7.dp
                                     )
                                 }
-                            }
-
-                            if (index < features.lastIndex) {
-                                HorizontalDivider(
-                                    color = if (isDark) colorScheme.outline.copy(alpha = 0.6f) else Color(0xFFF8FAFC),
-                                    thickness = 0.5.dp
-                                )
                             }
                         }
                     }
                 }
+
+                Spacer(Modifier.height(12.dp))
+
+                // Guideline text matching reference screenshot
+                Text(
+                    text = "Your subscription will auto-renew unless canceled,\nas per Google Play Store guidelines.",
+                    fontSize = 11.5.sp,
+                    lineHeight = 16.sp,
+                    fontFamily = InterFontFamily,
+                    color = secondaryTextColor,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                )
             }
 
-            Spacer(Modifier.height(gapAboveCta))
+            Spacer(Modifier.height(18.dp))
 
-            // Enable Free Trial Card with Toggle
+            // Scrollable Plan Details & Free Trial Toggle (below initial fold / reached via Subscription Details)
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -461,7 +571,6 @@ fun StartPaywallScreen(
 
             Spacer(Modifier.height(10.dp))
 
-            // Price Plan Card (Active selected outline matching reference)
             val trialDetails = productDetailsMap[BillingManager.PRODUCT_START_WEEKLY_TRIAL]
             val dynamicTrialPrice = trialDetails
                 ?.findPreferredOffer(preferFreeTrial = true)
@@ -490,9 +599,7 @@ fun StartPaywallScreen(
                     .padding(horizontal = 16.dp)
                     .shadow(elevation = if (isDark) 0.dp else 1.dp, shape = RoundedCornerShape(16.dp)),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = planCardBg
-                ),
+                colors = CardDefaults.cardColors(containerColor = planCardBg),
                 border = BorderStroke(2.dp, activePlanBorder)
             ) {
                 Row(
@@ -580,63 +687,19 @@ fun StartPaywallScreen(
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
-
-            // Disclaimer text
-            Text(
-                text = if (freeTrialEnabled) {
-                    "Subscriptions renew automatically after trial. Cancel anytime in Google Play. By continuing, you agree to our Terms and Privacy Policy."
-                } else {
-                    "Subscriptions renew automatically each week. Cancel anytime in Google Play. By continuing, you agree to our Terms and Privacy Policy."
-                },
-                fontSize = 11.5.sp,
-                fontFamily = InterFontFamily,
-                color = secondaryTextColor,
-                textAlign = TextAlign.Center,
-                lineHeight = 16.sp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
-            )
-
-            Spacer(Modifier.height(8.dp))
-
-            // Privacy Policy link centered in row inside the scroll above the CTA button
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Privacy Policy",
-                    fontSize = 12.sp,
-                    fontFamily = InterFontFamily,
-                    color = secondaryTextColor,
-                    textDecoration = TextDecoration.Underline,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .clickable {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://sites.google.com/view/voicelockscren/home"))
-                            runCatching { ctx.startActivity(intent) }
-                        }
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
-                )
-            }
-
             Spacer(Modifier.height(16.dp))
         }
 
-        // Fixed Bottom Sticky Bar
+        // Fixed Bottom Sticky Bar matching reference CTA + Footer Links
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .background(
                     Brush.verticalGradient(
-                        0.0f to pageBg.copy(alpha = 0f),
-                        0.08f to pageBg,
-                        1.0f to pageBg
+                        0.0f to pageBottomBg.copy(alpha = 0f),
+                        0.15f to pageBottomBg.copy(alpha = 0.96f),
+                        1.0f to pageBottomBg
                     )
                 )
                 .padding(horizontal = 20.dp, vertical = 10.dp),
@@ -649,84 +712,220 @@ fun StartPaywallScreen(
             }
             val activeOffer = productDetailsMap[activeProductId]
                 ?.findPreferredOffer(preferFreeTrial = freeTrialEnabled)
-            val hasFreeTrial = freeTrialEnabled && activeOffer.hasFreeTrial()
 
-            Button(
-                onClick = {
-                    hasSheetBeenDismissed = true
-                    if (activity != null) {
-                        billingManager.launchPurchaseFlow(
-                            activity = activity,
-                            productId = activeProductId,
-                            selectedOfferToken = activeOffer?.offerToken,
-                            onFailure = { errorMsg ->
-                                ctx.toast(errorMsg)
-                            }
-                        )
-                    }
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B80FF)),
-                shape = RoundedCornerShape(26.dp),
+            val ctaGradient = Brush.horizontalGradient(
+                listOf(
+                    Color(0xFF36B3FF),
+                    Color(0xFF1D74FF),
+                    Color(0xFF2C86FF)
+                )
+            )
+
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .height(54.dp)
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = RoundedCornerShape(27.dp),
+                        ambientColor = Color(0xFF1D74FF),
+                        spotColor = Color(0xFF1D74FF)
+                    )
+                    .clip(RoundedCornerShape(27.dp))
+                    .background(ctaGradient)
+                    .clickable {
+                        if (activity != null) {
+                            awaitingBillingSheet = true
+                            billingManager.launchPurchaseFlow(
+                                activity = activity,
+                                productId = activeProductId,
+                                selectedOfferToken = activeOffer?.offerToken,
+                                onFailure = { errorMsg ->
+                                    awaitingBillingSheet = false
+                                    isCrossVisible = true
+                                    ctx.toast(errorMsg)
+                                }
+                            )
+                        }
+                    },
+                contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = if (hasFreeTrial) "Continue for Free" else "Continue",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    fontFamily = InterFontFamily,
-                    color = Color.White
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_pro),
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(Color.White),
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = "START NOW",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = InterFontFamily,
+                        color = Color.White,
+                        letterSpacing = 0.5.sp
+                    )
+                }
             }
 
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(10.dp))
 
-            Text(
-                text = if (hasFreeTrial) "No payment now" else "Cancel anytime in Google Play",
-                fontSize = 12.sp,
-                fontFamily = InterFontFamily,
-                color = secondaryTextColor
-            )
+            // Footer Row: Privacy Policy | Subscription Details
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://sites.google.com/view/voicelockscren/home"))
+                            runCatching { ctx.startActivity(intent) }
+                        }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.VerifiedUser,
+                        contentDescription = null,
+                        tint = accentBlue,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = "Privacy Policy",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = InterFontFamily,
+                        color = accentBlue,
+                        textDecoration = TextDecoration.Underline
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 10.dp)
+                        .width(1.dp)
+                        .height(14.dp)
+                        .background(if (isDark) colorScheme.outline else Color(0xFFCBD5E1))
+                )
+
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable {
+                            coroutineScope.launch {
+                                scrollState.animateScrollTo(scrollState.maxValue)
+                            }
+                        }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Description,
+                        contentDescription = null,
+                        tint = accentBlue,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = "Subscription Details",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = InterFontFamily,
+                        color = accentBlue,
+                        textDecoration = TextDecoration.Underline
+                    )
+                }
+            }
         }
+
+        AdLoadingDialog(isVisible = loadingAd)
     }
 }
 
-/**
- * Capsule badge with rounded corners, subtle shadow, and clean stroke border
- * matching the reference illustration around the central logo.
- */
 @Composable
-private fun HeroFeatureBadge(
-    icon: String,
-    text: String,
+private fun StatusCircleBadge(
+    included: Boolean,
+    fillColor: Color
+) {
+    Box(
+        modifier = Modifier
+            .size(21.dp)
+            .clip(CircleShape)
+            .background(fillColor),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = if (included) Icons.Filled.Check else Icons.Filled.Close,
+            contentDescription = if (included) "Included" else "Not included",
+            tint = Color.White,
+            modifier = Modifier.size(13.dp)
+        )
+    }
+}
+
+@Composable
+private fun CrownIcon(
+    color: Color,
     modifier: Modifier = Modifier
 ) {
-    val colorScheme = MaterialTheme.colorScheme
-    val isDark = colorScheme.background == Color(0xFF0E1320)
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val path = Path().apply {
+            moveTo(w * 0.1f, h * 0.78f)
+            lineTo(w * 0.04f, h * 0.28f)
+            lineTo(w * 0.30f, h * 0.52f)
+            lineTo(w * 0.50f, h * 0.16f)
+            lineTo(w * 0.70f, h * 0.52f)
+            lineTo(w * 0.96f, h * 0.28f)
+            lineTo(w * 0.90f, h * 0.78f)
+            close()
+        }
+        drawPath(path = path, color = color)
+        drawLine(
+            color = color,
+            start = Offset(w * 0.14f, h * 0.90f),
+            end = Offset(w * 0.86f, h * 0.90f),
+            strokeWidth = h * 0.11f,
+            cap = StrokeCap.Round
+        )
+    }
+}
 
-    Surface(
+@Composable
+private fun NoAdsBadgeIcon(modifier: Modifier = Modifier) {
+    Box(
         modifier = modifier
-            .shadow(elevation = if (isDark) 0.dp else 2.dp, shape = RoundedCornerShape(20.dp)),
-        shape = RoundedCornerShape(20.dp),
-        color = if (isDark) colorScheme.surface else Color.White,
-        border = BorderStroke(1.5.dp, if (isDark) colorScheme.outline else Color(0xFFE2E8F0))
+            .clip(CircleShape)
+            .background(Color(0xFFF1F5F9)),
+        contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = icon,
-                fontSize = 13.sp
+        Text(
+            text = "AD",
+            fontSize = 8.5.sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontFamily = InterFontFamily,
+            color = Color(0xFF1E3A8A)
+        )
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val pad = size.minDimension * 0.12f
+            drawCircle(
+                color = Color(0xFF94A3B8),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.4.dp.toPx())
             )
-            Spacer(Modifier.width(5.dp))
-            Text(
-                text = text,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                fontFamily = InterFontFamily,
-                color = if (isDark) colorScheme.onSurface else Color(0xFF0F172A)
+            drawLine(
+                color = Color(0xFFEF4444),
+                start = Offset(pad, size.height - pad),
+                end = Offset(size.width - pad, pad),
+                strokeWidth = 2.dp.toPx(),
+                cap = StrokeCap.Round
             )
         }
     }

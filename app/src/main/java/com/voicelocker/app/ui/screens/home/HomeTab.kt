@@ -214,6 +214,33 @@ fun HomeTab(nav: NavHostController) {
     val isPremium = BillingManager.getInstance(context).isPremiumUser()
     var unlockDialogThemeIndex by remember { mutableStateOf<Int?>(null) }
     var showNotifPermissionDialog by remember { mutableStateOf(false) }
+    val isReviewPending by com.voicelocker.app.util.InAppReviewManager.pendingReview.collectAsState()
+
+    LaunchedEffect(
+        isReviewPending,
+        com.voicelocker.app.ui.navigation.UiBus.success,
+        showNotifPermissionDialog,
+        unlockDialogThemeIndex,
+        loadingAd
+    ) {
+        if (
+            isReviewPending &&
+            com.voicelocker.app.ui.navigation.UiBus.success == null &&
+            !showNotifPermissionDialog &&
+            unlockDialogThemeIndex == null &&
+            !loadingAd
+        ) {
+            kotlinx.coroutines.delay(if (AdActivityGuard.isAdActiveOrJustDismissed()) 1200L else 450L)
+            if (
+                com.voicelocker.app.ui.navigation.UiBus.success == null &&
+                !showNotifPermissionDialog &&
+                unlockDialogThemeIndex == null &&
+                !loadingAd
+            ) {
+                com.voicelocker.app.util.InAppReviewManager.launchIfPending(activity)
+            }
+        }
+    }
 
     val notifPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -224,8 +251,11 @@ fun HomeTab(nav: NavHostController) {
 
     LaunchedEffect(Unit) {
         AppOpenLifecycleTracker.markJourneyReady()
-        // Preload fresh interstitial ad at Home screen launch if enabled
+        // Preload fresh interstitial & rewarded ads at Home screen launch if enabled
         InterstitialAdManager.preload("home_screen")
+        if (!isPremium) {
+            RewardedAdManager.preload()
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val isGranted = ContextCompat.checkSelfPermission(
@@ -239,8 +269,14 @@ fun HomeTab(nav: NavHostController) {
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (unlockDialogThemeIndex == null && !AdActivityGuard.isAdActiveOrJustDismissed()) {
+            Store.clearOneTimeThemeUnlock()
+        }
         if (!InterstitialAdManager.hasPreloadedAd("home_screen")) {
             InterstitialAdManager.preload("home_screen")
+        }
+        if (!isPremium && !RewardedAdManager.hasPreloadedAd()) {
+            RewardedAdManager.preload()
         }
     }
 
@@ -292,9 +328,7 @@ fun HomeTab(nav: NavHostController) {
                     )
                     IconButton({
                         SingleClickHelper.runOnce {
-                            if (RemoteConfigManager.isInAppScreenEnabled()) {
-                                nav.navigateSafely("premium")
-                            }
+                            nav.navigateSafely("premium")
                         }
                     }) {
                         Image(
@@ -306,8 +340,10 @@ fun HomeTab(nav: NavHostController) {
                 }
 
                 // Fixed Top Banner between toolbar and Voice Lock Inactive card
-                val bannerId = AdManager.getBannerAdId("home_screen")
-                if (AdManager.isBannerEnabled("home_screen") && !bannerId.isNullOrBlank()) {
+                val configVersion by RemoteConfigManager.configVersion.collectAsState()
+                val isHomeBannerEnabled = remember(configVersion) { AdManager.isBannerEnabled("home_screen") }
+                val bannerId = remember(configVersion) { AdManager.getBannerAdId("home_screen") }
+                if (isHomeBannerEnabled && !bannerId.isNullOrBlank()) {
                     Spacer(Modifier.height(8.dp))
                     NextGenAdaptiveBanner(adUnitId = bannerId, modifier = Modifier.fillMaxWidth())
                 }
@@ -384,7 +420,6 @@ fun HomeTab(nav: NavHostController) {
                         "native_center" -> {
                             AppNativeAdView(
                                 screenKey = "home_screen",
-                                template = 3,
                                 isCenter = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -465,7 +500,6 @@ fun HomeTab(nav: NavHostController) {
                             if (AdManager.isNativeBottomEnabled("home_screen")) {
                                 AppNativeAdView(
                                     screenKey = "home_screen",
-                                    template = 3,
                                     isBottom = true,
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -482,10 +516,11 @@ fun HomeTab(nav: NavHostController) {
                             Store.themeIndex = themeIdx
                             nav.navigateSafely("themePreview/$themeIdx")
                         },
+                        onFallbackUnlockOnce = {
+                            nav.navigateSafely("themePreview/$themeIdx")
+                        },
                         onBuyPremium = {
-                            if (RemoteConfigManager.isInAppScreenEnabled()) {
-                                nav.navigateSafely("premium")
-                            }
+                            nav.navigateSafely("premium")
                         }
                     )
                 }

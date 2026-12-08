@@ -35,6 +35,18 @@ import kotlinx.coroutines.launch
 
 object NativeAdsManager {
     private const val TAG = "NativeAdsManager"
+    private val DISPOSED_SENTINEL = Any()
+
+    fun releaseNativeAdContainer(container: ViewGroup?) {
+        if (container == null) return
+        (container.tag as? NativeAd)?.let { ad ->
+            try {
+                ad.destroy()
+            } catch (_: Exception) {}
+        }
+        container.tag = DISPOSED_SENTINEL
+        container.removeAllViews()
+    }
 
     fun isInternetAvailable(context: Context): Boolean {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
@@ -226,7 +238,21 @@ object NativeAdsManager {
                         override fun onNativeAdLoaded(nativeAd: NativeAd) {
                             Log.d(TAG, "✅ [Native] Ad loaded successfully: adUnitId=$effectiveAdUnitId, headline='${nativeAd.headline}'")
                             Handler(Looper.getMainLooper()).post {
+                                if (container.tag === DISPOSED_SENTINEL) {
+                                    try {
+                                        nativeAd.destroy()
+                                    } catch (_: Exception) {}
+                                    return@post
+                                }
                                 try {
+                                    (container.tag as? NativeAd)?.let { oldAd ->
+                                        if (oldAd != nativeAd) {
+                                            try {
+                                                oldAd.destroy()
+                                            } catch (_: Exception) {}
+                                        }
+                                    }
+                                    container.tag = nativeAd
                                     Log.d(TAG, "▶️ [Native] Show requested (rendering into container)")
                                     renderIntoContainer(context, nativeAd, container, layoutResId, onClose, forceDark = forceDark)
                                     hideDynamicShimmer(shimmerContainer, shimmerView)

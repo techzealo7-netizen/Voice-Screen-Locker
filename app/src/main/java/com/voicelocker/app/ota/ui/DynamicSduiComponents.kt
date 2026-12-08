@@ -1,6 +1,10 @@
 package com.voicelocker.app.ota.ui
 
+import android.content.res.Resources
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.LruCache
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -21,8 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,7 +38,10 @@ import com.voicelocker.app.ota.OtaManager
 import com.voicelocker.app.ota.model.NoticeBannerConfig
 import com.voicelocker.app.ota.model.OtaBundle
 import com.voicelocker.app.ui.theme.InterFontFamily
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.roundToInt
 
 /**
  * Convenience helper to collect the live OTA bundle state in any Composable.
@@ -141,8 +151,89 @@ fun DynamicNoticeBanner(
     }
 }
 
+private data class CachedBitmap(val image: ImageBitmap, val sizeKb: Int)
+
+private object WallpaperBitmapCache {
+    private val maxCacheKb: Int = ((Runtime.getRuntime().maxMemory() / 1024L) / 10L)
+        .toInt()
+        .coerceIn(4 * 1024, 18 * 1024)
+
+    val lru = object : LruCache<String, CachedBitmap>(maxCacheKb) {
+        override fun sizeOf(key: String, value: CachedBitmap): Int = value.sizeKb.coerceAtLeast(1)
+    }
+}
+
+private fun decodeSampledImageBitmap(filePath: String, maxDimPx: Int): CachedBitmap? {
+    val file = File(filePath)
+    if (!file.exists() || file.length() <= 0L) return null
+
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(file.absolutePath, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+    var sampleSize = 1
+    while (
+        bounds.outWidth / (sampleSize * 2) >= maxDimPx ||
+        bounds.outHeight / (sampleSize * 2) >= maxDimPx
+    ) {
+        sampleSize *= 2
+    }
+
+    for (attempt in 0..1) {
+        try {
+            val decodeOpts = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize shl attempt
+                inPreferredConfig = Bitmap.Config.RGB_565
+            }
+            val bmp = BitmapFactory.decodeFile(file.absolutePath, decodeOpts)
+            if (bmp != null) {
+                return CachedBitmap(bmp.asImageBitmap(), (bmp.allocationByteCount / 1024).coerceAtLeast(1))
+            }
+        } catch (_: OutOfMemoryError) {
+            WallpaperBitmapCache.lru.evictAll()
+            System.gc()
+        }
+    }
+    return null
+}
+
+private fun decodeSampledResourceBitmap(res: Resources, @DrawableRes resId: Int, maxDimPx: Int): CachedBitmap? {
+    val bounds = BitmapFactory.Options().apply {
+        inJustDecodeBounds = true
+        inScaled = false
+    }
+    BitmapFactory.decodeResource(res, resId, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+    var sampleSize = 1
+    while (
+        bounds.outWidth / (sampleSize * 2) >= maxDimPx ||
+        bounds.outHeight / (sampleSize * 2) >= maxDimPx
+    ) {
+        sampleSize *= 2
+    }
+
+    for (attempt in 0..1) {
+        try {
+            val decodeOpts = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize shl attempt
+                inScaled = false
+                inPreferredConfig = Bitmap.Config.RGB_565
+            }
+            val bmp = BitmapFactory.decodeResource(res, resId, decodeOpts)
+            if (bmp != null) {
+                return CachedBitmap(bmp.asImageBitmap(), (bmp.allocationByteCount / 1024).coerceAtLeast(1))
+            }
+        } catch (_: OutOfMemoryError) {
+            WallpaperBitmapCache.lru.evictAll()
+            System.gc()
+        }
+    }
+    return null
+}
+
 /**
- * Loads dynamic wallpaper from a local file path if present.
+ * Loads dynamic wallpaper from a local file path asynchronously with downsampling and LRU caching.
  */
 @Composable
 fun DynamicLocalImage(
@@ -150,21 +241,88 @@ fun DynamicLocalImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop
 ) {
-    val bitmap = remember(filePath) {
-        if (!filePath.isNullOrBlank()) {
-            val file = File(filePath)
-            if (file.exists() && file.length() > 0) {
-                BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
-            } else null
-        } else null
-    }
+    BoxWithConstraints(modifier = modifier) {
+        val density = LocalDensity.current
+        val targetMaxPx = remember(maxWidth, maxHeight, density.density) {
+            val wPx = if (maxWidth.value.isFinite()) with(density) { maxWidth.toPx() }.roundToInt() else 1080
+            val hPx = if (maxHeight.value.isFinite()) with(density) { maxHeight.toPx() }.roundToInt() else 1920
+            maxOf(wPx, hPx).coerceIn(280, 1280)
+        }
+        val bucketPx = if (targetMaxPx <= 600) 384 else 1280
+        val cacheKey = remember(filePath, bucketPx) {
+            filePath?.takeIf { it.isNotBlank() }?.let { "$it@$bucketPx" }
+        }
+        val cached = remember(cacheKey) { cacheKey?.let { WallpaperBitmapCache.lru.get(it)?.image } }
+        val bitmap by produceState<ImageBitmap?>(initialValue = cached, key1 = cacheKey) {
+            if (cacheKey == null || filePath.isNullOrBlank()) {
+                value = null
+                return@produceState
+            }
+            WallpaperBitmapCache.lru.get(cacheKey)?.let {
+                value = it.image
+                return@produceState
+            }
+            val decoded = withContext(Dispatchers.IO) {
+                decodeSampledImageBitmap(filePath, bucketPx)
+            }
+            if (decoded != null) {
+                WallpaperBitmapCache.lru.put(cacheKey, decoded)
+                value = decoded.image
+            }
+        }
 
-    if (bitmap != null) {
-        Image(
-            bitmap = bitmap,
-            contentDescription = null,
-            modifier = modifier,
-            contentScale = contentScale
-        )
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap!!,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = contentScale
+            )
+        }
+    }
+}
+
+/**
+ * Loads a drawable wallpaper asynchronously with downsampling and bounded LRU caching to prevent OOM.
+ */
+@Composable
+fun DynamicDrawableImage(
+    @DrawableRes resId: Int,
+    modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Crop
+) {
+    val context = LocalContext.current
+    BoxWithConstraints(modifier = modifier) {
+        val density = LocalDensity.current
+        val targetMaxPx = remember(maxWidth, maxHeight, density.density) {
+            val wPx = if (maxWidth.value.isFinite()) with(density) { maxWidth.toPx() }.roundToInt() else 1080
+            val hPx = if (maxHeight.value.isFinite()) with(density) { maxHeight.toPx() }.roundToInt() else 1920
+            maxOf(wPx, hPx).coerceIn(280, 1280)
+        }
+        val bucketPx = if (targetMaxPx <= 600) 384 else 1280
+        val cacheKey = remember(resId, bucketPx) { "res:$resId@$bucketPx" }
+        val cached = remember(cacheKey) { WallpaperBitmapCache.lru.get(cacheKey)?.image }
+        val bitmap by produceState<ImageBitmap?>(initialValue = cached, key1 = cacheKey) {
+            WallpaperBitmapCache.lru.get(cacheKey)?.let {
+                value = it.image
+                return@produceState
+            }
+            val decoded = withContext(Dispatchers.IO) {
+                decodeSampledResourceBitmap(context.resources, resId, bucketPx)
+            }
+            if (decoded != null) {
+                WallpaperBitmapCache.lru.put(cacheKey, decoded)
+                value = decoded.image
+            }
+        }
+
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap!!,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = contentScale
+            )
+        }
     }
 }

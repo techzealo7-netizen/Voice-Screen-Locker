@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.voicelocker.ads.AdLoadingDialog
@@ -54,6 +55,14 @@ import com.voicelocker.app.util.toast
 fun AppRoot() {
     val nav = rememberNavController()
     val ctx = LocalContext.current
+    val navBackStackEntry by nav.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    LaunchedEffect(currentRoute) {
+        AppOpenLifecycleTracker.currentScreenRoute = currentRoute
+        if (currentRoute == NavRoutes.SPLASH) {
+            AppOpenLifecycleTracker.isSplashScreenActive = true
+        }
+    }
     LaunchedEffect(Store.lockEnabled) {
         LockService.sync(ctx)
     }
@@ -77,29 +86,31 @@ fun AppRoot() {
         NavHost(nav, startDestination = NavRoutes.SPLASH) {
         composable(NavRoutes.SPLASH) {
             SplashScreen {
+                if (nav.currentDestination?.route != NavRoutes.SPLASH) return@SplashScreen
+                val currentEntry = nav.currentBackStackEntry
+                if (currentEntry != null && !currentEntry.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                    return@SplashScreen
+                }
                 val isPremium = BillingManager.getInstance(ctx).isPremiumUser()
-                if (!Store.onboarded) {
-                    val nextRoute = when {
+                val nextRoute = if (!Store.onboarded) {
+                    when {
                         RemoteConfigManager.isLanguageScreenEnabled() -> NavRoutes.LANGUAGE
                         RemoteConfigManager.isOnboardingScreenEnabled() -> NavRoutes.ONBOARDING
-                        !isPremium && RemoteConfigManager.isStartFlowPaywallEnabled() -> NavRoutes.START_PAYWALL
+                        !isPremium && RemoteConfigManager.isStartFlowPaywallEnabled() && RemoteConfigManager.isInAppScreenEnabled() -> NavRoutes.START_PAYWALL
                         else -> {
                             Store.onboarded = true
                             NavRoutes.MAIN
                         }
                     }
-                    nav.navigate(nextRoute) {
-                        popUpTo(NavRoutes.SPLASH) { inclusive = true }
-                    }
                 } else {
-                    val nextRoute = if (!isPremium && RemoteConfigManager.isStartFlowPaywallEnabled()) {
+                    if (!isPremium && RemoteConfigManager.isStartFlowPaywallEnabled() && RemoteConfigManager.isInAppScreenEnabled()) {
                         NavRoutes.START_PAYWALL
                     } else {
                         NavRoutes.MAIN
                     }
-                    nav.navigate(nextRoute) {
-                        popUpTo(NavRoutes.SPLASH) { inclusive = true }
-                    }
+                }
+                nav.navigateSafely(nextRoute, debounce = false) {
+                    popUpTo(NavRoutes.SPLASH) { inclusive = true }
                 }
             }
         }
@@ -107,16 +118,17 @@ fun AppRoot() {
             LanguageScreen(
                 onBack = null,
                 onConfirm = {
+                    if (nav.currentDestination?.route != NavRoutes.LANGUAGE) return@LanguageScreen
                     val isPremium = BillingManager.getInstance(ctx).isPremiumUser()
                     val nextRoute = when {
                         RemoteConfigManager.isOnboardingScreenEnabled() -> NavRoutes.ONBOARDING
-                        !isPremium && RemoteConfigManager.isStartFlowPaywallEnabled() -> NavRoutes.START_PAYWALL
+                        !isPremium && RemoteConfigManager.isStartFlowPaywallEnabled() && RemoteConfigManager.isInAppScreenEnabled() -> NavRoutes.START_PAYWALL
                         else -> {
                             Store.onboarded = true
                             NavRoutes.MAIN
                         }
                     }
-                    nav.navigate(nextRoute) {
+                    nav.navigateSafely(nextRoute, debounce = false) {
                         popUpTo(NavRoutes.LANGUAGE) { inclusive = true }
                     }
                 }
@@ -124,23 +136,25 @@ fun AppRoot() {
         }
         composable(NavRoutes.ONBOARDING) {
             OnboardingScreen {
+                if (nav.currentDestination?.route != NavRoutes.ONBOARDING) return@OnboardingScreen
                 val isPremium = BillingManager.getInstance(ctx).isPremiumUser()
                 val nextRoute = when {
-                    !isPremium && RemoteConfigManager.isStartFlowPaywallEnabled() -> NavRoutes.START_PAYWALL
+                    !isPremium && RemoteConfigManager.isStartFlowPaywallEnabled() && RemoteConfigManager.isInAppScreenEnabled() -> NavRoutes.START_PAYWALL
                     else -> {
                         Store.onboarded = true
                         NavRoutes.MAIN
                     }
                 }
-                nav.navigate(nextRoute) {
+                nav.navigateSafely(nextRoute, debounce = false) {
                     popUpTo(NavRoutes.ONBOARDING) { inclusive = true }
                 }
             }
         }
         composable(NavRoutes.START_PAYWALL) {
             StartPaywallScreen(nav) {
+                if (nav.currentDestination?.route != NavRoutes.START_PAYWALL) return@StartPaywallScreen
                 Store.onboarded = true
-                nav.navigate(NavRoutes.MAIN) {
+                nav.navigateSafely(NavRoutes.MAIN, debounce = false) {
                     popUpTo(0) { inclusive = true }
                 }
             }
@@ -196,6 +210,8 @@ fun AppRoot() {
                 onBack = { nav.popBackStack() },
                 onApply = {
                     Store.themeIndex = i
+                    Store.consumeOneTimeThemeUnlock(i)
+                    com.voicelocker.app.util.InAppReviewManager.markFeatureUsed(ctx)
                     val allThemes = com.voicelocker.app.ota.OtaManager.getAllThemes()
                     val themeName = allThemes.getOrNull(i)?.name ?: "Wallpaper ${i + 1}"
                     UiBus.success = "$themeName applied successfully."
@@ -212,7 +228,10 @@ fun AppRoot() {
             LockScreen(
                 themeIndex = Store.themeIndex,
                 onBack = { nav.popBackStack() },
-                onUnlock = { nav.popBackStack() }
+                onUnlock = {
+                    com.voicelocker.app.util.InAppReviewManager.markFeatureUsed(ctx)
+                    nav.popBackStack()
+                }
             )
         }
         composable(

@@ -18,6 +18,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.Executors
 import kotlin.coroutines.resume
 
 data class AdUnitIds(val list: List<String> = emptyList()) {
@@ -48,22 +49,22 @@ object RemoteConfigManager {
             "native": {
               "enabled": true,
               "native_template": 3,
-              "id": ""
+              "id": "ca-app-pub-1598295239024402/7284676103"
             },
             "inline_banner": {
               "enabled": true,
-              "id": ""
+              "id": "ca-app-pub-1598295239024402/9232503391"
             },
             "app_open": {
-              "enabled": true,
+              "enabled": false,
               "high_id": "",
               "medium_id": "",
               "low_id": ""
             },
             "interstitial": {
-              "enabled": false,
-              "high_id": "",
-              "medium_id": "",
+              "enabled": true,
+              "high_id": "ca-app-pub-1598295239024402/4746142676",
+              "medium_id": "ca-app-pub-1598295239024402/8406186082",
               "low_id": ""
             }
           }
@@ -85,19 +86,19 @@ object RemoteConfigManager {
         "language_screen": {
           "ads": {
             "interstitial": {
-              "enabled": false,
-              "high_id": "",
-              "medium_id": "",
+              "enabled": true,
+              "high_id": "ca-app-pub-1598295239024402/5676080963",
+              "medium_id": "ca-app-pub-1598295239024402/4362999297",
               "low_id": ""
             },
             "native": {
               "enabled": true,
               "native_template": 3,
-              "id": ""
+              "id": "ca-app-pub-1598295239024402/7117475942"
             },
             "inline_banner": {
               "enabled": true,
-              "id": ""
+              "id": "ca-app-pub-1598295239024402/6434628860"
             }
           }
         },
@@ -105,60 +106,60 @@ object RemoteConfigManager {
           "ads": {
             "interstitial": {
               "enabled": false,
-              "high_id": "",
-              "medium_id": "",
+              "high_id": "ca-app-pub-1598295239024402/4985815820",
+              "medium_id": "ca-app-pub-1598295239024402/3122390613",
               "low_id": ""
             },
             "native": {
               "enabled": true,
               "native_template": 3,
-              "id": ""
+              "id": "ca-app-pub-1598295239024402/7855842540"
             },
             "inline_banner": {
-              "enabled": false,
-              "id": ""
+              "enabled": true,
+              "id": "ca-app-pub-1598295239024402/4461850453"
             }
           }
         },
         "home_screen": {
-          "enabled": true,
+          "enabled": false,
           "ads": {
             "native": {
               "native_centre_enabled": true,
               "native_bottom_enabled": false,
               "native_template": 3,
-              "id": ""
+              "id": "ca-app-pub-1598295239024402/2547675542"
             },
             "adaptive_banner": {
               "enabled": true,
-              "id": ""
+              "id": "ca-app-pub-1598295239024402/4266409335"
             },
             "inter_pin_lock": {
               "enabled": true,
-              "high_id": "",
-              "medium_id": "",
+              "high_id": "ca-app-pub-1598295239024402/8729940512",
+              "medium_id": "ca-app-pub-1598295239024402/9907290814",
               "low_id": ""
             },
             "inter_fingerprint_lock": {
-              "enabled": false,
-              "high_id": "",
-              "medium_id": "",
+              "enabled": true,
+              "high_id": "ca-app-pub-1598295239024402/5532610730",
+              "medium_id": "ca-app-pub-1598295239024402/8649728667",
               "low_id": ""
             },
             "inter_pattern_lock": {
-              "enabled": true,
-              "high_id": "",
-              "medium_id": "",
+              "enabled": false,
+              "high_id": "ca-app-pub-1598295239024402/1593365727",
+              "medium_id": "ca-app-pub-1598295239024402/8944020940",
               "low_id": ""
             },
             "inter_see_more": {
-              "enabled": true,
-              "high_id": "",
+              "enabled": false,
+              "high_id": "ca-app-pub-1598295239024402/4463392440",
               "medium_id": "",
               "low_id": ""
             },
             "interstitial_nth_click": {
-              "enabled": true,
+              "enabled": false,
               "ids": {
                 "high_id": "",
                 "medium_id": "",
@@ -316,6 +317,10 @@ object RemoteConfigManager {
     private val _isFetched = MutableStateFlow(false)
     val isFetched: StateFlow<Boolean> = _isFetched.asStateFlow()
 
+    private val ioExecutor = Executors.newSingleThreadExecutor()
+    private val configLock = Any()
+
+    @Volatile
     private var currentConfigJson: JSONObject = JSONObject(DEFAULT_ADS_CONFIG_JSON)
 
     fun init(context: Context) {
@@ -344,8 +349,8 @@ object RemoteConfigManager {
                 "clicks_count" to 4
             ))
 
-            // Activate whatever was previously cached from disk
-            remoteConfig.activate().addOnCompleteListener {
+            // Activate cached config and parse off the main thread
+            remoteConfig.activate().addOnCompleteListener(ioExecutor) {
                 loadConfigFromRemote(remoteConfig)
             }
 
@@ -368,7 +373,7 @@ object RemoteConfigManager {
                 try {
                     val remoteConfig = Firebase.remoteConfig
                     Log.d(TAG, "[RemoteConfig] fetchFreshConfig: starting fetchAndActivate...")
-                    remoteConfig.fetchAndActivate().addOnCompleteListener { task ->
+                    remoteConfig.fetchAndActivate().addOnCompleteListener(ioExecutor) { task ->
                         val success = task.isSuccessful
                         Log.d(TAG, "[RemoteConfig] fetchFreshConfig: completed with success=$success")
                         if (success) {
@@ -397,7 +402,7 @@ object RemoteConfigManager {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val remoteConfig = Firebase.remoteConfig
-                remoteConfig.fetchAndActivate().addOnCompleteListener { task ->
+                remoteConfig.fetchAndActivate().addOnCompleteListener(ioExecutor) { task ->
                     if (task.isSuccessful) {
                         loadConfigFromRemote(remoteConfig)
                     }
@@ -412,8 +417,7 @@ object RemoteConfigManager {
         }
     }
 
-    @Synchronized
-    fun loadConfigFromRemote(remoteConfig: FirebaseRemoteConfig): Boolean {
+    fun loadConfigFromRemote(remoteConfig: FirebaseRemoteConfig): Boolean = synchronized(configLock) {
         val candidateKeys = listOf(
             "ads_control",
             "ads_config",
@@ -471,8 +475,7 @@ object RemoteConfigManager {
                 (trimmed.contains("\"screens\"") || trimmed.contains("\"all_ads\"") || trimmed.contains("splash_loader_sec"))
     }
 
-    @Synchronized
-    fun parseConfig(jsonStr: String) {
+    fun parseConfig(jsonStr: String) = synchronized(configLock) {
         try {
             currentConfigJson = JSONObject(jsonStr)
             _configVersion.value = _configVersion.value + 1
@@ -506,8 +509,8 @@ object RemoteConfigManager {
         }
 
     private fun getScreenObject(screenKey: String): JSONObject? {
-        val screens = currentConfigJson.optJSONObject("screens") ?: return null
-        return screens.optJSONObject(screenKey)
+        val screens = currentConfigJson.optJSONObject("screens")
+        return screens?.optJSONObject(screenKey) ?: currentConfigJson.optJSONObject(screenKey)
     }
 
     private fun getScreenAdsObject(screenKey: String): JSONObject? {
@@ -640,14 +643,16 @@ object RemoteConfigManager {
             if (remoteConfig.all.containsKey("in_app_screen")) {
                 val v = remoteConfig.getBoolean("in_app_screen")
                 val screen = getScreenObject("in_app_screen")
-                if (screen != null && screen.has("enabled")) {
-                    return screen.optBoolean("enabled", false)
+                if (screen != null) {
+                    if (screen.has("screen_enabled")) return screen.optBoolean("screen_enabled", true)
+                    if (screen.has("enabled")) return screen.optBoolean("enabled", true)
                 }
                 return v
             }
         } catch (_: Exception) {}
-        val screen = getScreenObject("in_app_screen") ?: return false
-        return screen.optBoolean("enabled", false)
+        val screen = getScreenObject("in_app_screen") ?: return true
+        if (screen.has("screen_enabled")) return screen.optBoolean("screen_enabled", true)
+        return screen.optBoolean("enabled", true)
     }
 
     fun isLanguageScreenEnabled(): Boolean {
@@ -1023,6 +1028,17 @@ object RemoteConfigManager {
     }
 
     fun getRewardedObject(): JSONObject? {
+        try {
+            val remoteConfig = Firebase.remoteConfig
+            val topVal = remoteConfig.getValue("rewarded")
+            if (topVal.source == FirebaseRemoteConfig.VALUE_SOURCE_REMOTE) {
+                val str = topVal.asString().trim()
+                if (str.startsWith("{") && str.endsWith("}")) {
+                    return JSONObject(str)
+                }
+            }
+        } catch (_: Exception) {}
+
         val themeAds = getScreenAdsObject("theme_screen")
         themeAds?.optJSONObject("rewarded")?.let { return it }
 
@@ -1041,7 +1057,22 @@ object RemoteConfigManager {
 
     fun getRewardedAdId(): String? {
         val obj = getRewardedObject() ?: return null
-        return obj.optString("id", "").takeIf { it.isNotBlank() }
+        val directId = obj.optString("id", "").takeIf { it.isNotBlank() }
+        if (directId != null) return directId
+
+        listOf("high_id", "medium_id", "low_id").forEach { key ->
+            val candidate = obj.optString(key, "").takeIf { it.isNotBlank() }
+            if (candidate != null) return candidate
+        }
+
+        val idsObj = obj.optJSONObject("ids")
+        if (idsObj != null) {
+            listOf("high", "medium", "low").forEach { key ->
+                val candidate = idsObj.optString(key, "").takeIf { it.isNotBlank() }
+                if (candidate != null) return candidate
+            }
+        }
+        return null
     }
 
     fun getRewardTimeHr(): Int {

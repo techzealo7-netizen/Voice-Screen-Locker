@@ -126,12 +126,19 @@ class OtaCacheManager(private val context: Context) {
         }
 
         var connection: HttpURLConnection? = null
+        val tempFile = File(assetsDir, "$filename.${System.nanoTime()}.tmp")
         try {
             val url = URL(remoteUrl)
             connection = url.openConnection() as HttpURLConnection
             connection.connectTimeout = 10_000
-            connection.readTimeout = 15_000
+            connection.readTimeout = 20_000
             connection.instanceFollowRedirects = true
+
+            val code = connection.responseCode
+            if (code !in 200..299) {
+                Log.w(TAG, "Asset download HTTP $code for $remoteUrl")
+                return@withContext null
+            }
 
             val contentType = connection.contentType ?: ""
             if (!contentType.startsWith("image/", ignoreCase = true) && !remoteUrl.contains(".webp") && !remoteUrl.contains(".jpg") && !remoteUrl.contains(".png")) {
@@ -139,11 +146,15 @@ class OtaCacheManager(private val context: Context) {
                 return@withContext null
             }
 
-            val tempFile = File(assetsDir, "$filename.tmp")
             connection.inputStream.use { input ->
                 FileOutputStream(tempFile).use { output ->
                     input.copyTo(output)
                 }
+            }
+
+            if (!tempFile.exists() || tempFile.length() == 0L) {
+                tempFile.delete()
+                return@withContext null
             }
 
             if (tempFile.renameTo(targetFile)) {
@@ -155,6 +166,7 @@ class OtaCacheManager(private val context: Context) {
                 targetFile
             }
         } catch (e: Exception) {
+            tempFile.delete()
             Log.e(TAG, "Failed downloading asset from $remoteUrl", e)
             null
         } finally {
@@ -169,5 +181,14 @@ class OtaCacheManager(private val context: Context) {
 
     companion object {
         private const val TAG = "OTA_CACHE"
+
+        fun cacheFilenameForUrl(remoteUrl: String, prefix: String = "theme"): String {
+            val ext = remoteUrl.substringBefore('?').substringAfterLast('.', "")
+                .lowercase()
+                .takeIf { it in setOf("png", "jpg", "jpeg", "webp") }
+                ?: "img"
+            val hash = remoteUrl.hashCode().toUInt().toString(16)
+            return "${prefix}_${hash}.$ext"
+        }
     }
 }

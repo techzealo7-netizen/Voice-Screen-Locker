@@ -7,8 +7,11 @@ import com.android.billingclient.api.*
 import com.voicelocker.app.data.local.Store
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,6 +36,15 @@ class BillingManager private constructor(context: Context) : PurchasesUpdatedLis
 
     private val _isBillingReady = MutableStateFlow(false)
     val isBillingReady: StateFlow<Boolean> = _isBillingReady.asStateFlow()
+
+    sealed class PurchaseFlowEvent {
+        data object Purchased : PurchaseFlowEvent()
+        data object Canceled : PurchaseFlowEvent()
+        data class Failed(val responseCode: Int, val debugMessage: String) : PurchaseFlowEvent()
+    }
+
+    private val _purchaseFlowEvents = MutableSharedFlow<PurchaseFlowEvent>(extraBufferCapacity = 4)
+    val purchaseFlowEvents: SharedFlow<PurchaseFlowEvent> = _purchaseFlowEvents.asSharedFlow()
 
     @Volatile
     private var lastQueryError: String? = null
@@ -245,17 +257,29 @@ class BillingManager private constructor(context: Context) : PurchasesUpdatedLis
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: List<Purchase>?) {
         when (billingResult.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                if (!purchases.isNullOrEmpty()) {
+                val purchasedItems = purchases?.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }.orEmpty()
+                if (purchasedItems.isNotEmpty()) {
+                    purchasedItems.forEach { purchase ->
+                        handlePurchase(purchase)
+                    }
+                    _purchaseFlowEvents.tryEmit(PurchaseFlowEvent.Purchased)
+                } else if (!purchases.isNullOrEmpty()) {
                     purchases.forEach { purchase ->
                         handlePurchase(purchase)
                     }
+                } else {
+                    _purchaseFlowEvents.tryEmit(PurchaseFlowEvent.Canceled)
                 }
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> {
                 Log.d(TAG, "Purchase canceled by user")
+                _purchaseFlowEvents.tryEmit(PurchaseFlowEvent.Canceled)
             }
             else -> {
                 Log.e(TAG, "onPurchasesUpdated error: ${billingResult.responseCode} - ${billingResult.debugMessage}")
+                _purchaseFlowEvents.tryEmit(
+                    PurchaseFlowEvent.Failed(billingResult.responseCode, billingResult.debugMessage)
+                )
             }
         }
     }
@@ -322,7 +346,7 @@ class BillingManager private constructor(context: Context) : PurchasesUpdatedLis
         private const val TAG = "BillingManager"
 
         // Subscription product IDs configured in Google Play Console
-        const val PRODUCT_START_WEEKLY_TRIAL = "weekly_trail_subscription"
+        const val PRODUCT_START_WEEKLY_TRIAL = "weekly_3day_trail_subscription"
         const val PRODUCT_START_WEEKLY_MAIN = "weekly_subscription"
         const val PRODUCT_WEEKLY = "weekly_subscription"
         const val PRODUCT_MONTHLY = "monthly_subscription"

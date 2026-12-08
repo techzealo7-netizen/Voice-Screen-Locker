@@ -1,8 +1,8 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 3    package="com.voicescreenlock.security.key.lock.voice.pin.pattern.voicelock"
-4    android:versionCode="5"
-5    android:versionName="1.5" >
+4    android:versionCode="6"
+5    android:versionName="1.6" >
 6
 7    <uses-sdk
 8        android:minSdkVersion="24"
@@ -818,8 +818,18 @@
 430-->[androidx.room:room-runtime:2.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/6899fdabeb1ad32a481c8cfb3be61fc8/transformed/room-runtime-2.5.0/AndroidManifest.xml:25:13-74
 431            android:directBootAware="true"
 431-->[androidx.room:room-runtime:2.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/6899fdabeb1ad32a481c8cfb3be61fc8/transformed/room-runtime-2.5.0/AndroidManifest.xml:26:13-43
-432            android:exported="false" />
+432            android:exported="false" /> <!-- The activities will be merged into the manifest of the hosting app. -->
 432-->[androidx.room:room-runtime:2.5.0] /Users/macmini/.gradle/caches/9.3.0/transforms/6899fdabeb1ad32a481c8cfb3be61fc8/transformed/room-runtime-2.5.0/AndroidManifest.xml:27:13-37
-433    </application>
-434
-435</manifest>
+433        <activity
+433-->[com.google.android.play:core-common:2.0.4] /Users/macmini/.gradle/caches/9.3.0/transforms/40ec17e8312968eb2a2e9b0da35b8289/transformed/core-common-2.0.4/AndroidManifest.xml:14:9-18:65
+434            android:name="com.google.android.play.core.common.PlayCoreDialogWrapperActivity"
+434-->[com.google.android.play:core-common:2.0.4] /Users/macmini/.gradle/caches/9.3.0/transforms/40ec17e8312968eb2a2e9b0da35b8289/transformed/core-common-2.0.4/AndroidManifest.xml:15:13-93
+435            android:exported="false"
+435-->[com.google.android.play:core-common:2.0.4] /Users/macmini/.gradle/caches/9.3.0/transforms/40ec17e8312968eb2a2e9b0da35b8289/transformed/core-common-2.0.4/AndroidManifest.xml:16:13-37
+436            android:stateNotNeeded="true"
+436-->[com.google.android.play:core-common:2.0.4] /Users/macmini/.gradle/caches/9.3.0/transforms/40ec17e8312968eb2a2e9b0da35b8289/transformed/core-common-2.0.4/AndroidManifest.xml:17:13-42
+437            android:theme="@style/Theme.PlayCore.Transparent" />
+437-->[com.google.android.play:core-common:2.0.4] /Users/macmini/.gradle/caches/9.3.0/transforms/40ec17e8312968eb2a2e9b0da35b8289/transformed/core-common-2.0.4/AndroidManifest.xml:18:13-62
+438    </application>
+439
+440</manifest>

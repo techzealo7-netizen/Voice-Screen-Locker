@@ -71,7 +71,7 @@ object LockOverlayManager {
         }
     }
 
-    fun show(context: Context, resetMode: Boolean = false) {
+    fun show(context: Context, resetMode: Boolean = false, resume: Boolean = true) {
         val appCtx = context.applicationContext
         Store.init(appCtx)
         if (!Store.lockEnabled || !LockService.isLocked) return
@@ -86,6 +86,11 @@ object LockOverlayManager {
             if (existing != null && existing.isAttachedToWindow) {
                 if (resetMode) {
                     sessionCounter++
+                }
+                if (resume) {
+                    treeOwner?.onResume()
+                } else {
+                    treeOwner?.onPause()
                 }
                 applyImmersiveFlags(existing)
                 isShowing = true
@@ -193,7 +198,11 @@ object LockOverlayManager {
 
                 wm.addView(container, lp)
                 applyImmersiveFlags(container)
-                owner.onResume()
+                if (resume) {
+                    owner.onResume()
+                } else {
+                    owner.onPause()
+                }
 
                 treeOwner = owner
                 overlayContainer = container
@@ -205,12 +214,20 @@ object LockOverlayManager {
         }
     }
 
+    fun onScreenOff() {
+        runOnMain {
+            if (isShowing) {
+                treeOwner?.onPause()
+            }
+        }
+    }
+
     fun onScreenWake(context: Context) {
         val appCtx = context.applicationContext
         if (!Store.lockEnabled || !LockService.isLocked) return
         val pm = appCtx.getSystemService(Context.POWER_SERVICE) as? PowerManager
         if (pm?.isInteractive == false) return
-        show(appCtx, resetMode = true)
+        show(appCtx, resetMode = true, resume = true)
     }
 
     fun hide() {
@@ -303,6 +320,12 @@ object LockOverlayManager {
         fun onResume() {
             lifecycleRegistry.currentState = Lifecycle.State.STARTED
             lifecycleRegistry.currentState = Lifecycle.State.RESUMED
+        }
+
+        fun onPause() {
+            if (lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                lifecycleRegistry.currentState = Lifecycle.State.STARTED
+            }
         }
 
         fun onDestroy() {

@@ -88,7 +88,6 @@ fun PinScreen(nav: NavHostController, flow: String) {
         },
         scroll = false,
         adScreenKey = "set_pin_lock_screen",
-        nativeTemplate = 1,
         fallbackInlineBanner = false,
         bottom = {
             Surface(

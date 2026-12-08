@@ -8,8 +8,10 @@ import com.google.android.libraries.ads.mobile.sdk.initialization.Initialization
 import com.voicelocker.app.BuildConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -19,23 +21,50 @@ object AdsInitializer {
     private const val TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
 
     @Volatile
+    private var cachedAppContext: Context? = null
+    @Volatile
     private var isInitialized = false
     @Volatile
     private var isInitializing = false
 
-    // ✅ True only once MobileAds.initialize()'s callback has actually fired
+    // True only once MobileAds.initialize()'s callback has actually fired (or SDK reports initialized)
     private val _isReady = MutableStateFlow(false)
     val isReady: StateFlow<Boolean> = _isReady
 
+    private val _initInProgress = MutableStateFlow(false)
+
+    private fun safeMobileAdsInitialized(): Boolean {
+        return try {
+            MobileAds.isInitialized
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     val isSdkInitialized: Boolean
-        get() = isInitialized || try { MobileAds.isInitialized } catch (e: Exception) { false }
+        get() = safeMobileAdsInitialized()
+
+    fun rememberContext(context: Context) {
+        cachedAppContext = context.applicationContext
+    }
 
     fun initializeIfNeeded(context: Context) {
-        if (isSdkInitialized || isInitializing) return
-        isInitializing = true
-
         val appContext = context.applicationContext
+        cachedAppContext = appContext
         AdManager.init(appContext)
+
+        synchronized(this) {
+            if (isSdkInitialized) {
+                isInitialized = true
+                _isReady.value = true
+                isInitializing = false
+                _initInProgress.value = false
+                return
+            }
+            if (isInitializing) return
+            isInitializing = true
+            _initInProgress.value = true
+        }
 
         // Google Next-Gen SDK requires MobileAds.initialize to be called on a @WorkerThread
         CoroutineScope(Dispatchers.IO).launch {
@@ -47,7 +76,7 @@ object AdsInitializer {
                         PackageManager.GET_META_DATA
                     )
                     appInfo.metaData?.getString("com.google.android.gms.ads.APPLICATION_ID")
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     null
                 }
 
@@ -58,31 +87,61 @@ object AdsInitializer {
                     appContext,
                     InitializationConfig.Builder(appId).build()
                 ) {
-                    Log.d(TAG, "✅ MobileAds initialized successfully")
+                    Log.d(TAG, "✅ MobileAds initialized successfully (sdkReady=${safeMobileAdsInitialized()})")
                     isInitialized = true
-                    isInitializing = false
                     _isReady.value = true
+                    isInitializing = false
+                    _initInProgress.value = false
                 }
-            } catch (e: Exception) {
-                Log.e(TAG, "❌ MobileAds initialization failed: ${e.message}", e)
+            } catch (t: Throwable) {
+                Log.e(TAG, "❌ MobileAds initialization failed: ${t.message}", t)
                 isInitializing = false
-                isInitialized = true
-                _isReady.value = true // Unblock callers so they never hang
+                _initInProgress.value = false
             }
         }
     }
 
-    /** Suspends until MobileAds.initialize() has completed or safely times out. Safe to call repeatedly. */
-    suspend fun awaitReady(context: Context? = null) {
+    /**
+     * Suspends until MobileAds.initialize() actually completes or times out.
+     * Returns true ONLY when MobileAds.isInitialized is genuinely true.
+     */
+    suspend fun awaitReady(context: Context? = null, timeoutMs: Long = 5000L): Boolean {
+        val ctx = (context ?: cachedAppContext)?.applicationContext
+        if (context != null) {
+            cachedAppContext = context.applicationContext
+        }
         if (isSdkInitialized) {
+            isInitialized = true
             _isReady.value = true
-            return
+            return true
         }
-        if (context != null && !isInitializing) {
-            initializeIfNeeded(context)
+        if (ctx != null && !isInitializing) {
+            if (ConsentManager.canRequestAds(ctx)) {
+                initializeIfNeeded(ctx)
+            } else {
+                Log.w(TAG, "⚠️ Consent not granted yet (canRequestAds=false) — skipping auto-init in awaitReady")
+                return false
+            }
         }
-        withTimeoutOrNull(5000L) {
-            _isReady.first { it || isSdkInitialized }
+        if (!isSdkInitialized && isInitializing) {
+            withTimeoutOrNull(timeoutMs) {
+                combine(_isReady, _initInProgress) { ready, inProgress ->
+                    isSdkInitialized || ready || !inProgress
+                }.first { it }
+            }
         }
+        // Next-Gen MobileAds SDK may fire the initialize callback slightly before MobileAds.isInitialized flips true.
+        if (isInitialized && !isSdkInitialized) {
+            withTimeoutOrNull(1000L) {
+                while (!isSdkInitialized) {
+                    delay(16L)
+                }
+            }
+        }
+        val ready = isSdkInitialized
+        if (!ready) {
+            Log.w(TAG, "⚠️ awaitReady returning false: MobileAds.isInitialized=false (isInitialized=$isInitialized, isInitializing=$isInitializing, hasCtx=${ctx != null})")
+        }
+        return ready
     }
 }

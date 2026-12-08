@@ -248,7 +248,14 @@ fun NextGenAdaptiveBanner(
             isFailed = false
 
             // Ensure SDK is ready; auto-initialize if not yet started
-            AdsInitializer.awaitReady(context)
+            val sdkReady = AdsInitializer.awaitReady(context)
+            if (!sdkReady) {
+                Log.w("NextGenAds", "⚠️ [Banner] MobileAds not initialized — skipping banner load")
+                isLoading = false
+                isFailed = true
+                onAdFailed?.invoke()
+                return@LaunchedEffect
+            }
 
             // In DEBUG / debuggable mode, use ADAPTIVE_BANNER test ID (supports both inline and anchored adaptive)
             val effectiveAdUnitId = if (AdManager.isTestMode(context)) {
@@ -448,6 +455,10 @@ fun NextGenAdaptiveBanner(
                                                     Log.e("NextGenAds", "❌ [Banner] Failed to show update: ${e.message}", e)
                                                 }
                                             }
+                                        },
+                                        onRelease = { adView ->
+                                            adView.removeAllViews()
+                                            adView.tag = null
                                         }
                                     )
                                 }
@@ -509,6 +520,10 @@ fun NextGenAdaptiveBanner(
                                                 Log.e("NextGenAds", "❌ [Banner] Failed to show update: ${e.message}", e)
                                             }
                                         }
+                                    },
+                                    onRelease = { adView ->
+                                        adView.removeAllViews()
+                                        adView.tag = null
                                     }
                                 )
                             }

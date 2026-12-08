@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.voicelocker.app.ota.OtaManager
+import com.voicelocker.app.ota.ui.DynamicDrawableImage
 import com.voicelocker.app.ota.ui.DynamicLocalImage
 import com.voicelocker.app.util.singleClickable
 import com.voicelocker.ads.AdLoadingDialog
@@ -56,6 +57,7 @@ import com.voicelocker.app.data.model.languages
 import com.voicelocker.app.data.model.lockThemes
 import com.voicelocker.app.ui.theme.Blue
 import com.voicelocker.app.ui.theme.InterFontFamily
+import java.io.File
 import com.voicelocker.app.ui.theme.Success
 import com.voicelocker.app.util.SingleClickHelper
 import kotlinx.coroutines.delay
@@ -73,7 +75,7 @@ fun Page(
     bottom: (@Composable ColumnScope.() -> Unit)? = null,
     scroll: Boolean = true,
     adScreenKey: String? = null,
-    nativeTemplate: Int = 1,
+    nativeTemplate: Int? = null,
     fallbackInlineBanner: Boolean? = null,
     nativeAdOnTop: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
@@ -691,7 +693,7 @@ fun Waveform(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorSc
     }
 }
 
-/** Wallpaper (res/drawable/wallpaper_{n}, dynamic OTA asset, or legacy theme{n}) with gradient fallback. */
+/** Wallpaper (local asset, GitHub/remote cached URL, or bundled drawable) with gradient fallback. */
 @Composable
 fun ThemeBg(i: Int, modifier: Modifier = Modifier, shape: Shape = RectangleShape, content: @Composable BoxScope.() -> Unit = {}) {
     val allThemes = OtaManager.getAllThemes()
@@ -703,24 +705,34 @@ fun ThemeBg(i: Int, modifier: Modifier = Modifier, shape: Shape = RectangleShape
         if (t.drawableResId != 0) {
             t.drawableResId
         } else if (!t.drawableName.isNullOrBlank()) {
-            val byName = ctx.resources.getIdentifier(t.drawableName, "drawable", ctx.packageName)
-            if (byName != 0) byName else ctx.resources.getIdentifier("wallpaper_${safeIndex + 1}", "drawable", ctx.packageName)
+            ctx.resources.getIdentifier(t.drawableName, "drawable", ctx.packageName)
         } else {
-            val wpRes = ctx.resources.getIdentifier("wallpaper_${safeIndex + 1}", "drawable", ctx.packageName)
-            if (wpRes != 0) wpRes else ctx.resources.getIdentifier("theme${safeIndex + 1}", "drawable", ctx.packageName)
+            ctx.resources.getIdentifier("theme${safeIndex + 1}", "drawable", ctx.packageName)
+        }
+    }
+
+    val initialLocalPath = remember(t.localAssetPath, t.wallpaperUrl) {
+        t.localAssetPath?.takeIf { File(it).exists() }
+            ?: OtaManager.getCachedThemeAsset(t.wallpaperUrl)?.absolutePath
+    }
+    var resolvedFilePath by remember(t.localAssetPath, t.wallpaperUrl) {
+        mutableStateOf(initialLocalPath)
+    }
+
+    LaunchedEffect(t.wallpaperUrl, resId) {
+        if (resolvedFilePath == null && resId == 0 && !t.wallpaperUrl.isNullOrBlank()) {
+            val file = OtaManager.getOrDownloadWallpaper(ctx, t.wallpaperUrl)
+            if (file != null && file.exists()) {
+                resolvedFilePath = file.absolutePath
+            }
         }
     }
 
     Box(modifier.clip(shape).background(Brush.verticalGradient(listOf(Color(t.c1), Color(t.c2))))) {
-        if (!t.localAssetPath.isNullOrBlank()) {
-            DynamicLocalImage(t.localAssetPath, Modifier.fillMaxSize())
+        if (!resolvedFilePath.isNullOrBlank()) {
+            DynamicLocalImage(resolvedFilePath, Modifier.fillMaxSize())
         } else if (resId != 0) {
-            Image(
-                painter = painterResource(resId),
-                contentDescription = t.name,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
+            DynamicDrawableImage(resId, Modifier.fillMaxSize())
         }
         content()
     }
@@ -1032,7 +1044,7 @@ fun LanguageDialog(selected: String, onDismiss: () -> Unit, onConfirm: (String) 
                         }
                     }
                 }
-                AppNativeAdView("language_screen", template = 3, modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp))
+                AppNativeAdView("language_screen", modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp))
             }
         }
     }

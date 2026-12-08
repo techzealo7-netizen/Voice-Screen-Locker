@@ -164,32 +164,48 @@ object AppOpenAdManager {
         markActive()   // ✅ true + safety timer armed together
 
         CoroutineScope(Dispatchers.Main).launch {
-            AdsInitializer.awaitReady()
+            val sdkReady = AdsInitializer.awaitReady(context)
+            if (!sdkReady) {
+                Log.w(TAG, "⚠️ [AppOpen] MobileAds not initialized — skipping load")
+                appOpenAd = null
+                isLoading = false
+                markInactive()
+                Handler(Looper.getMainLooper()).post { onFailed?.invoke() }
+                return@launch
+            }
 
             val effectiveAdUnitId = if (AdManager.isTestMode(context)) AdManager.TestIds.APP_OPEN else adUnitId
             Log.d(TAG, "📡 [AppOpen] Request sent: adUnitId=$effectiveAdUnitId")
             val request = AdRequest.Builder(effectiveAdUnitId).build()
 
-            AppOpenAd.load(
-                request,
-                object : AdLoadCallback<AppOpenAd> {
-                    override fun onAdLoaded(ad: AppOpenAd) {
-                        Log.d(TAG, "✅ [AppOpen] Ad loaded successfully: adUnitId=$effectiveAdUnitId")
-                        appOpenAd = ad
-                        loadTime = System.currentTimeMillis()
-                        isLoading = false
-                        Handler(Looper.getMainLooper()).post { onLoaded?.invoke() }
-                    }
+            try {
+                AppOpenAd.load(
+                    request,
+                    object : AdLoadCallback<AppOpenAd> {
+                        override fun onAdLoaded(ad: AppOpenAd) {
+                            Log.d(TAG, "✅ [AppOpen] Ad loaded successfully: adUnitId=$effectiveAdUnitId")
+                            appOpenAd = ad
+                            loadTime = System.currentTimeMillis()
+                            isLoading = false
+                            Handler(Looper.getMainLooper()).post { onLoaded?.invoke() }
+                        }
 
-                    override fun onAdFailedToLoad(error: LoadAdError) {
-                        Log.e(TAG, "❌ [AppOpen] Failed to load: adUnitId=$effectiveAdUnitId, code=${error.code}, message='${error.message}'")
-                        appOpenAd = null
-                        isLoading = false
-                        markInactive()   // ✅ never going to show — release immediately
-                        Handler(Looper.getMainLooper()).post { onFailed?.invoke() }
+                        override fun onAdFailedToLoad(error: LoadAdError) {
+                            Log.e(TAG, "❌ [AppOpen] Failed to load: adUnitId=$effectiveAdUnitId, code=${error.code}, message='${error.message}'")
+                            appOpenAd = null
+                            isLoading = false
+                            markInactive()   // ✅ never going to show — release immediately
+                            Handler(Looper.getMainLooper()).post { onFailed?.invoke() }
+                        }
                     }
-                }
-            )
+                )
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ [AppOpen] Exception calling AppOpenAd.load: ${e.message}", e)
+                appOpenAd = null
+                isLoading = false
+                markInactive()
+                Handler(Looper.getMainLooper()).post { onFailed?.invoke() }
+            }
         }
     }
 

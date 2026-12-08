@@ -151,10 +151,15 @@ fun AppNativeAdView(
                                     }
 
                                     override fun onFailed() {
-                                        val bannerType = if (isInlineFallback) "inline banner" else "small adaptive banner"
-                                        android.util.Log.e("AppNativeAdView", "❌ [NativeAdView][$screenKey] Native ad failed to load (template=$templateType) — falling back to $bannerType")
-                                        android.util.Log.d("ADSMANAGER", "[$screenKey][native] Native ad failed to load -> showing $bannerType as fallback")
-                                        displayState = AdDisplayState.FALLBACK_BANNER
+                                        if (isBannerEnabled) {
+                                            val bannerType = if (isInlineFallback) "inline banner" else "small adaptive banner"
+                                            android.util.Log.e("AppNativeAdView", "❌ [NativeAdView][$screenKey] Native ad failed to load (template=$templateType) — falling back to $bannerType")
+                                            android.util.Log.d("ADSMANAGER", "[$screenKey][native] Native ad failed to load -> showing $bannerType as fallback")
+                                            displayState = AdDisplayState.FALLBACK_BANNER
+                                        } else {
+                                            android.util.Log.e("AppNativeAdView", "❌ [NativeAdView][$screenKey] Native ad failed to load (template=$templateType) and fallback banner disabled -> hiding")
+                                            displayState = AdDisplayState.HIDDEN
+                                        }
                                     }
                                 }
                             )
@@ -163,6 +168,9 @@ fun AppNativeAdView(
                         },
                         update = { root ->
                             val currentDark = effectiveForceDark ?: ThemeManager.isDark(root.context)
+                            if (root.tag == currentDark) return@AndroidView
+                            root.tag = currentDark
+
                             val shimmerLayout = root.getChildAt(0) as? ViewGroup
                             val adContainer = root.getChildAt(1) as? ViewGroup
 
@@ -177,6 +185,10 @@ fun AppNativeAdView(
                                     NativeAdsManager.applyThemeStyles(nativeAdView, forceDark = effectiveForceDark)
                                 }
                             }
+                        },
+                        onRelease = { root ->
+                            NativeAdsManager.hideDynamicShimmer(root.getChildAt(0) as? ViewGroup)
+                            NativeAdsManager.releaseNativeAdContainer(root.getChildAt(1) as? ViewGroup)
                         },
                         modifier = Modifier.fillMaxWidth()
                     )

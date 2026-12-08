@@ -77,6 +77,18 @@ object Store {
         get() = r { p.getBoolean("notif_perm_asked", false) }
         set(v) = put("notif_perm_asked", v)
 
+    var hasUsedFeature: Boolean
+        get() = if (::p.isInitialized) r { p.getBoolean("has_used_feature", false) } else false
+        set(v) {
+            if (::p.isInitialized) put("has_used_feature", v)
+        }
+
+    var lastInAppReviewTime: Long
+        get() = if (::p.isInitialized) r { p.getLong("last_in_app_review_time", 0L) } else 0L
+        set(v) {
+            if (::p.isInitialized) put("last_in_app_review_time", v)
+        }
+
     var micPermissionRequestCount: Int
         get() = r { p.getInt("mic_perm_req_count", 0) }
         set(v) = put("mic_perm_req_count", v)
@@ -115,9 +127,35 @@ object Store {
         get() = r { p.getInt("theme", 0) }
         set(v) = put("theme", v)
 
+    @Volatile
+    private var oneTimeUnlockedThemeIndex: Int? = null
+
     fun unlockTheme(index: Int, durationHours: Int) {
+        if (oneTimeUnlockedThemeIndex == index) {
+            oneTimeUnlockedThemeIndex = null
+        }
         val expiry = System.currentTimeMillis() + (durationHours.toLong() * 3600L * 1000L)
         put("theme_unlock_$index", expiry)
+    }
+
+    fun grantOneTimeThemeUnlock(index: Int) {
+        oneTimeUnlockedThemeIndex = index
+    }
+
+    fun hasOneTimeThemeUnlock(index: Int): Boolean = oneTimeUnlockedThemeIndex == index
+
+    fun canApplyTheme(index: Int, isPremium: Boolean = false): Boolean {
+        return isThemeUnlocked(index, isPremium) || hasOneTimeThemeUnlock(index)
+    }
+
+    fun consumeOneTimeThemeUnlock(index: Int) {
+        if (oneTimeUnlockedThemeIndex == index) {
+            oneTimeUnlockedThemeIndex = null
+        }
+    }
+
+    fun clearOneTimeThemeUnlock() {
+        oneTimeUnlockedThemeIndex = null
     }
 
     fun isThemeUnlocked(index: Int, isPremium: Boolean = false): Boolean = r {

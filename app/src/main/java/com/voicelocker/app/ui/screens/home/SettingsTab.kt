@@ -410,7 +410,6 @@ fun SettingsTab(nav: NavHostController, onBack: (() -> Unit)? = null) {
     // Fixed Bottom Native Ad
     AppNativeAdView(
         screenKey = "settings_screen",
-        template = 1,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 14.dp)

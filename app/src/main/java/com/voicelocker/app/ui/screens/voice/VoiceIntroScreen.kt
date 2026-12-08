@@ -74,8 +74,7 @@ fun VoiceIntroScreen(nav: NavHostController) {
     Page(
         title = "Voice Lock",
         onBack = { nav.popBackStack() },
-        adScreenKey = "voice_lock_screen",
-        nativeTemplate = 1
+        adScreenKey = "voice_lock_screen"
     ) {
         StepDots(if (isVoiceActive) 2 else 1)
         Spacer(Modifier.height(14.dp))

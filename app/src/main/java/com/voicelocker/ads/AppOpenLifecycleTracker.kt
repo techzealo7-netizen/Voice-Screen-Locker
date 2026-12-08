@@ -33,6 +33,24 @@ object AppOpenLifecycleTracker {
     @Volatile
     var isSplashScreenActive: Boolean = true
 
+    @Volatile
+    var currentScreenRoute: String? = "splash"
+
+    /**
+     * Resets splash/journey tracking when MainActivity launches fresh (even if the
+     * Application process stayed alive via LockService), so app_open_resume never
+     * fires on the Splash screen.
+     */
+    fun onMainActivityCreated() {
+        isSplashScreenActive = true
+        isJourneyReady = false
+        currentScreenRoute = "splash"
+        if (isHandlingResume) {
+            isHandlingResume = false
+        }
+        _isAdLoading.value = false
+    }
+
     /** Call once, from your home/main screen's first composition. */
     fun markJourneyReady() {
         isSplashScreenActive = false
@@ -68,7 +86,7 @@ object AppOpenLifecycleTracker {
         }
 
         // 3. NEVER show if splash screen is currently active
-        if (isSplashScreenActive) {
+        if (isSplashScreenActive || currentScreenRoute == "splash") {
             Log.d(TAG, "🚫 [app_open_resume] SplashScreen is active — skipping resume ad")
             return
         }

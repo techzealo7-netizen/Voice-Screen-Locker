@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.voicelocker.app-mergeDebugResources-81:/values-zu/values-zu.xml",
+            "outputFile": "com.voicelocker.app-mergeDebugResources-83:/values-zu/values-zu.xml",
             "map": [
                 {
                     "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/5a6a57004096d45853eb05963b15754e/transformed/biometric-1.1.0/res/values-zu/values-zu.xml",
@@ -38,7 +38,7 @@
                     }
                 },
                 {
-                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/7acd703ff3b1776a9ec36fb9a23c9ce8/transformed/appcompat-1.2.0/res/values-zu/values-zu.xml",
+                    "source": "/Users/macmini/.gradle/caches/9.3.0/transforms/c090f34b9494e17afa00879adcaaccb4/transformed/appcompat-1.7.0/res/values-zu/values-zu.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",

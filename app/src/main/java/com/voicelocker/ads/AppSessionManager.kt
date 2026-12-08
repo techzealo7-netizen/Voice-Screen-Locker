@@ -25,8 +25,7 @@ object AppSessionManager : Application.ActivityLifecycleCallbacks {
             Log.d(
                 TAG,
                 "📱 [Session] New session started (Cold Start): sessionCount=${Store.sessionCount}, " +
-                        "lastInterSession=${Store.lastInterSession}, targetSessionCount=${RemoteConfigManager.getAppSessionCount()}, " +
-                        "second_strategy=${RemoteConfigManager.isSecondStrategyEnabled()}"
+                        "lastInterSession=${Store.lastInterSession}"
             )
             app.registerActivityLifecycleCallbacks(this)
         }
